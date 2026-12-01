@@ -962,6 +962,9 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .th-ending .th-bubble{z-index:5}
 .th-finale .th-fin-foot{display:none}
 .th-finale .th-fin-foot.on{display:flex;animation:popin .4s}
+.th-k-mic{display:flex;align-items:center;gap:calc(var(--su)*.1);width:90%;font-size:calc(var(--su)*.3)}
+.th-k-mic span{flex:1;height:calc(var(--su)*.16);background:rgba(255,255,255,.15);border-radius:1em;overflow:hidden}
+.th-k-mic i{display:block;height:100%;width:0;background:#4ade80;transition:width .08s}
 
 /* ---------- 20. WATCH AND MEMORISE ---------- */
 .mm-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.18);padding:calc(var(--su)*.25)}
@@ -7155,7 +7158,7 @@ Games.register((() => {
       if (m === TH_FROST.length - 1 && !ended) m = TH_FROST.length - 2;
       if (m !== mood) { mood = m; const [, img, line] = TH_FROST[m]; face.src = TH_SNOW[img] || TH_SNOW.frost; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; if (m > 0) voice('frost', line); else groan(img); }
     };
-    const stopAll = () => {
+    let stopAll = () => {
       ended = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
       if (stream) stream.getTracks().forEach(t => t.stop());
       if (gain) { try { gain.gain.setTargetAtTime(0.0001, a.currentTime, 0.1); } catch (e) { /* ignore */ } }
@@ -7182,19 +7185,52 @@ Games.register((() => {
           h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x); } }, '🎤 Sing again!'));
       }
     };
-    // microphone (the iPad asks the first time)
+    // microphone (the iPad asks the first time). On the iPad the microphone gets its own audio context,
+    // made on a tap after permission, at the microphone's own sample rate: a mic connected to the game's
+    // sound context (a different rate) gave silence on iPad Safari, so the meter never moved.
+    let micCtx = null, zeroT = 0;
+    const micBar = h('i'), micShow = h('div', { class: 'th-k-mic', title: 'Microphone' }, '🎤', h('span', null, micBar));
+    box.querySelector('.th-k-left').append(micShow);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { /* ignore */ }
     try {
       if (!navigator.mediaDevices || !a) throw new Error('no mic');
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      if (a.state === 'suspended') await a.resume();
-      const src = a.createMediaStreamSource(stream); an = a.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); src.connect(an);
     } catch (e) { noMic = true; }
     if (!st || !box.isConnected) return stopAll();
-    if (noMic) {
-      status.textContent = 'No microphone: tap 👏 every time the class sings loudly!';
-      foot.append(h('button', { class: 'g-btn pri', onclick: () => { power = Math.min(100, power + 6); meter.style.width = power + '%'; setMood(power); } }, '👏 Loud!'));
-    }
+    const clapMode = () => {
+      noMic = true; micShow.hidden = true;
+      status.textContent = 'Tap 👏 every time the class sings loudly!';
+      if (!foot.querySelector('.th-clap')) foot.prepend(h('button', { class: 'g-btn pri th-clap', onclick: () => { power = Math.min(100, power + 6); meter.style.width = power + '%'; setMood(power); } }, '👏 Loud!'));
+    };
+    const openMic = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext, tr = stream.getAudioTracks()[0], rate = tr && tr.getSettings ? tr.getSettings().sampleRate : 0;
+        try { micCtx = rate ? new AC({ sampleRate: rate }) : new AC(); } catch (e) { micCtx = new AC(); }
+        if (micCtx.state !== 'running') micCtx.resume();
+        const src = micCtx.createMediaStreamSource(stream); an = micCtx.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); src.connect(an);
+      } catch (e) { clapMode(); }
+      if (a && a.state !== 'running') a.resume();
+    };
+    const stopMic = () => { try { if (micCtx) micCtx.close(); } catch (e) { /* ignore */ } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignore */ } };
+    const stopAll0 = stopAll; stopAll = () => { stopAll0(); stopMic(); };
     foot.append(h('button', { class: 'g-btn', onclick: () => { stopAll(); box.remove(); st.open = null; st.frostDone = false; } }, '✕ Stop'));
+    if (noMic) { clapMode(); begin(); }
+    else {
+      status.textContent = '🎤 Microphone ready!';
+      const go = h('button', { class: 'g-btn pri', onclick: () => { go.remove(); openMic(); begin(); } }, '▶ Start the song');
+      foot.prepend(go);
+    }
+    // live microphone level (so the teacher can see the iPad is hearing the class)
+    const micLoop = () => {
+      if (ended || !box.isConnected) return;
+      if (an) {
+        const l = level(); micBar.style.width = Math.min(100, Math.max(0, (Math.log10(l + 1e-5) + 3.2) * 45)) + '%';
+        if (l === 0) { zeroT += 1; if (zeroT > 240 && !noMic) clapMode(); } else zeroT = 0;   // ~4 s of pure silence: the mic isn't working
+      }
+      requestAnimationFrame(micLoop);
+    };
+    requestAnimationFrame(micLoop);
+    function begin() {
     // the music: two bars of bells and bass (count-in), then the tune twice
     const tn = XMAS_TUNES[1], sec = 60 / tn.bpm;
     if (!a) { status.textContent = 'No sound on this device.'; return; }
@@ -7247,6 +7283,7 @@ Games.register((() => {
     at(singT, () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(listenLoop); });
     voice('frost', 'Ha ha ha! Go on then. Sing!');
     say.textContent = TH_FROST[0][2];
+    }
     st.kStop = () => { stopAll(); };
   }
 
