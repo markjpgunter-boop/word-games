@@ -48,6 +48,26 @@ body[data-theme="jungle"]{
   --sky:linear-gradient(#aee4ff,#e9f9d9 78%);--ground-c:#4caf50;--rail:#6b4f2a;--cart:#f97316;
 }
 
+body[data-theme="christmas"]{
+  --bg:#f7efe1;--bg-img:radial-gradient(rgba(200,30,45,.16) 2px,transparent 2.4px),radial-gradient(rgba(22,110,60,.16) 2px,transparent 2.4px);--bg-size:34px 34px,34px 34px;
+  --panel:#fffdf8;--panel2:#fbe3e0;--ink:#3b1414;--muted:#7a4b45;--line:#e9c9a6;
+  --primary:#c8102e;--on-primary:#ffffff;--accent:#1f7a46;
+  --good:#1f7a46;--on-good:#ffffff;--bad:#c8102e;--on-bad:#ffffff;
+  --tile:#ffd23f;--tile-ink:#3b1414;--tile-edge:#c99700;--cover:#1f7a46;--cover-edge:#145232;
+  --sky:linear-gradient(#0f2a4a,#3d6ea8 70%,#cfe3f5);--ground-c:#f4f8ff;--rail:#7a3e1d;--cart:#c8102e;
+  background-position:0 0,17px 17px;
+}
+/* Christmas theme extras: candy-stripe top bars, gold edges, gently falling snow behind everything */
+body[data-theme="christmas"] .bar{background:linear-gradient(#c8102e,#9d0b22);border-bottom:4px solid #e7b53c;color:#fff}
+body[data-theme="christmas"] .bar h1,body[data-theme="christmas"] .bar .gtitle b{color:#fff}
+body[data-theme="christmas"] .bar .gtitle small{color:#ffe6c7}
+body[data-theme="christmas"] .panel,body[data-theme="christmas"] .card{border-color:#e7b53c}
+body[data-theme="christmas"]::before{content:"";position:fixed;inset:-20% 0 0 0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 140px,#fff,transparent),radial-gradient(4px 4px at 160px 60px,#fff,transparent),radial-gradient(2.5px 2.5px at 230px 190px,#fff,transparent),radial-gradient(3px 3px at 280px 100px,#fff,transparent);
+  background-size:300px 240px;animation:xmas-snow 14s linear infinite;filter:drop-shadow(0 0 1px rgba(120,150,190,.9))}
+body[data-theme="christmas"] #app{z-index:1}
+@keyframes xmas-snow{from{background-position:0 0}to{background-position:60px 240px}}
+
 /* ---------- 2. BASE ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -1261,7 +1281,7 @@ body.student .end-more{display:none}
     <header class="bar">
       <h1>🎈 Word Games</h1>
       <select id="theme-sel" class="sel" aria-label="Theme">
-        <option value="classroom">Classroom</option><option value="space">Space</option><option value="jungle">Jungle</option>
+        <option value="classroom">Classroom</option><option value="space">Space</option><option value="jungle">Jungle</option><option value="christmas">Christmas</option>
       </select>
       <a class="btn" id="btn-eiken" href="eiken.html" style="text-decoration:none">Eiken</a>
       <button class="btn primary" id="btn-lesson">📋 Today's lesson</button>
@@ -6909,12 +6929,14 @@ Games.register((() => {
     at(2700, () => voice('santa', 'Ho ho ho! Merry Christmas!'));
     at(6000, () => XmasMusic.jingle());
     // 8 s: Mr Frost slides in on the ice, slips onto his bottom and slides off
-    at(8000, () => frost.classList.add('in'));
-    at(9300, () => { frost.classList.add('slip'); frost.firstChild.src = TH_SNOW.squirm || TH_SNOW.frost; voice('frost', 'Nooooo! I can\'t take it!'); });
+    at(8000, () => { frost.classList.add('in'); groan('annoyed'); });
+    at(8700, () => groan('ears'));
+    at(9300, () => { frost.classList.add('slip'); frost.firstChild.src = TH_SNOW.squirm || TH_SNOW.frost; voice('frost', 'Nooooo! I can\'t take it!'); groan('squirm'); });
+    at(10200, () => { wind(); groan('squirm'); });
     // 11 s: fireworks; the elf cheers
     at(11000, () => { fwOn = true; elf.classList.add('cheer'); elf.firstChild.src = TH_SNOW.dig4 || TH_SNOW.elf; });
     // 14 s: Merry Christmas! (stays), then the buttons
-    at(14000, () => { title.classList.add('on'); voice('santa', 'Merry Christmas, everyone!'); });
+    at(14000, () => { title.classList.add('on'); elf.classList.add('talking'); voice('elf', 'Merry Christmas, everyone!'); c.sfx('win'); });
     at(18000, () => { foot.classList.add('on'); });
     // fireworks on a canvas
     const ctx = cv.getContext('2d'), COLS = ['#ff4d4d', '#ffd23f', '#4ade80', '#60a5fa', '#f472b6', '#ffffff', '#fb923c'];
@@ -6965,6 +6987,7 @@ Games.register((() => {
     'Ho ho ho! You found all the presents! Thank you!': 'santa-3-thank-you',
     'Merry Christmas, everyone!': 'santa-4-merry-christmas',
     'Ho ho ho! Merry Christmas!': 'santa-5-sleigh-merry-christmas',
+    'elf|Merry Christmas, everyone!': 'elf-4-merry-christmas',
     'Oh no! Santa\'s presents are gone!': 'elf-1-presents-gone',
     'Answer the questions, and we can dig. Let\'s go!': 'elf-2-lets-go',
     'Hooray! Christmas is saved!': 'elf-3-christmas-saved',
@@ -6980,21 +7003,37 @@ Games.register((() => {
     'Nooooo! I can\'t take it!': 'frost-mood-4-cant-take-it',
     'Oh no! You win!': 'frost-mood-5-you-win'
   };
-  let clip = null;
-  function stopVoice() { if (clip) { try { clip.pause(); } catch (e) { /* ignore */ } clip = null; } Speech.stop(); }
+  let clip = null, clipN = 0;
+  const clipCache = {};
+  /* Clips play through Web Audio (the same audio the game music uses), because the iPad blocks
+     <audio> that starts later than a few seconds after a tap (that is why some lines were silent). */
+  function loadClip(f) {
+    const a = Sfx.ac;
+    if (!a) return Promise.reject(new Error('no audio'));
+    if (!clipCache[f]) clipCache[f] = fetch('voices/' + f + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(buf => new Promise((res, rej) => a.decodeAudioData(buf, res, rej)))
+      .catch(e => { delete clipCache[f]; throw e; });
+    return clipCache[f];
+  }
+  function stopVoice() { clipN++; if (clip) { try { clip.stop(); } catch (e) { /* ignore */ } clip = null; } Speech.stop(); }
   function voice(who, text) {
     if (!text) return;
     stopVoice();
-    const f = VOICE_FILES[text];
-    if (f && O.sound) {
-      const a = new Audio('voices/' + f + '.mp3'); clip = a;
-      let fell = false; const fallback = () => { if (fell || clip !== a) return; fell = true; clip = null; ttsVoice(who, text); };
-      a.addEventListener('error', fallback);
-      const pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
+    const f = VOICE_FILES[who + '|' + text] || VOICE_FILES[text], n = clipN;
+    if (f && O.sound && Sfx.ac) {
+      loadClip(f).then(buf => {
+        if (n !== clipN) return;
+        const a = Sfx.ac; if (a.state === 'suspended') a.resume();
+        const src = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
+        src.buffer = buf; src.connect(g); g.connect(Sfx.out || a.destination); src.start();
+        clip = src;
+      }).catch(() => { if (n === clipN) ttsVoice(who, text); });
       return;
     }
     ttsVoice(who, text);
   }
+  /** Load all the character clips at the start, so they play straight away later. */
+  function preloadVoices() { if (!Sfx.ac || !O.sound) return; [...new Set(Object.values(VOICE_FILES))].forEach(f => loadClip(f).catch(() => {})); }
   function ttsVoice(who, text) {
     if (!Speech.ok || !text) return;
     try {
@@ -7272,6 +7311,7 @@ Games.register((() => {
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
       paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
+      if (snow()) preloadVoices();
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
     },
     start() {},
@@ -8723,7 +8763,7 @@ const ClassSets = {
   ClassSets.sync();
 })();
 
-function themeArt() { const p = $('#theme-pic'); if (p) p.replaceChildren(art(O.theme || 'classroom', 'theme-i')); }
+function themeArt() { const p = $('#theme-pic'); if (!p) return; if (O.theme === 'christmas' && typeof TH_SNOW !== 'undefined') p.replaceChildren(h('img', { class: 'gi theme-i', src: TH_SNOW.present, alt: '', draggable: 'false' })); else p.replaceChildren(art(O.theme || 'classroom', 'theme-i')); }
 
 /* ===================== LONG LABELS (sentences) =====================
    Card labels and balloons were made for single words. When a set has sentences (a grammar
