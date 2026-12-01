@@ -854,6 +854,18 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .th-line span{transition:color .1s,transform .1s;display:inline-block}
 .th-line span.on{color:#ffd23f;transform:scale(1.12);text-shadow:0 0 calc(var(--su)*.2) rgba(255,210,63,.7)}
 @media (max-aspect-ratio:1/1){.th-kara{flex-direction:column}.th-k-left{flex:0 0 40%}}
+/* ending */
+.th-ending::before{background:linear-gradient(rgba(255,255,255,.15),rgba(10,30,70,.35))}
+.th-who-img.elf.end{left:auto;right:30%;height:48%}
+.th-end-gifts{position:absolute;bottom:6%;left:30%;right:30%;display:flex;justify-content:center;gap:2%;z-index:2}
+.th-end-gifts img{height:calc(var(--su)*2.1);max-width:30%;object-fit:contain;animation:th-giftpop .6s ease both,th-bob .7s ease-in-out 1.2s infinite alternate;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+@keyframes th-giftpop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1)}}
+.th-end-frost{position:absolute;right:4%;bottom:8%;width:26%;transition:transform 2.5s ease-in,opacity 2.5s ease-in,filter 2.5s}
+.th-end-frost img{width:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.th-end-frost.melt{transform:scaleY(.1) translateY(60%);opacity:0;filter:brightness(1.6) saturate(.4)}
+.th-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.th-confetti i{position:absolute;top:-5%;width:calc(var(--su)*.18);height:calc(var(--su)*.3);border-radius:2px;animation:th-fall 3.2s linear infinite}
+@keyframes th-fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(115vh) rotate(720deg)}}
 
 /* ---------- 20. WATCH AND MEMORISE ---------- */
 .mm-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.18);padding:calc(var(--su)*.25)}
@@ -6701,11 +6713,49 @@ Games.register((() => {
     const room = st.cells.some(x => !st.dug[x.id] && !Object.values(st.hidden).includes(x.id));
     const nextExtra = room ? EXTRA()[st.extras] : null;   // only if there is still an undug square to hide it in
     const W = M().win;
-    if (snow()) Speech.say('Hooray! You found all the presents! Thank you!');
-    msg(W.t, ART(W.img),
-      [nextExtra && [W.more, 'th-more', () => { snap(); st.extras++; hideTreasure(nextExtra); st.over = false; close(); paint(); toast('Find the ' + nextExtra.name + '!'); }],
+    const card = () => msg(W.t, ART(W.img),
+      [snow() && ['🎬 Watch the ending', '', () => endingVideo()],
+        nextExtra && [W.more, 'th-more', () => { snap(); st.extras++; hideTreasure(nextExtra); st.over = false; close(); paint(); toast('Find the ' + nextExtra.name + '!'); }],
         ['Finish', 'pri', () => c.finish()]].filter(Boolean),
       W.p + (nextExtra ? 'Want to look for the ' + nextExtra.name + ' too?' : ''));
+    if (snow() && c.g.story !== 'off') celebrate(card); else { if (snow()) Speech.say('Hooray! You found all the presents! Thank you!'); card(); }
+  }
+  /** Snowy village ending: Santa and the elf celebrate with the presents, Mr Frost melts away. */
+  function celebrate(done) {
+    const found = active().filter(t => st.found[t.k]);
+    const frost = h('div', { class: 'th-end-frost' }, h('img', { src: TH_SNOW.beaten || TH_SNOW.frost, alt: '', draggable: 'false' }));
+    const gifts = h('div', { class: 'th-end-gifts' }, found.map((t, i) => h('img', { src: ART(t.k), alt: '', draggable: 'false', style: 'animation-delay:' + (0.6 + i * 0.25) + 's' })));
+    const bub = h('div', { class: 'th-bubble santa' }, 'Ho ho ho! You found all the presents!');
+    const conf = h('div', { class: 'th-confetti' }, Array.from({ length: 40 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;animation-delay:' + (Math.random() * 2.5).toFixed(2) + 's;background:' + ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#fff', '#ec4899'][i % 6] })));
+    const next = h('button', { class: 'g-btn pri', onclick: () => step() }, 'Next ▶');
+    const scene = h('div', { class: 'th-story th-ending', style: 'background-image:url(' + TH_SNOW.map + ')' },
+      conf, h('div', { class: 'th-who-img santa' }, h('img', { src: TH_SNOW.santa, alt: '', draggable: 'false' })),
+      h('div', { class: 'th-who-img elf end' }, h('img', { src: TH_SNOW.dig4 || TH_SNOW.elf, alt: '', draggable: 'false' })),
+      gifts, frost, bub, h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { scene.remove(); Speech.stop(); done(); } }, 'Skip'), next));
+    const lines = [
+      ['santa', 'Ho ho ho! You found all the presents! Thank you!'],
+      ['frost', 'Noooo! My plan is ruined! I\'m melting!'],
+      ['elf', 'Hooray! Christmas is saved!'],
+      ['santa', 'Merry Christmas, everyone!']];
+    let i = -1;
+    const step = () => {
+      i++;
+      if (i >= lines.length) { scene.remove(); Speech.stop(); return done(); }
+      const [k, line] = lines[i];
+      bub.className = 'th-bubble ' + k; bub.textContent = line; voice(k, line);
+      if (k === 'frost') { frost.classList.add('melt'); groan('beaten'); } else c.sfx('win');
+      next.textContent = i === lines.length - 1 ? '🎉 Finish' : 'Next ▶';
+    };
+    st.area.append(scene);
+    c.later(step, 300);
+  }
+  /** The Gemini ending video (ending.mp4 next to index.html on the website). */
+  function endingVideo() {
+    const v = h('video', { class: 'th-yt', src: 'ending.mp4', controls: '', autoplay: '', playsinline: '' });
+    const box = h('div', { class: 'th-msg th-wk', style: 'z-index:15' }, h('div', { class: 'th-card wide' }, h('h2', null, '🎬 Merry Christmas!'), v,
+      h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn pri', onclick: () => { try { v.pause(); } catch (e) { /* ignore */ } box.remove(); } }, '✓ Close'))));
+    v.addEventListener('error', () => { v.replaceWith(h('p', null, 'The ending video isn\'t on the website yet.')); });
+    st.area.append(box);
   }
   function lose() {
     st.over = true; c.sfx('buzz');

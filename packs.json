@@ -34,6 +34,11 @@
    "file": "pea-topics.json",
    "name": "PEA Topics",
    "version": "2026-11-27f"
+  },
+  {
+   "file": "christmas.json",
+   "name": "Christmas",
+   "version": "2026-12-01a"
   }
  ]
 }
