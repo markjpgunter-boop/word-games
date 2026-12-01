@@ -6731,7 +6731,7 @@ Games.register((() => {
     const scene = h('div', { class: 'th-story th-ending', style: 'background-image:url(' + TH_SNOW.map + ')' },
       conf, h('div', { class: 'th-who-img santa' }, h('img', { src: TH_SNOW.santa, alt: '', draggable: 'false' })),
       h('div', { class: 'th-who-img elf end' }, h('img', { src: TH_SNOW.dig4 || TH_SNOW.elf, alt: '', draggable: 'false' })),
-      gifts, frost, bub, h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { scene.remove(); Speech.stop(); done(); } }, 'Skip'), next));
+      gifts, frost, bub, h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { scene.remove(); stopVoice(); done(); } }, 'Skip'), next));
     const lines = [
       ['santa', 'Ho ho ho! You found all the presents! Thank you!'],
       ['frost', 'Noooo! My plan is ruined! I\'m melting!'],
@@ -6740,7 +6740,7 @@ Games.register((() => {
     let i = -1;
     const step = () => {
       i++;
-      if (i >= lines.length) { scene.remove(); Speech.stop(); return done(); }
+      if (i >= lines.length) { scene.remove(); stopVoice(); return done(); }
       const [k, line] = lines[i];
       bub.className = 'th-bubble ' + k; bub.textContent = line; voice(k, line);
       if (k === 'frost') { frost.classList.add('melt'); groan('beaten'); } else c.sfx('win');
@@ -6763,7 +6763,45 @@ Games.register((() => {
   }
 
   /* ----- story intro (snowy village) ----- */
+  /* Character voices: ElevenLabs recordings in voices/ on the website (Dec 2026: Santa = "Mr. Claus",
+     elf = "Minty", Mr Frost = "Monty"). Any line without a recording, or if a file can't play,
+     uses the iPad voice with a different pitch for each character. */
+  const VOICE_FILES = {
+    'Oh dear! And a big snowstorm is coming!': 'santa-1-snowstorm',
+    'Please help me! Find the presents before the snow covers the village!': 'santa-2-help-me',
+    'Ho ho ho! You found all the presents! Thank you!': 'santa-3-thank-you',
+    'Merry Christmas, everyone!': 'santa-4-merry-christmas',
+    'Oh no! Santa\'s presents are gone!': 'elf-1-presents-gone',
+    'Answer the questions, and we can dig. Let\'s go!': 'elf-2-lets-go',
+    'Hooray! Christmas is saved!': 'elf-3-christmas-saved',
+    'Ha ha ha! I am Mr Frost. I took the presents! I hid them in the snow!': 'frost-1-i-took-them',
+    'Ha ha! This square is mine! You can\'t dig here! Unless… you sing!': 'frost-2-this-square',
+    'Ha ha ha! Go on then. Sing!': 'frost-3-go-on-sing',
+    'Oh no! The singing is too jolly! I give up!': 'frost-4-give-up',
+    'Ha ha! Is that all? I can\'t hear you!': 'frost-5-cant-hear-you',
+    'Noooo! My plan is ruined! I\'m melting!': 'frost-6-melting',
+    'Ha ha ha! You can\'t sing!': 'frost-mood-1-cant-sing',
+    'Hey! Stop that!': 'frost-mood-2-stop-that',
+    'Too jolly! My ears!': 'frost-mood-3-my-ears',
+    'Nooooo! I can\'t take it!': 'frost-mood-4-cant-take-it',
+    'Oh no! You win!': 'frost-mood-5-you-win'
+  };
+  let clip = null;
+  function stopVoice() { if (clip) { try { clip.pause(); } catch (e) { /* ignore */ } clip = null; } Speech.stop(); }
   function voice(who, text) {
+    if (!text) return;
+    stopVoice();
+    const f = VOICE_FILES[text];
+    if (f && O.sound) {
+      const a = new Audio('voices/' + f + '.mp3'); clip = a;
+      let fell = false; const fallback = () => { if (fell || clip !== a) return; fell = true; clip = null; ttsVoice(who, text); };
+      a.addEventListener('error', fallback);
+      const pr = a.play(); if (pr && pr.catch) pr.catch(fallback);
+      return;
+    }
+    ttsVoice(who, text);
+  }
+  function ttsVoice(who, text) {
     if (!Speech.ok || !text) return;
     try {
       const lang = O.speak === 'off' ? 'en-GB' : O.speak;
@@ -6781,7 +6819,7 @@ Games.register((() => {
     let i = -1;
     const next = () => {
       i++;
-      if (i >= TH_STORY.length) { scene.remove(); Speech.stop(); return done(); }
+      if (i >= TH_STORY.length) { scene.remove(); stopVoice(); return done(); }
       const [k, line] = TH_STORY[i];
       who.innerHTML = ''; who.className = 'th-who-img ' + k; who.append(h('img', { src: TH_SNOW[k], alt: '', draggable: 'false' }));
       bub.className = 'th-bubble ' + k; bub.textContent = line;
@@ -6875,7 +6913,7 @@ Games.register((() => {
     const setMood = p => {
       let m = 0; TH_FROST.forEach(([lim], i) => { if (p >= lim) m = i; });
       if (m === TH_FROST.length - 1 && !ended) m = TH_FROST.length - 2;
-      if (m !== mood) { mood = m; const [, img, line] = TH_FROST[m]; face.src = TH_SNOW[img] || TH_SNOW.frost; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; groan(img); }
+      if (m !== mood) { mood = m; const [, img, line] = TH_FROST[m]; face.src = TH_SNOW[img] || TH_SNOW.frost; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; if (m > 0) voice('frost', line); else groan(img); }
     };
     const stopAll = () => {
       ended = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
@@ -7036,7 +7074,7 @@ Games.register((() => {
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
     },
     start() {},
-    destroy() { if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
+    destroy() { stopVoice(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
   };
 })());
 
