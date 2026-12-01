@@ -790,8 +790,9 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 /* easy questions */
 .th-hide img,.th-hide svg{visibility:hidden}
 .th-flashpic{background:#fff}
-.th-blur img,.th-blur svg{filter:blur(28px) saturate(.6);transform:scale(1.08);transition:filter 9s linear,transform 9s linear}
-.th-blur.go img,.th-blur.go svg{filter:blur(0) saturate(1);transform:scale(1)}
+.th-blur img,.th-blur svg{filter:blur(34px) saturate(.6);transform:scale(1.08);transition:filter 10s ease-out,transform 10s ease-out}
+.th-blur.go img,.th-blur.go svg{filter:blur(11px) saturate(.85);transform:scale(1.03)}
+.th-blur.clear img,.th-blur.clear svg{filter:blur(0) saturate(1);transform:scale(1);transition:filter .6s,transform .6s}
 .th-track{position:relative;align-self:stretch;flex:1;background:linear-gradient(#cfe8ff,#fff 70%,#e8f3ff);border-radius:calc(var(--su)*.3);overflow:hidden}
 .th-rider{position:absolute;left:-40%;top:30%;width:34%;height:46%;background:#fff;border-radius:calc(var(--su)*.25);box-shadow:0 calc(var(--su)*.08) calc(var(--su)*.2) rgba(0,0,0,.25)}
 .th-rider.still{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
@@ -919,8 +920,8 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .th-fw{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .th-fin-sleigh{position:absolute;top:5%;left:0;width:52%;z-index:3;transform:translateX(-110%);opacity:0}
 .th-fin-sleigh img{width:100%;filter:drop-shadow(0 0 18px rgba(255,240,180,.6))}
-.th-fin-sleigh.go{animation:th-fly 5s ease-in-out forwards}
-@keyframes th-fly{0%{transform:translate(-105%,60%) rotate(-7deg);opacity:1}40%{transform:translate(40%,0) rotate(-3deg)}75%{transform:translate(120%,25%) rotate(-5deg)}100%{transform:translate(210%,-40%) rotate(-9deg);opacity:1}}
+.th-fin-sleigh.go{animation:th-fly 7s ease-in-out forwards}
+@keyframes th-fly{0%{transform:translate(-105%,60%) rotate(-7deg);opacity:1}28%{transform:translate(45%,5%) rotate(-2deg)}38%{transform:translate(48%,0) rotate(0)}48%{transform:translate(46%,4%) rotate(1deg)}58%{transform:translate(48%,0) rotate(0)}68%{transform:translate(50%,3%) rotate(-2deg)}100%{transform:translate(220%,-50%) rotate(-10deg);opacity:1}}
 .th-fin-frost{position:absolute;bottom:3%;right:0;height:42%;z-index:4;transform:translateX(120%);transition:transform 1.2s ease-out}
 .th-fin-frost img{height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .th-fin-frost.in{transform:translateX(-60%)}
@@ -6630,9 +6631,10 @@ Games.register((() => {
       if (st.qStop) { st.qStop(); st.qStop = null; }
       answer.textContent = w; optBtns.forEach(b => b.classList.add(b._ok ? 'good' : 'dim')); showBtn.remove(); c.say(it);
       body.querySelectorAll('.th-hide').forEach(e => e.classList.remove('th-hide'));
+      body.querySelectorAll('.th-blur').forEach(e => e.classList.add('clear'));
     };
     const abcd = (cls) => shuffle([it, ...pickItems(it, x.cat.pool.length > 3 ? x.cat.pool : c.pool, 3, c.word)]).map((o, i) => {
-      const b = h('button', { class: 'jp-opt', onclick: () => { if (x.revealed) return; if (b._ok) reveal(); else { b.classList.add('bad'); b.disabled = true; c.sfx('wrong'); } } }, h('span', { class: 'jp-l' }, 'ABCD'[i]), h('span', { class: 'jp-w' }, c.word(o)));
+      const b = h('button', { class: 'jp-opt', onclick: () => { if (x.revealed) return; if (b._ok) { c.sfx('correct'); reveal(); } else { b.classList.add('bad'); b.disabled = true; c.sfx('wrong'); } } }, h('span', { class: 'jp-l' }, 'ABCD'[i]), h('span', { class: 'jp-w' }, c.word(o)));
       b._ok = same(o, it); return b;
     });
     x.revealed = false;
@@ -6641,11 +6643,11 @@ Games.register((() => {
       optBtns = abcd();
       add(body, visual(), h('div', { class: 'jp-opts' }, optBtns));
     } else if (k === 'blur') {
-      task = 'What is it? It\'s getting clearer…';
+      task = 'What is it? Look carefully!';
       optBtns = abcd();
       const ph = pic(it, 'pfill jp-pic th-blur');
       add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
-      startGate(body, 'The picture is blurry. It gets clearer and clearer. What is it?', () => ph.classList.add('go'));
+      startGate(body, 'The picture is very blurry. It gets a little clearer. What is it? Choose A, B, C or D!', () => ph.classList.add('go'));
     } else if (k === 'flash') {
       task = 'Quick! What did you see?';
       const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
@@ -6902,16 +6904,18 @@ Games.register((() => {
     if (O.sound) XmasMusic.start();
     const at = (ms, fn) => c.later(() => { if (alive) fn(); }, ms);
     // 0.5 s: sleigh across the sky with sleigh bells
+    // 0.5 s: the sleigh flies in, stops in the sky, Santa says "Ho ho ho! Merry Christmas!", then flies off (7 s)
     at(500, () => { sleigh.classList.add('go'); XmasMusic.jingle(); });
-    at(2200, () => XmasMusic.jingle());
-    // 5 s: Mr Frost slides in on the ice, slips onto his bottom and slides off
-    at(5000, () => frost.classList.add('in'));
-    at(6300, () => { frost.classList.add('slip'); frost.firstChild.src = TH_SNOW.squirm || TH_SNOW.frost; voice('frost', 'Nooooo! I can\'t take it!'); });
-    // 8 s: fireworks; the elf cheers
-    at(8000, () => { fwOn = true; elf.classList.add('cheer'); elf.firstChild.src = TH_SNOW.dig4 || TH_SNOW.elf; });
-    // 11 s: Merry Christmas! (stays), then the buttons
-    at(11000, () => { title.classList.add('on'); voice('santa', 'Merry Christmas, everyone!'); });
-    at(15000, () => { foot.classList.add('on'); });
+    at(2700, () => voice('santa', 'Ho ho ho! Merry Christmas!'));
+    at(6000, () => XmasMusic.jingle());
+    // 8 s: Mr Frost slides in on the ice, slips onto his bottom and slides off
+    at(8000, () => frost.classList.add('in'));
+    at(9300, () => { frost.classList.add('slip'); frost.firstChild.src = TH_SNOW.squirm || TH_SNOW.frost; voice('frost', 'Nooooo! I can\'t take it!'); });
+    // 11 s: fireworks; the elf cheers
+    at(11000, () => { fwOn = true; elf.classList.add('cheer'); elf.firstChild.src = TH_SNOW.dig4 || TH_SNOW.elf; });
+    // 14 s: Merry Christmas! (stays), then the buttons
+    at(14000, () => { title.classList.add('on'); voice('santa', 'Merry Christmas, everyone!'); });
+    at(18000, () => { foot.classList.add('on'); });
     // fireworks on a canvas
     const ctx = cv.getContext('2d'), COLS = ['#ff4d4d', '#ffd23f', '#4ade80', '#60a5fa', '#f472b6', '#ffffff', '#fb923c'];
     const pop = () => {
@@ -6960,6 +6964,7 @@ Games.register((() => {
     'Please help me! Find the presents before the snow covers the village!': 'santa-2-help-me',
     'Ho ho ho! You found all the presents! Thank you!': 'santa-3-thank-you',
     'Merry Christmas, everyone!': 'santa-4-merry-christmas',
+    'Ho ho ho! Merry Christmas!': 'santa-5-sleigh-merry-christmas',
     'Oh no! Santa\'s presents are gone!': 'elf-1-presents-gone',
     'Answer the questions, and we can dig. Let\'s go!': 'elf-2-lets-go',
     'Hooray! Christmas is saved!': 'elf-3-christmas-saved',
@@ -7024,29 +7029,36 @@ Games.register((() => {
   /* ----- workout break ----- */
   function workout(done) {
     Speech.say('Workout time! Everybody stand up!');
-    const id = ytId(link('w'));
     const box = h('div', { class: 'th-msg th-wk' });
+    // first a "get ready" card, so the teacher can get everyone standing before the video starts
+    box.append(h('div', { class: 'th-card' }, h('h2', null, '🏃 Workout time!'), h('div', { class: 'th-move' }, h('i', null, '🧍'), h('b', null, 'Everybody stand up!')),
+      h('p', null, 'Make some space. Ready?'),
+      h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn pri', onclick: () => { box.innerHTML = ''; go(); } }, '▶ Start the workout'))));
+    st.area.append(box);
     const back = () => { box.remove(); if (st.wkT) clearTimeout(st.wkT); Speech.say('Great job! Sit down, please.'); done(); };
-    let inner;
-    if (id) {
-      inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time! Stand up!'),
-        h('iframe', { class: 'th-yt', src: 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: '' }),
-        h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => window.open('https://www.youtube.com/watch?v=' + id, '_blank') }, '▶ Open on YouTube'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
-    } else {
-      // built-in moves: 6 moves, 15 seconds each, read out by the iPad
-      const moves = shuffle(TH_MOVES.slice()).slice(0, 6), big = h('div', { class: 'th-move' }), timer = h('div', { class: 'th-wkbar' }, h('i'));
-      let m = -1;
-      const step = () => {
-        m++; if (m >= moves.length) { big.innerHTML = ''; big.append(h('i', null, '🙌'), h('b', null, 'Well done! Sit down.')); return; }
-        big.innerHTML = ''; big.append(h('i', null, moves[m][0]), h('b', null, moves[m][1])); Speech.say(moves[m][1]); c.sfx('open');
-        const bar = timer.firstChild; bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 15s linear'; bar.style.width = '0%';
-        st.wkT = setTimeout(step, 15000);
-      };
-      inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time! Stand up!'), big, timer,
-        h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => { clearTimeout(st.wkT); step(); } }, 'Next move ▶'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
-      setTimeout(step, 1200);
-    }
-    box.append(inner); st.area.append(box);
+    const go = () => {
+      const id = ytId(link('w'));
+      let inner;
+      if (id) {
+        inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time!'),
+          h('iframe', { class: 'th-yt', src: 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: '' }),
+          h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => window.open('https://www.youtube.com/watch?v=' + id, '_blank') }, '▶ Open on YouTube'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
+      } else {
+        // built-in moves: 6 moves, 15 seconds each, read out by the iPad
+        const moves = shuffle(TH_MOVES.slice()).slice(0, 6), big = h('div', { class: 'th-move' }), timer = h('div', { class: 'th-wkbar' }, h('i'));
+        let m = -1;
+        const step = () => {
+          m++; if (m >= moves.length) { big.innerHTML = ''; big.append(h('i', null, '🙌'), h('b', null, 'Well done! Sit down.')); return; }
+          big.innerHTML = ''; big.append(h('i', null, moves[m][0]), h('b', null, moves[m][1])); Speech.say(moves[m][1]); c.sfx('open');
+          const bar = timer.firstChild; bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 15s linear'; bar.style.width = '0%';
+          st.wkT = setTimeout(step, 15000);
+        };
+        inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time!'), big, timer,
+          h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => { clearTimeout(st.wkT); step(); } }, 'Next move ▶'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
+        setTimeout(step, 600);
+      }
+      box.append(inner);
+    };
   }
 
   /* ----- Mr Frost karaoke (snowy village) ----- */
