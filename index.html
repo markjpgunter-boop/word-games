@@ -727,6 +727,7 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .jp-foot button{font-size:calc(var(--su)*.36);padding:calc(var(--su)*.12) calc(var(--su)*.3)}
 .jp-foot .bi{height:1.2em;width:auto}
 
+.opt-multi{font-weight:500;opacity:.7;font-size:.8em}
 /* ---------- TREASURE HUNT ---------- */
 .th-board{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;gap:calc(var(--su)*.3);padding:calc(var(--su)*.15);align-items:center;justify-content:center;--rw:calc(var(--su)*.7)}
 .th-mapwrap{display:flex;flex-direction:column;flex:none}
@@ -887,6 +888,13 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .th-cluebox .th-cluetxt{font-size:calc(var(--su)*.26)}
 .th-free{font-size:calc(var(--su)*.24);padding:calc(var(--su)*.1)}
 @media (max-aspect-ratio:1/1){.th-side{flex:none;overflow:visible}.th-key{flex-direction:row}}
+/* trap: blizzard (snow) or wave (island) */
+.th-blizzard{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(235,245,255,.85) 40%,rgba(255,255,255,.95) 60%,rgba(235,245,255,0));background-size:250% 100%;animation:th-gust 1.5s ease-in-out forwards;transition:opacity .4s}
+.th-blizzard.out{opacity:0}
+.th-blizzard i{position:absolute;left:-10%;width:calc(var(--su)*.9*var(--s));height:calc(var(--su)*.12*var(--s));border-radius:1em;background:#fff;box-shadow:0 0 6px #cfe6ff;animation:th-streak .8s linear infinite}
+.th-blizzard.wave{background:linear-gradient(90deg,rgba(30,144,255,0),rgba(30,144,255,.75) 45%,rgba(120,200,255,.9) 55%,rgba(30,144,255,0));background-size:250% 100%}
+@keyframes th-gust{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes th-streak{from{transform:translateX(0) translateY(0) rotate(-8deg)}to{transform:translateX(130vw) translateY(6vh) rotate(-8deg)}}
 
 /* ---------- 20. WATCH AND MEMORISE ---------- */
 .mm-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.18);padding:calc(var(--su)*.25)}
@@ -3486,6 +3494,20 @@ const Editor = {
 
 /* ===================== 8. HUB (choose a game + options) ===================== */
 /** Row of big touch-friendly choice buttons. */
+/** Option row where several choices can be on at once (value is an array; at least one stays on). */
+function segMulti(label, choices, value, onpick) {
+  const g = h('div', { class: 'seg multi' }), on = new Set((Array.isArray(value) ? value : [value]).map(String));
+  choices.forEach(([v, l]) => {
+    const b = h('button', { class: 'seg-b' + (on.has(String(v)) ? ' on' : ''), onclick: () => {
+      const k = String(v);
+      if (on.has(k)) { if (on.size <= 1) return toast('Keep at least one.'); on.delete(k); } else on.add(k);
+      b.classList.toggle('on', on.has(k));
+      onpick(choices.map(([x]) => x).filter(x => on.has(String(x))));
+    } }, (on.has(String(v)) ? '' : '') + l);
+    g.append(b);
+  });
+  return h('div', { class: 'opt' }, h('span', { class: 'opt-l' }, label, h('small', { class: 'opt-multi' }, ' (tap to choose several)')), g);
+}
 function seg(label, choices, value, onpick) {
   const g = h('div', { class: 'seg' });
   choices.forEach(([v, l]) => {
@@ -3550,7 +3572,7 @@ const Hub = {
       box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, art(g.id, '', g.icon)), h('h2', null, g.name),
           h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
         h('p', { class: 'hub-pan-b' }, why || g.blurb),
-        (g.options || []).length ? (g.options || []).map(d => seg(d.label, d.choices, go[d.key], v => { (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v; })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
+        (g.options || []).length ? (g.options || []).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => { (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v; })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
         g.hubExtra && g.hubExtra(set, draw),
         h('div', { class: 'hub-pan-btns' },
           g.print && h('button', { class: 'btn', disabled: !!why, onclick: () => { this.closePanel(); Print.open(g, set); } }, art('print', 'bi'), g.printLabel || 'Print worksheet'),
@@ -6385,8 +6407,8 @@ Games.register((() => {
   const snow = () => st && st.mapKey === 'snow';
 
   /** Question type for one square. */
-  const EASY = ['flash', 'blur', 'speed', 'order', 'say', 'choose'];
-  function kindFor(it, want, speak) {
+  /** Question type for one square: a random one of the ticked types that suits this word. */
+  function kindFor(it, kinds, speak) {
     const vis = hasVisual(it), pc = hasPic(it), letters = [...norm(it.word)].filter(isLetterCh).length >= 2;
     const can = [];
     if (vis) can.push('say', 'choose');
@@ -6394,10 +6416,9 @@ Games.register((() => {
     if (letters) can.push('unscramble');
     if (letters && (vis || speak)) can.push('spell');
     if (!can.length) return 'read';
-    if (want === 'mix') return can[rnd(can.length)];
-    if (want === 'easy') { const e = can.filter(k => EASY.includes(k)); return e.length ? e[rnd(e.length)] : can[0]; }
-    if (can.includes(want)) return want;
-    return can.includes('say') ? 'say' : can[0];
+    const want = (Array.isArray(kinds) ? kinds : [kinds]).filter(k => can.includes(k));
+    if (want.length) return want[rnd(want.length)];
+    return can.includes('say') ? 'say' : can[0];   // none of the ticked types suits this word
   }
   /** Columns x rows, and the words for each column. */
   function buildGrid(set, g) {
@@ -6710,10 +6731,13 @@ Games.register((() => {
   /** A trap or a bonus was dug up. */
   function special(sp) {
     if (sp.type === 'trap') {
-      st.tide = Math.min(st.tideMax, st.tide + 2); c.sfx('buzz'); paint();
-      if (st.tide >= st.tideMax) return c.later(lose, 900);
+      st.tide = Math.min(st.tideMax, st.tide + 2); c.sfx('buzz');
       Speech.say(sp.v.t);
-      return msg(sp.v.e + ' ' + sp.v.t, null, [['OK', 'pri', close]], sp.v.p);
+      return blizzard(() => {
+        paint();
+        if (st.tide >= st.tideMax) return c.later(lose, 300);
+        msg(sp.v.e + ' ' + sp.v.t, null, [['OK', 'pri', close]], sp.v.p);
+      });
     }
     const [e, t, p] = M().bonus[sp.type];
     c.sfx('win');
@@ -6727,6 +6751,28 @@ Games.register((() => {
     }
     Speech.say(t + ' ' + text);
     msg(e + ' ' + t, null, [['Great!', 'pri', close]], text);
+  }
+  /** A quick blizzard (snowy village) or wave (island) that blows across the screen when a trap is dug up. */
+  function blizzard(done) {
+    st.busy = true;
+    const isSnow = snow(), el = h('div', { class: 'th-blizzard' + (isSnow ? '' : ' wave') });
+    if (isSnow) for (let i = 0; i < 70; i++) el.append(h('i', { style: 'top:' + rnd(100) + '%;animation-delay:' + (Math.random() * 0.9).toFixed(2) + 's;animation-duration:' + (0.5 + Math.random() * 0.6).toFixed(2) + 's;--s:' + (0.4 + Math.random() * 1.2).toFixed(2) }));
+    st.area.append(el); wind();
+    c.later(() => { el.classList.add('out'); }, 1500);
+    c.later(() => { el.remove(); st.busy = false; done(); }, 1900);
+  }
+  /** Whoosh of wind (Web Audio noise, no files). */
+  function wind() {
+    const a = Sfx.ac; if (!a || !O.sound) return;
+    try {
+      const n = Math.floor(a.sampleRate * 1.8), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+      src.buffer = b; f.type = 'bandpass'; f.Q.value = 0.8;
+      f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1800, t + 0.7); f.frequency.exponentialRampToValueAtTime(400, t + 1.7);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.75);
+      src.connect(f); f.connect(g); g.connect(Sfx.out || a.destination); src.start(t); src.stop(t + 1.8);
+    } catch (e) { /* ignore */ }
   }
   function flash(x) { x.el.classList.remove('flash'); void x.el.offsetWidth; x.el.classList.add('flash'); }
   const close = () => { const m = st && st.area.querySelector('.th-msg'); if (m) m.remove(); };
@@ -7045,7 +7091,7 @@ Games.register((() => {
       { key: 'map', label: 'Map', choices: [['island', '🏝️ Pirate island'], ['snow', '❄️ Snowy village']], def: 'island' },
       { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
       { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' },
-      { key: 'ask', label: 'Questions', choices: [['mix', 'Mix'], ['easy', '★ Easy mix'], ['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble']], def: 'mix' },
+      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
       { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3' },
       { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3' },
       { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10' },
@@ -7075,7 +7121,7 @@ Games.register((() => {
       st.map = h('div', { class: 'th-map', style: 'background-image:url(' + ART(map0.bg) + ');grid-template-columns:repeat(' + C + ',minmax(0,1fr));grid-template-rows:repeat(' + R + ',minmax(0,1fr))' });
       for (let r = 0; r < R; r++) for (let ci = 0; ci < C; ci++) {
         const id = COLS[ci] + (r + 1), cat = cats[ci], item = cat.items[r];
-        const x = { id, cat, item, kind: kindFor(item, c.g.ask, c.canSpeak) };
+        const x = { id, cat, item, kind: kindFor(item, c.g.kinds, c.canSpeak) };
         x.el = h('button', { class: 'th-cell', 'aria-label': id, onclick: () => open(x) });
         st.cells.push(x); st.pos[id] = [ci, r]; st.map.append(x.el);
       }
