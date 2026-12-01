@@ -866,6 +866,27 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .th-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .th-confetti i{position:absolute;top:-5%;width:calc(var(--su)*.18);height:calc(var(--su)*.3);border-radius:2px;animation:th-fall 3.2s linear infinite}
 @keyframes th-fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(115vh) rotate(720deg)}}
+/* start button before timed questions */
+.th-gate{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--su)*.35);background:rgba(10,30,80,.88);border-radius:calc(var(--su)*.3);padding:calc(var(--su)*.4);text-align:center}
+.th-gate p{margin:0;font:800 calc(var(--su)*.7)/1.25 var(--font-word);color:#fff;max-width:90%}
+.th-gate button{font-size:calc(var(--su)*.7);padding:calc(var(--su)*.2) calc(var(--su)*.8)}
+/* compact sidebar: the map gets the space (Dec 2026) */
+.th-board{gap:calc(var(--su)*.2)}
+.th-side{flex:0 0 calc(var(--su)*3.3);min-width:0;gap:calc(var(--su)*.12);justify-content:flex-start;overflow-y:auto}
+.th-box{padding:calc(var(--su)*.12) calc(var(--su)*.15)}
+.th-box>b{font-size:calc(var(--su)*.26);margin-bottom:calc(var(--su)*.06)}
+.th-box small{font-size:calc(var(--su)*.2);margin-top:calc(var(--su)*.05)}
+.th-list{grid-template-columns:repeat(3,1fr);gap:calc(var(--su)*.06)}
+.th-item{font-size:calc(var(--su)*.17)}
+.th-item img{aspect-ratio:1;width:100%}
+.th-tide{height:calc(var(--su)*.3)}
+.th-key{flex-direction:column;gap:calc(var(--su)*.06)}
+.th-key span{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--su)*.05) calc(var(--su)*.12);font-size:calc(var(--su)*.24)}
+.th-key small{font-size:.8em}
+.th-side>.g-btn{font-size:calc(var(--su)*.26);padding:calc(var(--su)*.08)}
+.th-cluebox .th-cluetxt{font-size:calc(var(--su)*.26)}
+.th-free{font-size:calc(var(--su)*.24);padding:calc(var(--su)*.1)}
+@media (max-aspect-ratio:1/1){.th-side{flex:none;overflow:visible}.th-key{flex-direction:row}}
 
 /* ---------- 20. WATCH AND MEMORISE ---------- */
 .mm-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.18);padding:calc(var(--su)*.25)}
@@ -6492,7 +6513,7 @@ Games.register((() => {
     if (!st) return;
     const W = st.area.clientWidth, H = st.area.clientHeight, tall = W / H < 1, su = c.size().su;
     const head = st.colHead.offsetHeight || 30, rowW = su * 0.7;
-    let mw = W - rowW - su * 0.4 - (tall ? 0 : st.side.offsetWidth + su * 0.3), mh = H - head - su * 0.3 - (tall ? st.side.offsetHeight + su * 0.3 : 0);
+    let mw = W - rowW - su * 0.4 - (tall ? 0 : st.side.offsetWidth + su * 0.2), mh = H - head - su * 0.3 - (tall ? st.side.offsetHeight + su * 0.3 : 0);
     const ratio = 7 / 6;   // keep the map's own shape; squares stretch to fit
     if (mw / mh > ratio) mw = mh * ratio; else mh = mw / ratio;
     st.map.style.width = mw + 'px'; st.map.style.height = mh + 'px';
@@ -6557,13 +6578,13 @@ Games.register((() => {
       optBtns = abcd();
       const ph = pic(it, 'pfill jp-pic th-blur');
       add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
-      requestAnimationFrame(() => requestAnimationFrame(() => ph.classList.add('go')));
+      startGate(body, 'The picture is blurry. It gets clearer and clearer. What is it?', () => ph.classList.add('go'));
     } else if (k === 'flash') {
       task = 'Quick! What did you see?';
       const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
       const go = () => { ph.classList.remove('th-hide'); c.sfx('place'); st.qT = c.later(() => { if (!x.revealed) ph.classList.add('th-hide'); }, 450); };
       add(body, ph); extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
-      c.later(go, 500);
+      startGate(body, 'The picture will flash very fast. Look carefully!', go);
     } else if (k === 'speed') {
       task = 'Zoom! What is it?';
       const track = h('div', { class: 'th-track' }), rider = pic(it, 'pfill th-rider');
@@ -6572,7 +6593,7 @@ Games.register((() => {
       const go = () => { rider.style.animation = 'none'; void rider.offsetWidth; rider.style.top = (10 + rnd(45)) + '%'; rider.style.animation = 'th-zoom ' + dur + 's linear forwards'; dur *= 1.6; c.sfx('pop'); };
       extra.push(h('button', { class: 'g-btn', onclick: go }, '🔁 Again (slower)'));
       st.qStop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
-      c.later(go, 500);
+      startGate(body, 'A picture will zoom past very fast. Watch!', go);
     } else if (k === 'order') {
       task = 'Watch! Remember the order.';
       const n = clamp(+c.g.orderN || 3, 3, 5);
@@ -6604,7 +6625,7 @@ Games.register((() => {
       };
       extra.push(h('button', { class: 'g-btn', onclick: () => { if (st.qT) clearTimeout(st.qT); showSeq(); } }, '👀 Watch again'));
       st.qStop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map((o, i) => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); answer.textContent = seq.map(c.word).join(', '); };
-      c.later(showSeq, 600);
+      startGate(body, 'Some pictures will come one by one. Remember the order: 1, 2, 3…', showSeq);
     } else if (k === 'unscramble') {
       task = 'Unscramble the word! Write it down.'; body.classList.add('col');
       const letters = h('div', { class: 'jp-letters' });
@@ -6626,6 +6647,13 @@ Games.register((() => {
     const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; st.qStop = null; over.remove(); st.open = null; if (answered) answer_(x, ok); };
     st.area.append(over);
     if (k === 'spell' && !p && !clueT) c.say(it);
+  }
+  /** A Start button over the question, so the whole class knows what to do before it begins. */
+  function startGate(body, text, go) {
+    const gate = h('div', { class: 'th-gate' }, h('p', null, text),
+      h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, '▶ Start'));
+    body.append(gate);
+    Speech.say(text);
   }
   function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
   function undo() {
