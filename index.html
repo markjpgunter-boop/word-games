@@ -404,6 +404,52 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .pc-scene .sc-bubble{max-width:46%}
 .pc-conf{top:-6%;width:calc(var(--u)*1);height:calc(var(--u)*1.7);z-index:9;border-radius:2px;animation:pcFall 2.5s linear forwards}
 @keyframes pcFall{to{top:108%;transform:rotate(900deg) translateX(calc(var(--u)*4))}}
+/* Lost property */
+.sc-scene.lp-scene{background:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px) 0 0/calc(var(--u)*4) calc(var(--u)*4),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px) 0 0/calc(var(--u)*4) calc(var(--u)*4),linear-gradient(#bfe6ee 0 30%,#f1ddb4 30%)}
+.lp-scene .sc-bubble{max-width:32%}
+.lp-pool{left:30%;right:2%;top:31%;height:31%;border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*1.2);background:repeating-radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.18) 0 calc(var(--u)*.4),transparent calc(var(--u)*.4) calc(var(--u)*2.2)),linear-gradient(#5ccaf5,#1f86d8);box-sizing:border-box}
+.lp-ladder{left:33%;top:27%;width:3%;height:12%;border:calc(var(--u)*.35) solid #9aa7b2;border-bottom:0;border-radius:calc(var(--u)*1) calc(var(--u)*1) 0 0}
+.lp-head{top:37%;z-index:2;animation:lpBob 1.6s ease-in-out infinite}
+.lp-head .ck-emo,.lp-gary .ck-emo,.lp-gracie .ck-emo,.lp-jumper .ck-emo{font-size:calc(var(--u)*7)}
+.lp-head img,.lp-gracie img,.lp-jumper img{width:calc(var(--u)*8)}
+.lp-head.cheer{animation:lpJumpUp .4s ease-in-out infinite}
+@keyframes lpBob{50%{transform:translateY(12%)}}
+@keyframes lpJumpUp{50%{transform:translateY(-35%)}}
+.lp-box{left:3%;top:34%;width:13%;height:22%;z-index:4;background:linear-gradient(#d9a46b,#b57c43);border:calc(var(--u)*.4) solid #8a5a2b;border-radius:calc(var(--u)*.6);display:flex;align-items:center;justify-content:center;text-align:center}
+.lp-box::before{content:'';position:absolute;left:-6%;right:-6%;top:-14%;height:18%;background:#c58e55;border:calc(var(--u)*.35) solid #8a5a2b;border-radius:calc(var(--u)*.4)}
+.lp-box b{font:800 calc(var(--u)*1.35)/1.15 var(--font-word);color:#fff;background:#d8343f;padding:calc(var(--u)*.3) calc(var(--u)*.5);border-radius:calc(var(--u)*.3);transform:rotate(-4deg)}
+.lp-box.shake{animation:shake .5s 2}
+.lp-gary{left:17%;top:30%;z-index:5;transition:transform .5s}
+.lp-gary .ck-emo,.lp-gary img{font-size:calc(var(--u)*11);width:auto}
+.lp-gary img{width:calc(var(--u)*12)}
+.lp-face{position:absolute;right:-18%;top:-8%;font-size:calc(var(--u)*4);font-style:normal}
+.lp-gary[data-f=ask] .lp-face::after{content:'❓'}
+.lp-gary[data-f=oh] .lp-face::after{content:'😮'}
+.lp-gary[data-f=lol] .lp-face::after{content:'😂'}
+.lp-feet{position:absolute;left:5%;bottom:-32%;font-size:calc(var(--u)*4);font-style:normal;opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s}
+.lp-gary.look{transform:rotate(14deg)}
+.lp-gary.look .lp-feet{opacity:1;transform:scale(1.3)}
+.lp-gracie{left:104%;top:22%;z-index:5;transition:left .8s ease-out}
+.lp-gracie.in{left:84%}
+.lp-gracie.cheer{animation:lpJumpUp .4s ease-in-out infinite}
+.lp-bow{position:absolute;left:10%;top:-12%;font-size:calc(var(--u)*3.5);font-style:normal}
+.lp-bench{top:65%;height:13.5%;border-radius:calc(var(--u)*1);background:var(--tc);box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*.4);box-sizing:border-box;z-index:3}
+.lp-bench b{font:800 calc(var(--u)*1.7)/1 var(--font-word);color:#fff;margin-top:auto}
+.lp-stack{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.3);max-height:72%;overflow:hidden}
+.lp-item{z-index:6;transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),width .7s,height .7s,transform .7s,opacity .6s}
+.lp-item svg,.lp-item img{width:100%;height:100%;display:block}
+.lp-item.show{filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.6) rgba(0,0,0,.35))}
+.lp-item.mini{position:static;width:calc(var(--u)*4);height:calc(var(--u)*4);animation:popin .3s}
+.sc-bubble.lp-hint{left:64%;top:12%;font-size:calc(var(--u)*2.3);text-align:left}
+.sc-bubble.lp-hint::after{display:none}
+.lp-beach{width:7%;height:12.4%;left:32%;top:30%;z-index:4;animation:lpBall 3s ease-in-out forwards}
+@keyframes lpBall{0%{left:32%;top:34%}20%{left:45%;top:12%}40%{left:58%;top:34%}60%{left:70%;top:10%}80%{left:82%;top:34%}100%{left:90%;top:14%;transform:rotate(720deg)}}
+.lp-jumper{left:102%;top:18%;z-index:7}
+.lp-jumper.go{animation:lpCannon 1.3s ease-in forwards}
+@keyframes lpCannon{0%{left:102%;top:18%}45%{left:80%;top:-4%;transform:rotate(-20deg)}100%{left:64%;top:40%;transform:rotate(-200deg) scale(.7)}}
+.lp-splash{inset:0;z-index:9;pointer-events:none}
+.lp-splash i{position:absolute;aspect-ratio:1;border-radius:50%;background:rgba(90,190,255,.78);box-shadow:inset 0 0 0 calc(var(--u)*.4) rgba(255,255,255,.6);transform:scale(0);animation:lpDrop 2.5s ease-out forwards}
+@keyframes lpDrop{15%{transform:scale(1.1)}60%{transform:scale(1);opacity:1}100%{transform:translateY(60%) scale(1);opacity:0}}
 .sc-btn.hint{background:rgba(255,255,255,.85)}
 .sc-btn.right{outline:calc(var(--u)*.5) solid #ffd400}
 .sc-btn.dim{opacity:.35}
@@ -3639,7 +3685,7 @@ function seg(label, choices, value, onpick) {
 }
 /* Games are shown easiest first, in three groups. A game not listed here goes in the last group. */
 const HUB_GROUPS = [
-  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'bday', 'weather']],
+  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'bday', 'weather', 'lost']],
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'mystery', 'shadow', 'missing', 'hide', 'listen', 'pairs', 'boxes', 'dip', 'wheel']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
@@ -5728,7 +5774,8 @@ const ChunkVoice = (() => {
   const cache = {}, missing = new Set();
   let src = null, n = 0;
   // iPad voice stand-ins: [pitch, rate] for each character
-  const PV = { farmer: [0.75, 0.9], narrator: [1, 0.88], model: [1.15, 0.85], horse: [0.6, 1], cow: [0.5, 0.8], dog: [1.2, 1.1], cat: [1.7, 1], rabbit: [2, 1.1], mouse: [2, 1.2] };
+  const PV = { farmer: [0.75, 0.9], narrator: [1, 0.88], model: [1.15, 0.85], horse: [0.6, 1], cow: [0.5, 0.8], dog: [1.2, 1.1], cat: [1.7, 1], rabbit: [2, 1.1], mouse: [2, 1.2],
+    gary: [1.25, 1], gracie: [1.6, 1], gorilla: [0.9, 1.05], gorillas: [1.1, 1.1] };
   function load(f) {
     const a = Sfx.ac;
     if (!a || missing.has(f)) return Promise.reject(new Error('no clip'));
@@ -5776,8 +5823,8 @@ const ChunkVoice = (() => {
 function ckCtl(K, o) {
   if (K.ctl) K.ctl.remove();
   let used = false;
-  const once = fn => b => { if (used) return; used = true; fn(b); };
-  K.ctl = h('div', { class: 'ck-ctl' },
+  const once = fn => b => { if (used) return; used = true; if (K.ctl === bar) { bar.remove(); K.ctl = null; } fn(b); };
+  const bar = K.ctl = h('div', { class: 'ck-ctl' },
     h('div', { class: 'ck-l' },
       o.again && gsBtn('↺ Try again', 'ck-again', b => { K.shake(b); o.again(b); }),
       o.skip && gsBtn('⏭', 'ck-skip', once(o.skip))),
@@ -6084,6 +6131,314 @@ Games.register((() => {
       build();
     },
     start() { startBtn(); },
+    destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
+  };
+})());
+
+/* ===== LOST PROPERTY (Unit 8, Water Play at Gorilla School) =====
+   Each team has a colour. Things pop out of the lost-property box in a team's colour.
+   Gary asks "Whose towel is this?" (the class asks too). The owners: "It's mine!" (plural: "They're mine!"),
+   everyone else: "It's not mine!" Mark taps ✓ and it flies to that team's bench.
+   Trick: a colour nobody owns, so everyone says "It's not mine!". Some rounds: "Who has a red cap?" – "I do!"
+   Bonus: "Who wants to play ball?" – "We do!" · "Look out!" – "Here I come!" (cannonball + splash).
+   Finale: Gary's own shoes and socks are left. Nobody owns them… "Oh, they are my shoes and socks!" */
+Object.assign(CK_VOICE_FILES, {
+  'gary|Whose towel is this?': 'u8-gary-whose-towel', 'gary|Whose ball is this?': 'u8-gary-whose-ball',
+  'gary|Whose shoes are these?': 'u8-gary-whose-shoes', 'gary|Whose socks are these?': 'u8-gary-whose-socks',
+  'gary|Whose cap is this?': 'u8-gary-whose-cap', 'gary|Whose bag is this?': 'u8-gary-whose-bag',
+  'gary|Whose bucket is this?': 'u8-gary-whose-bucket', 'gary|Whose swimsuit is this?': 'u8-gary-whose-swimsuit',
+  'gorilla|It\'s mine!': 'u8-its-mine', 'gorilla|It\'s not mine.': 'u8-its-not-mine', 'gorilla|They\'re mine!': 'u8-theyre-mine',
+  'gary|Who has a yellow towel?': 'u8-gary-who-has-yellow-towel', 'gorilla|I do!': 'u8-i-do',
+  'gary|Who wants to play ball?': 'u8-gary-play-ball', 'gorillas|We do!': 'u8-we-do',
+  'gracie|Look out!': 'u8-gracie-look-out', 'gorilla|Here I come!': 'u8-here-i-come',
+  'gracie|Gary, you are the only one who has no shoes and socks!': 'u8-gracie-no-shoes',
+  'gary|Oh, they are my shoes and socks!': 'u8-gary-my-shoes', 'gorillas|Ha ha ha!': 'u8-group-laugh'
+});
+/* Things in the box. Drawn in code so one drawing comes in any colour (fill = the colour). */
+const LP_ITEMS = (() => {
+  const S = (inner) => '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="rgba(0,0,0,.4)" stroke-width="2.5" stroke-linejoin="round">' + inner + '</svg>';
+  const W = 'fill="#fff" stroke="none" opacity=".85"';
+  const shoe = (x, y) => '<path transform="translate(' + x + ' ' + y + ')" d="M4 28 Q4 6 20 6 L30 8 Q38 18 52 22 Q66 24 66 36 L66 40 L4 40 Z" fill="C"/><path transform="translate(' + x + ' ' + y + ')" d="M4 36 H66" stroke="#fff" stroke-width="4"/>';
+  const sock = (x, y) => '<path transform="translate(' + x + ' ' + y + ')" d="M8 0 H28 V40 Q28 54 14 58 H-4 Q-14 58 -12 48 Q-10 40 6 36 Z" fill="C"/><path transform="translate(' + x + ' ' + y + ')" d="M8 6 H28" stroke="#fff" stroke-width="4"/>';
+  return [
+    { k: 'towel', pl: false, svg: S('<rect x="14" y="16" width="72" height="68" rx="6" fill="C"/><rect x="14" y="30" width="72" height="6" ' + W + '/><rect x="14" y="64" width="72" height="6" ' + W + '/><path d="M20 84 v8 M30 84 v8 M40 84 v8 M50 84 v8 M60 84 v8 M70 84 v8 M80 84 v8"/>') },
+    { k: 'ball', pl: false, svg: S('<circle cx="50" cy="50" r="38" fill="C"/><path d="M14 44 Q50 30 86 44" fill="none" stroke="#fff" stroke-width="6"/><path d="M50 12 Q36 50 50 88" fill="none" stroke="#fff" stroke-width="6"/>') },
+    { k: 'shoes', pl: true, svg: S(shoe(2, 50) + shoe(28, 20)) },
+    { k: 'socks', pl: true, svg: S(sock(26, 18) + sock(62, 28)) },
+    { k: 'cap', pl: false, svg: S('<path d="M18 64 Q16 22 52 20 Q84 22 82 62 Z" fill="C"/><path d="M60 62 Q92 58 96 70 Q80 76 54 70 Z" fill="C"/><circle cx="50" cy="21" r="4" fill="C"/>') },
+    { k: 'bag', pl: false, svg: S('<path d="M34 32 Q34 12 50 12 Q66 12 66 32" fill="none" stroke="C" stroke-width="7"/><rect x="18" y="30" width="64" height="58" rx="10" fill="C"/><rect x="30" y="48" width="40" height="22" rx="4" ' + W + '/>') },
+    { k: 'bucket', pl: false, svg: S('<path d="M22 26 Q50 -6 78 26" fill="none" stroke="#666" stroke-width="4"/><path d="M18 30 H82 L74 88 H26 Z" fill="C"/><rect x="16" y="26" width="68" height="8" rx="3" fill="C"/>') },
+    { k: 'swimsuit', pl: false, svg: S('<path d="M30 10 L38 10 Q42 30 50 30 Q58 30 62 10 L70 10 Q72 40 68 52 Q78 72 74 88 Q62 80 50 80 Q38 80 26 88 Q22 72 32 52 Q28 40 30 10 Z" fill="C"/><path d="M34 60 Q50 66 66 60" fill="none" stroke="#fff" stroke-width="4"/>') }
+  ];
+})();
+const LP_TRICK = [['yellow', '#ffcf1f'], ['orange', '#ff8a1f'], ['pink', '#ff7ab6']];
+const LP_TEAM_COL = ['red', 'blue', 'green', 'purple'];   // names of TEAM_COLS
+const LP_GARY = '#8a5a34';                                   // Gary's own shoes and socks (brown)
+Games.register((() => {
+  let c, K, st;
+  const say = (who, text) => ChunkVoice.say(who, text);
+  const alive = my => st && st.gen === my;
+  const spd = () => st.speed ? 0.55 : 1;
+  const wait = ms => ckSleep(ms * spd());
+  function itemEl(item, col) {
+    const e = h('div', { class: 'lp-item' });
+    e.innerHTML = CK_ART['u8-' + item.k] ? '<img src="' + CK_ART['u8-' + item.k] + '" alt="">' : item.svg.replace(/"C"/g, '"' + col + '"');
+    return e;
+  }
+  const q = it => 'Whose ' + it.k + (it.pl ? ' are these?' : ' is this?');
+  const yes = it => it.pl ? 'They\'re mine!' : 'It\'s mine!';
+  const no = it => it.pl ? 'They\'re not mine!' : 'It\'s not mine!';
+  function bubble(text, x, y, cls) { const b = h('div', { class: 'sc-bubble ' + (cls || '') }, text); Object.assign(b.style, { left: x + '%', top: y + '%' }); K.scene.append(b); st.bubs.push(b); return b; }
+  function clearBubbles() { st.bubs.forEach(b => b.remove()); st.bubs = []; }
+  function face(f) { st.gary.dataset.f = f; }   // '' | 'ask' | 'oh' | 'lol'
+  function shakeBox() { st.box.classList.remove('shake'); void st.box.offsetWidth; st.box.classList.add('shake'); c.sfx('bounce'); }
+  function splashSound() {
+    if (!O.sound || !Sfx.ac) return;
+    Sfx.noise(0.7, 0.5); Sfx.tone(180, 0, .4, 'sine', .3, 60);
+  }
+  /** The round plan: normal rounds, with tricks, "Who has…?" rounds, bonus rounds and a speed burst near the end. */
+  function plan() {
+    const n = +c.g.rounds || 12, out = [];
+    let trickN = 0;
+    for (let i = 0; i < n; i++) {
+      const trick = c.g.tricks !== 'off' && i >= 2 && trickN < Math.ceil(n / 5) && Math.random() < 0.25;
+      if (trick) trickN++;
+      out.push({ type: trick ? 'trick' : (i % 4 === 3 ? 'who' : 'whose'), speed: c.g.speed !== 'off' && i >= n - 3 });
+    }
+    if (c.g.bonus !== 'off') { out.splice(Math.round(n * 2 / 3), 0, { type: 'look' }); out.splice(Math.round(n / 3), 0, { type: 'ball' }); }
+    if (c.g.finale !== 'off') out.push({ type: 'finale' });
+    return out;
+  }
+  function pickItem() {
+    let a = LP_ITEMS.filter(it => it.k !== st.lastK);
+    if (c.g.finale !== 'off') a = a.filter(it => it.k !== 'shoes' && it.k !== 'socks' || Math.random() < 0.5);   // keep shoes and socks rarer: they are the finale
+    const it = gPick(a); st.lastK = it.k; return it;
+  }
+  function benchAdd(team, item, col) {
+    const slot = st.benches[team].querySelector('.lp-stack'), e = itemEl(item, col);
+    e.classList.add('mini'); slot.append(e);
+  }
+  /** Fly the item on show to a team's bench (or back into the box). */
+  async function fly(my, team) {
+    const e = st.show; st.show = null;
+    if (team < 0) { Object.assign(e.style, { left: '6%', top: '36%', width: '7%', height: '12%', opacity: '0' }); }
+    else {
+      const r = st.benches[team].getBoundingClientRect(), R = K.scene.getBoundingClientRect();
+      const x = (r.left - R.left + r.width / 2) / R.width * 100, y = (r.top - R.top) / R.height * 100;
+      Object.assign(e.style, { left: (x - 3) + '%', top: (y + 1) + '%', width: '6%', height: '10.7%', transform: 'rotate(360deg)' });
+    }
+    await wait(800);
+    e.remove();
+  }
+  async function popOut(my, item, col) {
+    shakeBox();
+    await wait(700);
+    if (!alive(my)) return false;
+    const e = itemEl(item, col); e.classList.add('show');
+    Object.assign(e.style, { left: '7%', top: '38%', width: '6%', height: '10.7%' });
+    K.scene.append(e); st.show = e;
+    c.sfx('pop');
+    requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(e.style, { left: '42%', top: '13%', width: '19%', height: '33.8%' })));
+    await wait(750);
+    return alive(my);
+  }
+
+  /* ----- one round ----- */
+  async function round() {
+    if (!st) return;
+    clearBubbles(); face('');
+    const r = st.plan[st.i++];
+    if (!r) return c.finish();
+    c.progress(Math.min(st.i, st.plan.length), st.plan.length);
+    const my = st.gen;
+    st.speed = !!r.speed;
+    if (r.type === 'ball') return ballRound(my);
+    if (r.type === 'look') return lookRound(my);
+    if (r.type === 'finale') return finale(my);
+    const item = pickItem();
+    if (r.speed && !st.saidSpeed) { st.saidSpeed = true; K.banner('⚡ Speed round!'); c.sfx('lock'); await ckSleep(1100); if (!alive(my)) return; }
+    if (r.type === 'who') return whoRound(my, item);
+    const team = r.type === 'trick' ? -1 : rnd(K.T.n), tc = team < 0 ? gPick(LP_TRICK) : [LP_TEAM_COL[team], K.T.cols[team]];
+    K.banner(st.speed ? '⚡ What\'s in the box?' : '📦 What\'s in the lost-property box?');
+    if (!await popOut(my, item, tc[1])) return;
+    face('ask'); bubble(q(item), 2, 12);
+    K.banner('Everyone asks: “' + q(item) + '” 🗣️');
+    say('gary', q(item));
+    let hint = null;
+    ckCtl(K, {
+      ok: async () => {
+        clearBubbles(); if (hint) hint.remove();
+        c.sfx('correct');
+        if (team >= 0) {
+          bubble(yes(item), 70, 16, 'yes');
+          K.banner(K.whoAt(team) + (item.pl ? 'They\'re ' : 'It\'s ') + 'theirs! 🎉');
+          K.pointTo(team, 1); benchAddLater(team, item, tc[1]);
+          await fly(my, team);
+        } else {
+          bubble(no(item), 62, 16, 'no');
+          K.banner('Nobody has ' + (item.pl ? tc[0] + ' ' + item.k : gAn(tc[0]) + ' ' + tc[0] + ' ' + item.k) + '! Back in the box. 📦');
+          face('lol'); await fly(my, -1);
+        }
+        if (!alive(my)) return;
+        await wait(500);
+        if (alive(my)) round();
+      },
+      again: () => c.sfx('back'),
+      skip: async () => { clearBubbles(); await fly(my, -1); if (alive(my)) round(); },
+      mid: [
+        gsBtn('🔊', 'hint', () => say('gary', q(item))),
+        gsBtn('💬', 'hint', () => { if (hint) hint.remove(); hint = h('div', { class: 'sc-bubble lp-hint' }, h('div', null, '😀 “' + yes(item) + '”'), h('div', null, '🙅 “' + no(item) + '”')); K.scene.append(hint); st.bubs.push(hint); })
+      ]
+    });
+  }
+  function benchAddLater(team, item, col) { setTimeout(() => { if (st) benchAdd(team, item, col); }, 800 * spd()); }
+  /* "Who has a red cap?" – the thing stays in the box until its team says "I do!" */
+  async function whoRound(my, item) {
+    const team = rnd(K.T.n), col = LP_TEAM_COL[team], one = item.pl ? item.k : gAn(col) + ' ' + col + ' ' + item.k;
+    const text = 'Who has ' + (item.pl ? col + ' ' + item.k : one) + '?';
+    shakeBox(); face('ask');
+    bubble(text, 2, 12);
+    K.banner('Gary asks: “' + text + '” 🗣️ Who says “I do!”?');
+    say('gary', text);
+    ckCtl(K, {
+      ok: async () => {
+        clearBubbles(); bubble('I do!', 70, 16, 'yes'); c.sfx('correct');
+        if (!await popOut(my, item, K.T.cols[team])) return;
+        K.banner(K.whoAt(team) + 'has it! 🎉'); K.pointTo(team, 1); benchAddLater(team, item, K.T.cols[team]);
+        await fly(my, team);
+        await wait(400);
+        if (alive(my)) round();
+      },
+      again: () => c.sfx('back'),
+      skip: () => round(),
+      mid: [gsBtn('🔊', 'hint', () => say('gary', text))]
+    });
+  }
+  /* Bonus: "Who wants to play ball?" – "We do!" */
+  async function ballRound(my) {
+    face('ask'); bubble('Who wants to play ball?', 2, 12);
+    K.banner('⭐ Bonus! Gary asks: “Who wants to play ball?” Everyone: “We do!”');
+    say('gary', 'Who wants to play ball?');
+    ckCtl(K, {
+      ok: async () => {
+        clearBubbles(); bubble('We do!', 60, 16, 'yes'); say('gorillas', 'We do!'); face('lol');
+        const b = h('div', { class: 'lp-beach' }); b.innerHTML = LP_ITEMS[1].svg.replace(/"C"/g, '"#ff5a5a"'); K.scene.append(b);
+        st.heads.forEach(e => e.classList.add('cheer'));
+        await ckSleep(3200);
+        b.remove(); st.heads.forEach(e => e.classList.remove('cheer'));
+        if (alive(my)) round();
+      },
+      again: () => c.sfx('back'), skip: () => round()
+    });
+  }
+  /* Bonus: "Look out!" – "Here I come!" (cannonball) */
+  async function lookRound(my) {
+    K.banner('⭐ Bonus! Say: “Look out!” … “Here I come!” 💦');
+    bubble('Look out!', 74, 14);
+    ckCtl(K, {
+      ok: async () => {
+        clearBubbles();
+        const g = h('div', { class: 'lp-jumper' }, ckArt('u8-gorilla-jump', '🦍')); K.scene.append(g);
+        say('gorilla', 'Here I come!'); bubble('Here I come!', 66, 14, 'yes');
+        requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('go')));
+        await ckSleep(1300);
+        if (!alive(my)) return;
+        splashSound(); g.remove();
+        const sp = h('div', { class: 'lp-splash' }); for (let i = 0; i < 34; i++) { const d = h('i'); d.style.cssText = 'left:' + rnd(100) + '%;top:' + rnd(100) + '%;width:' + (3 + rnd(6)) + '%;animation-delay:' + (Math.random() * .3).toFixed(2) + 's'; sp.append(d); }
+        K.scene.append(sp); st.heads.forEach(e => e.classList.add('cheer'));
+        await ckSleep(2600);
+        sp.remove(); clearBubbles(); st.heads.forEach(e => e.classList.remove('cheer'));
+        if (alive(my)) round();
+      },
+      again: () => c.sfx('back'), skip: () => round()
+    });
+  }
+  /* Finale: Gary's own shoes and socks */
+  async function finale(my) {
+    st.speed = false;
+    K.banner('📦 Two things are left in the box…');
+    const socks = LP_ITEMS[3], shoes = LP_ITEMS[2];
+    if (!await popOut(my, socks, LP_GARY)) return;
+    Object.assign(st.show.style, { left: '36%', top: '14%', width: '15%', height: '26.7%' });
+    const sh = itemEl(shoes, LP_GARY); sh.classList.add('show'); Object.assign(sh.style, { left: '7%', top: '38%', width: '6%', height: '10.7%' }); K.scene.append(sh);
+    requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(sh.style, { left: '55%', top: '14%', width: '15%', height: '26.7%' })));
+    face('ask'); bubble('Whose socks are these?', 2, 12);
+    K.banner('Everyone asks: “Whose socks are these?” 🤔');
+    say('gary', 'Whose socks are these?');
+    ckCtl(K, {
+      okLabel: '🤐 Nobody knows!',
+      ok: async () => {
+        clearBubbles();
+        st.gracie.classList.add('in');
+        await ckSleep(700); if (!alive(my)) return;
+        bubble('Gary, you are the only one who has no shoes and socks!', 52, 16);
+        K.banner('Gracie says…');
+        await say('gracie', 'Gary, you are the only one who has no shoes and socks!');
+        if (!alive(my)) return;
+        clearBubbles(); face('oh'); st.gary.classList.add('look');
+        c.sfx('wrong');
+        await ckSleep(1300); if (!alive(my)) return;
+        bubble('Oh, they are my shoes and socks!', 2, 12);
+        await say('gary', 'Oh, they are my shoes and socks!');
+        if (!alive(my)) return;
+        clearBubbles(); face('lol'); st.gary.classList.remove('look');
+        st.heads.forEach(e => e.classList.add('cheer')); st.gracie.classList.add('cheer');
+        bubble('Ha ha ha!', 60, 20, 'yes');
+        await say('gorillas', 'Ha ha ha!');
+        if (!alive(my)) return;
+        end();
+      },
+      again: () => c.sfx('back')
+    });
+  }
+  function end() {
+    K.banner('Say: “May we play again?” 🔁');
+    ckCtl(K, {
+      okLabel: '🔁 May we play again?', ok: () => restart(),
+      mid: [gsBtn('Finish ▶', 'go', () => c.finish())]
+    });
+  }
+
+  /* ----- the scene ----- */
+  function build() {
+    K.scene.innerHTML = ''; K.ctl = K.ban = null; st.bubs = []; st.show = null;
+    K.scene.append(h('i', { class: 'lp-pool' }), h('i', { class: 'lp-ladder' }));
+    st.heads = [56, 71, 86].map((x, i) => { const e = h('div', { class: 'lp-head' }, ckArt('u8-gorilla-swim', '🦍')); e.style.cssText = 'left:' + x + '%;animation-delay:' + (-i * .5) + 's'; K.scene.append(e); return e; });
+    st.box = h('div', { class: 'lp-box' }, h('b', null, 'LOST PROPERTY'));
+    st.gary = h('div', { class: 'lp-gary' }, ckArt('u8-gary', '🦍'), h('i', { class: 'lp-face' }), h('i', { class: 'lp-feet' }, '🦶🦶'));
+    st.gracie = h('div', { class: 'lp-gracie' }, ckArt('u8-gracie', '🦍'), h('i', { class: 'lp-bow' }, '🎀'));
+    K.scene.append(st.box, st.gary, st.gracie);
+    const n = K.T.n, w = 94 / n;
+    st.benches = K.T.names.map((nm, i) => {
+      const b = h('div', { class: 'lp-bench' }, h('div', { class: 'lp-stack' }), h('b', null, nm));
+      b.style.cssText = 'left:' + (3 + i * w + 0.6) + '%;width:' + (w - 1.2) + '%;--tc:' + K.T.cols[i];
+      K.scene.append(b); return b;
+    });
+    ckHandOver(K);
+  }
+  function restart() { ChunkVoice.stop(); st.gen++; st.i = 0; st.plan = plan(); st.saidSpeed = false; build(); round(); }
+  return {
+    id: 'lost', name: 'Lost property', icon: '📦', minItems: 1, noTimer: true, noScore: true, gsFrom: 8,
+    blurb: 'Gary finds things by the pool. “Whose towel is this?” The team with that colour shouts “It\'s mine!” Everyone else: “It\'s not mine!”',
+    usable: () => true,
+    options: [
+      { key: 'teams', label: 'Teams', choices: [['2', '2 (red, blue)'], ['3', '3 (+ green)'], ['4', '4 (+ purple)']], def: '2' },
+      { key: 'rounds', label: 'Things in the box', choices: [['8', '8'], ['12', '12'], ['16', '16']], def: '12' },
+      { key: 'tricks', label: 'Trick colours', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'speed', label: 'Speed round at the end', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'bonus', label: 'Bonus rounds', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'finale', label: 'Gary\'s socks ending', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
+    ],
+    init(ctx) {
+      c = ctx; K = gKit(c); K.scene.classList.add('lp-scene');
+      st = { gen: 1, i: 0, bubs: [] };
+      st.plan = plan();
+      build();
+    },
+    start() {
+      K.banner('📦 Lost property! Find each team\'s colour.');
+      ckCtl(K, { okLabel: '▶ Start', ok: () => { ChunkVoice.preload('u8-'); round(); } });
+    },
     destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };
 })());
@@ -9276,7 +9631,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-02a';
+const BUILD = '2026-12-02b';
 const Updater = {
   shown: false,
   check() {
