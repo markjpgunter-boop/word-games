@@ -435,9 +435,9 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .lp-bow{position:absolute;left:10%;top:-12%;font-size:calc(var(--u)*3.5);font-style:normal}
 .lp-bench{top:65%;height:13.5%;border-radius:calc(var(--u)*1);background:var(--tc);box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*.4);box-sizing:border-box;z-index:3}
 .lp-bench b{font:800 calc(var(--u)*1.7)/1 var(--font-word);color:#fff;margin-top:auto}
-.lp-stack{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.3);max-height:72%;overflow:hidden}
+.lp-stack{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*.3);height:68%;width:96%;overflow:hidden;background:rgba(255,255,255,.88);border-radius:calc(var(--u)*.7)}
 .lp-item{z-index:6;transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),width .7s,height .7s,transform .7s,opacity .6s}
-.lp-item svg,.lp-item img{width:100%;height:100%;display:block}
+.lp-item svg,.lp-item img,.lp-item canvas,.lp-beach canvas,.lp-beach svg{width:100%;height:100%;display:block}
 .lp-item.show{filter:drop-shadow(0 calc(var(--u)*.5) calc(var(--u)*.6) rgba(0,0,0,.35))}
 .lp-item.mini{position:static;width:calc(var(--u)*4);height:calc(var(--u)*4);animation:popin .3s}
 .sc-bubble.lp-hint{left:64%;top:12%;font-size:calc(var(--u)*2.3);text-align:left}
@@ -450,6 +450,21 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .lp-splash{inset:0;z-index:9;pointer-events:none}
 .lp-splash i{position:absolute;aspect-ratio:1;border-radius:50%;background:rgba(90,190,255,.78);box-shadow:inset 0 0 0 calc(var(--u)*.4) rgba(255,255,255,.6);transform:scale(0);animation:lpDrop 2.5s ease-out forwards}
 @keyframes lpDrop{15%{transform:scale(1.1)}60%{transform:scale(1);opacity:1}100%{transform:translateY(60%) scale(1);opacity:0}}
+.lp-art .lp-head{top:auto;bottom:42%}
+.lp-art .lp-head img{width:calc(var(--u)*13)}
+.lp-art .lp-box{left:2%;top:37%;width:15%;height:auto;background:none;border:0;display:block}
+.lp-art .lp-box::before{display:none}
+.lp-art .lp-box img{width:100%;display:block}
+.lp-art .lp-box b{position:absolute;left:18%;top:58%;transform:rotate(-4deg)}
+.lp-art .lp-gary{left:18%;top:34%}
+.lp-art .lp-gary img{width:calc(var(--u)*12.5)}
+.lp-art .lp-face,.lp-art .lp-feet,.lp-art .lp-bow{display:none}
+.lp-art .lp-gary.look{transform:none}
+.lp-art .lp-gracie{left:-16%;top:43%;z-index:6}
+.lp-art .lp-gracie img{width:calc(var(--u)*12)}
+.lp-art .lp-gracie.in{left:29%}
+.lp-art .lp-jumper img{width:calc(var(--u)*11)}
+.lp-art .lp-bench{top:69%;height:12.5%}
 .sc-btn.hint{background:rgba(255,255,255,.85)}
 .sc-btn.right{outline:calc(var(--u)*.5) solid #ffd400}
 .sc-btn.dim{opacity:.35}
@@ -6146,7 +6161,7 @@ Object.assign(CK_VOICE_FILES, {
   'gary|Whose towel is this?': 'u8-gary-whose-towel', 'gary|Whose ball is this?': 'u8-gary-whose-ball',
   'gary|Whose shoes are these?': 'u8-gary-whose-shoes', 'gary|Whose socks are these?': 'u8-gary-whose-socks',
   'gary|Whose cap is this?': 'u8-gary-whose-cap', 'gary|Whose bag is this?': 'u8-gary-whose-bag',
-  'gary|Whose bucket is this?': 'u8-gary-whose-bucket', 'gary|Whose swimsuit is this?': 'u8-gary-whose-swimsuit',
+  'gary|Whose bucket is this?': 'u8-gary-whose-bucket', 'gary|Whose swimsuit is this?': 'u8-gary-whose-swimsuit', 'gary|Whose goggles are these?': 'u8-gary-whose-goggles',
   'gorilla|It\'s mine!': 'u8-its-mine', 'gorilla|It\'s not mine.': 'u8-its-not-mine', 'gorilla|They\'re mine!': 'u8-theyre-mine',
   'gary|Who has a yellow towel?': 'u8-gary-who-has-yellow-towel', 'gorilla|I do!': 'u8-i-do',
   'gary|Who wants to play ball?': 'u8-gary-play-ball', 'gorillas|We do!': 'u8-we-do',
@@ -6168,21 +6183,34 @@ const LP_ITEMS = (() => {
     { k: 'cap', pl: false, svg: S('<path d="M18 64 Q16 22 52 20 Q84 22 82 62 Z" fill="C"/><path d="M60 62 Q92 58 96 70 Q80 76 54 70 Z" fill="C"/><circle cx="50" cy="21" r="4" fill="C"/>') },
     { k: 'bag', pl: false, svg: S('<path d="M34 32 Q34 12 50 12 Q66 12 66 32" fill="none" stroke="C" stroke-width="7"/><rect x="18" y="30" width="64" height="58" rx="10" fill="C"/><rect x="30" y="48" width="40" height="22" rx="4" ' + W + '/>') },
     { k: 'bucket', pl: false, svg: S('<path d="M22 26 Q50 -6 78 26" fill="none" stroke="#666" stroke-width="4"/><path d="M18 30 H82 L74 88 H26 Z" fill="C"/><rect x="16" y="26" width="68" height="8" rx="3" fill="C"/>') },
+    { k: 'goggles', pl: true, svg: S('<path d="M8 50 Q50 34 92 50" fill="none" stroke="C" stroke-width="7"/><ellipse cx="33" cy="54" rx="16" ry="12" fill="#cfefff" stroke="C" stroke-width="7"/><ellipse cx="67" cy="54" rx="16" ry="12" fill="#cfefff" stroke="C" stroke-width="7"/>') },
     { k: 'swimsuit', pl: false, svg: S('<path d="M30 10 L38 10 Q42 30 50 30 Q58 30 62 10 L70 10 Q72 40 68 52 Q78 72 74 88 Q62 80 50 80 Q38 80 26 88 Q22 72 32 52 Q28 40 30 10 Z" fill="C"/><path d="M34 60 Q50 66 66 60" fill="none" stroke="#fff" stroke-width="4"/>') }
   ];
 })();
+/* The things as Gemini pictures (white, coloured in code): pics/u8-thing-<name>.webp */
+const LP_PIC = {};
+function lpLoadPics() { LP_ITEMS.forEach(it => { if (!LP_PIC[it.k]) { const im = new Image(); im.src = 'pics/u8-thing-' + it.k + '.webp'; LP_PIC[it.k] = im; } }); }
 const LP_TRICK = [['yellow', '#ffcf1f'], ['orange', '#ff8a1f'], ['pink', '#ff7ab6']];
 const LP_TEAM_COL = ['red', 'blue', 'green', 'purple'];   // names of TEAM_COLS
 const LP_GARY = '#8a5a34';                                   // Gary's own shoes and socks (brown)
+/* Gemini pictures (2 Dec 2026): pool background and gorillas, transparent WebP in pics/ */
+['u8-gary', 'u8-gary-oh', 'u8-gary-lol', 'u8-gracie', 'u8-swim1', 'u8-swim2', 'u8-swim3', 'u8-gorilla-jump', 'u8-box', 'u8-pool-bg'].forEach(k => { CK_ART[k] = 'pics/' + k + '.webp'; });
 Games.register((() => {
   let c, K, st;
   const say = (who, text) => ChunkVoice.say(who, text);
   const alive = my => st && st.gen === my;
   const spd = () => st.speed ? 0.55 : 1;
   const wait = ms => ckSleep(ms * spd());
+  /** A thing in a colour: the Gemini picture (white with grey shading) multiplied by the colour; the code drawing if it hasn't loaded. */
   function itemEl(item, col) {
-    const e = h('div', { class: 'lp-item' });
-    e.innerHTML = CK_ART['u8-' + item.k] ? '<img src="' + CK_ART['u8-' + item.k] + '" alt="">' : item.svg.replace(/"C"/g, '"' + col + '"');
+    const e = h('div', { class: 'lp-item' }), im = LP_PIC[item.k];
+    if (im && im.complete && im.naturalWidth) {
+      const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = col; x.fillRect(0, 0, cv.width, cv.height);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0);
+      e.append(cv);
+    } else e.innerHTML = item.svg.replace(/"C"/g, '"' + col + '"');
     return e;
   }
   const q = it => 'Whose ' + it.k + (it.pl ? ' are these?' : ' is this?');
@@ -6190,7 +6218,11 @@ Games.register((() => {
   const no = it => it.pl ? 'They\'re not mine!' : 'It\'s not mine!';
   function bubble(text, x, y, cls) { const b = h('div', { class: 'sc-bubble ' + (cls || '') }, text); Object.assign(b.style, { left: x + '%', top: y + '%' }); K.scene.append(b); st.bubs.push(b); return b; }
   function clearBubbles() { st.bubs.forEach(b => b.remove()); st.bubs = []; }
-  function face(f) { st.gary.dataset.f = f; }   // '' | 'ask' | 'oh' | 'lol'
+  function face(f) {   // '' | 'ask' | 'oh' | 'lol'
+    st.gary.dataset.f = f;
+    const img = st.gary.querySelector('img');
+    if (img) img.src = CK_ART[f === 'oh' ? 'u8-gary-oh' : f === 'lol' ? 'u8-gary-lol' : 'u8-gary'];
+  }
   function shakeBox() { st.box.classList.remove('shake'); void st.box.offsetWidth; st.box.classList.add('shake'); c.sfx('bounce'); }
   function splashSound() {
     if (!O.sound || !Sfx.ac) return;
@@ -6322,7 +6354,7 @@ Games.register((() => {
     ckCtl(K, {
       ok: async () => {
         clearBubbles(); bubble('We do!', 60, 16, 'yes'); say('gorillas', 'We do!'); face('lol');
-        const b = h('div', { class: 'lp-beach' }); b.innerHTML = LP_ITEMS[1].svg.replace(/"C"/g, '"#ff5a5a"'); K.scene.append(b);
+        const b = itemEl(LP_ITEMS[1], '#ff5a5a'); b.className = 'lp-beach'; K.scene.append(b);
         st.heads.forEach(e => e.classList.add('cheer'));
         await ckSleep(3200);
         b.remove(); st.heads.forEach(e => e.classList.remove('cheer'));
@@ -6371,7 +6403,7 @@ Games.register((() => {
         clearBubbles();
         st.gracie.classList.add('in');
         await ckSleep(700); if (!alive(my)) return;
-        bubble('Gary, you are the only one who has no shoes and socks!', 52, 16);
+        bubble('Gary, you are the only one who has no shoes and socks!', 30, 14);
         K.banner('Gracie says…');
         await say('gracie', 'Gary, you are the only one who has no shoes and socks!');
         if (!alive(my)) return;
@@ -6402,9 +6434,12 @@ Games.register((() => {
   /* ----- the scene ----- */
   function build() {
     K.scene.innerHTML = ''; K.ctl = K.ban = null; st.bubs = []; st.show = null;
-    K.scene.append(h('i', { class: 'lp-pool' }), h('i', { class: 'lp-ladder' }));
-    st.heads = [56, 71, 86].map((x, i) => { const e = h('div', { class: 'lp-head' }, ckArt('u8-gorilla-swim', '🦍')); e.style.cssText = 'left:' + x + '%;animation-delay:' + (-i * .5) + 's'; K.scene.append(e); return e; });
-    st.box = h('div', { class: 'lp-box' }, h('b', null, 'LOST PROPERTY'));
+    const art = !!CK_ART['u8-pool-bg'];
+    K.scene.classList.toggle('lp-art', art);
+    if (art) { K.scene.style.background = 'url(' + CK_ART['u8-pool-bg'] + ') center/cover no-repeat'; [CK_ART['u8-gary-oh'], CK_ART['u8-gary-lol']].forEach(u => { new Image().src = u; }); }
+    else K.scene.append(h('i', { class: 'lp-pool' }), h('i', { class: 'lp-ladder' }));
+    st.heads = (art ? [50, 68, 86] : [56, 71, 86]).map((x, i) => { const e = h('div', { class: 'lp-head' }, ckArt('u8-swim' + (i + 1), '🦍')); e.style.cssText = 'left:' + x + '%;animation-delay:' + (-i * .5) + 's'; K.scene.append(e); return e; });
+    st.box = h('div', { class: 'lp-box' }, CK_ART['u8-box'] && h('img', { src: CK_ART['u8-box'], alt: '' }), h('b', null, 'LOST PROPERTY'));
     st.gary = h('div', { class: 'lp-gary' }, ckArt('u8-gary', '🦍'), h('i', { class: 'lp-face' }), h('i', { class: 'lp-feet' }, '🦶🦶'));
     st.gracie = h('div', { class: 'lp-gracie' }, ckArt('u8-gracie', '🦍'), h('i', { class: 'lp-bow' }, '🎀'));
     K.scene.append(st.box, st.gary, st.gracie);
@@ -6430,7 +6465,7 @@ Games.register((() => {
       { key: 'finale', label: 'Gary\'s socks ending', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
     ],
     init(ctx) {
-      c = ctx; K = gKit(c); K.scene.classList.add('lp-scene');
+      c = ctx; K = gKit(c); K.scene.classList.add('lp-scene'); lpLoadPics();
       st = { gen: 1, i: 0, bubs: [] };
       st.plan = plan();
       build();
@@ -9631,7 +9666,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-02c';
+const BUILD = '2026-12-02d';
 const Updater = {
   shown: false,
   check() {
