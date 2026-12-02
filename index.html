@@ -6418,7 +6418,7 @@ Games.register((() => {
   }
   function restart() { ChunkVoice.stop(); st.gen++; st.i = 0; st.plan = plan(); st.saidSpeed = false; build(); round(); }
   return {
-    id: 'lost', name: 'Lost property', icon: '📦', minItems: 1, noTimer: true, noScore: true, gsFrom: 8,
+    id: 'lost', name: 'Lost property', icon: '📦', minItems: 1, noTimer: true, noScore: true, gsFrom: 7,   // TEMPORARY (2 Dec 2026): 7 so Mark can test it before the U8 word sets exist; set back to 8 then
     blurb: 'Gary finds things by the pool. “Whose towel is this?” The team with that colour shouts “It\'s mine!” Everyone else: “It\'s not mine!”',
     usable: () => true,
     options: [
@@ -9631,7 +9631,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-02b';
+const BUILD = '2026-12-02c';
 const Updater = {
   shown: false,
   check() {
