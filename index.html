@@ -6162,13 +6162,18 @@ Object.assign(CK_VOICE_FILES, {
   'gary|Whose shoes are these?': 'u8-gary-whose-shoes', 'gary|Whose socks are these?': 'u8-gary-whose-socks',
   'gary|Whose cap is this?': 'u8-gary-whose-cap', 'gary|Whose bag is this?': 'u8-gary-whose-bag',
   'gary|Whose bucket is this?': 'u8-gary-whose-bucket', 'gary|Whose swimsuit is this?': 'u8-gary-whose-swimsuit', 'gary|Whose goggles are these?': 'u8-gary-whose-goggles',
-  'gorilla|It\'s mine!': 'u8-its-mine', 'gorilla|It\'s not mine.': 'u8-its-not-mine', 'gorilla|They\'re mine!': 'u8-theyre-mine',
-  'gary|Who has a yellow towel?': 'u8-gary-who-has-yellow-towel', 'gorilla|I do!': 'u8-i-do',
+  'gorilla|It\'s mine!': 'u8-its-mine', 'gorilla|It\'s not mine!': 'u8-its-not-mine', 'gorilla|They\'re mine!': 'u8-theyre-mine', 'gorilla|They\'re not mine!': 'u8-theyre-not-mine',
+  'gorilla|I do!': 'u8-i-do',
   'gary|Who wants to play ball?': 'u8-gary-play-ball', 'gorillas|We do!': 'u8-we-do',
   'gracie|Look out!': 'u8-gracie-look-out', 'gorilla|Here I come!': 'u8-here-i-come',
   'gracie|Gary, you are the only one who has no shoes and socks!': 'u8-gracie-no-shoes',
   'gary|Oh, they are my shoes and socks!': 'u8-gary-my-shoes', 'gorillas|Ha ha ha!': 'u8-group-laugh'
 });
+/* "Who has a red cap?" for every team colour and thing (ElevenLabs, Gary) */
+['red', 'blue', 'green', 'purple'].forEach(col => ['towel', 'ball', 'shoes', 'socks', 'cap', 'bag', 'bucket', 'goggles', 'swimsuit'].forEach(k => {
+  const pl = k === 'shoes' || k === 'socks' || k === 'goggles';
+  CK_VOICE_FILES['gary|Who has ' + (pl ? col + ' ' + k : 'a ' + col + ' ' + k) + '?'] = 'u8-gary-who-has-' + col + '-' + k;
+}));
 /* Things in the box. Drawn in code so one drawing comes in any colour (fill = the colour). */
 const LP_ITEMS = (() => {
   const S = (inner) => '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="rgba(0,0,0,.4)" stroke-width="2.5" stroke-linejoin="round">' + inner + '</svg>';
@@ -6302,12 +6307,12 @@ Games.register((() => {
         clearBubbles(); if (hint) hint.remove();
         c.sfx('correct');
         if (team >= 0) {
-          bubble(yes(item), 70, 16, 'yes');
+          bubble(yes(item), 70, 16, 'yes'); say('gorilla', yes(item));
           K.banner(K.whoAt(team) + (item.pl ? 'They\'re ' : 'It\'s ') + 'theirs! 🎉');
           K.pointTo(team, 1); benchAddLater(team, item, tc[1]);
           await fly(my, team);
         } else {
-          bubble(no(item), 62, 16, 'no');
+          bubble(no(item), 62, 16, 'no'); say('gorilla', no(item));
           K.banner('Nobody has ' + (item.pl ? tc[0] + ' ' + item.k : gAn(tc[0]) + ' ' + tc[0] + ' ' + item.k) + '! Back in the box. 📦');
           face('lol'); await fly(my, -1);
         }
@@ -6334,7 +6339,7 @@ Games.register((() => {
     say('gary', text);
     ckCtl(K, {
       ok: async () => {
-        clearBubbles(); bubble('I do!', 70, 16, 'yes'); c.sfx('correct');
+        clearBubbles(); bubble('I do!', 70, 16, 'yes'); c.sfx('correct'); say('gorilla', 'I do!');
         if (!await popOut(my, item, K.T.cols[team])) return;
         K.banner(K.whoAt(team) + 'has it! 🎉'); K.pointTo(team, 1); benchAddLater(team, item, K.T.cols[team]);
         await fly(my, team);
@@ -9666,7 +9671,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-02d';
+const BUILD = '2026-12-02e';
 const Updater = {
   shown: false,
   check() {
