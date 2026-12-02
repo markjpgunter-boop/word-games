@@ -355,6 +355,55 @@ img.gi.gn-i{width:1.8em;height:1.8em;vertical-align:middle;margin:-.4em 0 -.35em
 .sc-btn.go{background:#2b6fe8;color:#fff}
 .sc-btn.yes{background:#1f9a4b;color:#fff}
 .sc-btn.no{background:#d8343f;color:#fff}
+/* GrapeSEED chunk games (12b6): Mark's corner buttons and the hand-over ritual */
+.ck-ctl{left:0;right:0;bottom:2.5%;display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*1);padding:0 2%;z-index:8;pointer-events:none}
+.ck-ctl>div{display:flex;gap:calc(var(--u)*1);align-items:flex-end;pointer-events:auto}
+.ck-ctl .ck-m{flex:1;justify-content:center;flex-wrap:wrap}
+.sc-btn.ck-ok{background:#1f9a4b;color:#fff;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1.4) calc(var(--u)*3);border-radius:calc(var(--u)*1.8)}
+.sc-btn.ck-again{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*2)}
+.sc-btn.ck-skip{background:#e8ecf6;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*1.5)}
+.sc-btn.ck-hand{top:2.5%;right:1.5%;z-index:9;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.5) calc(var(--u)*1)}
+.sc-bubble.ck-hand-b{top:12%;right:1.5%;font-size:calc(var(--u)*2.2);z-index:10}
+.sc-bubble.ck-hand-b::after{left:auto;right:12%;bottom:auto;top:calc(var(--u)*-1.4);border-top-color:transparent;border-bottom:calc(var(--u)*.9) solid #fff}
+.ck-emo{display:block;line-height:1;font-size:calc(var(--u)*8*var(--s,1))}
+/* Pull the carrot */
+.sc-scene.pc-scene{background:linear-gradient(#7cc8f7 0,#c8ebff 50%,#86cf5f 50%,#5aa83d 100%)}
+.pc-sun{right:8%;top:6%;width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:#ffd84a;box-shadow:0 0 calc(var(--u)*3) #ffe680}
+.pc-cloud{width:calc(var(--u)*12);height:calc(var(--u)*3.5);background:#fff;border-radius:calc(var(--u)*3);opacity:.9}
+.pc-cloud::before{content:'';position:absolute;left:22%;top:-60%;width:45%;height:130%;background:#fff;border-radius:50%}
+.pc-fence{left:0;right:0;top:44%;height:7%;background:repeating-linear-gradient(90deg,transparent 0 3%,#c99a5b 3% 4%),linear-gradient(transparent 30%,#c99a5b 30% 42%,transparent 42% 70%,#c99a5b 70% 82%,transparent 82%)}
+.pc-barn{left:2%;top:22%;font-size:calc(var(--u)*13);line-height:1}
+.pc-barn img{width:calc(var(--u)*16)}
+.pc-carrot{top:52%;width:13%;height:60%;z-index:3;transform-origin:50% 37%;clip-path:inset(0 0 63% 0);transition:clip-path .25s,transform 1.1s cubic-bezier(.2,1.3,.4,1)}
+.pc-carrot svg,.pc-carrot img{width:100%;height:100%;display:block}
+.pc-carrot.wob{animation:pcWob .3s ease-in-out infinite}
+@keyframes pcWob{0%,100%{transform:translateX(var(--x,0%)) rotate(calc(var(--a,2deg)*-1))}50%{transform:translateX(var(--x,0%)) translateY(calc(var(--y,1%)*-1)) rotate(var(--a,2deg))}}
+.pc-carrot.popped{clip-path:inset(0 0 0 0);transform:translate(var(--px,-20%),-62%) rotate(var(--pr,-55deg));animation:none;z-index:7}
+.pc-soil{top:71%;width:18%;height:9%;z-index:4;background:radial-gradient(ellipse at 50% 45%,#8a5a2b 0 58%,transparent 60%)}
+.pc-soil.hole{background:radial-gradient(ellipse at 50% 40%,#3b2410 0 30%,#8a5a2b 32% 58%,transparent 60%)}
+.pc-rope{top:72.5%;width:0;height:calc(var(--u)*.6);z-index:4;border-radius:calc(var(--u)*.4);background:repeating-linear-gradient(60deg,#d8ad66 0 calc(var(--u)*.6),#a97a36 calc(var(--u)*.6) calc(var(--u)*1.2));transition:left .4s,width .4s,opacity .4s}
+.pc-p{bottom:12%;width:0;z-index:5;display:flex;justify-content:center;transition:left 1.1s ease-in-out,bottom 1.1s ease-in-out}
+.pc-p .pc-b{display:block;flex:none;transform-origin:50% 100%;transition:transform .5s}
+.pc-p .pc-b>*{transform:scaleX(var(--fx,1))}
+.pc-p .pc-b img{display:block;width:calc(var(--u)*9*var(--s,1))}
+.pc-pulling .pc-p .pc-b{animation:pcLean .48s ease-in-out infinite}
+@keyframes pcLean{50%{transform:rotate(var(--lean,14deg))}}
+.pc-p.walk .pc-b{animation:pcWalk .22s ease-in-out infinite}
+@keyframes pcWalk{50%{transform:translateY(-14%) rotate(4deg)}}
+.pc-p.wait .pc-b{animation:pcPeek 1.1s ease-in-out infinite}
+@keyframes pcPeek{0%,100%{transform:translateY(0)}50%{transform:translateY(-10%)}}
+.pc-p.shake .pc-b{animation:shake .45s}
+.pc-pulling .pc-p.tumble .pc-b,.pc-p.tumble .pc-b{animation:none;transform:rotate(var(--tum,80deg)) translateY(8%)}
+.pc-p.pc-host{bottom:36%;z-index:2}
+.pc-mat{bottom:9%;width:41%;height:3.5%;border-radius:calc(var(--u)*1);opacity:.75;z-index:1}
+.pc-p.pc-edge{bottom:27%}
+.sc-bubble.pc-narr{background:#fff7d6;font-style:italic}
+.sc-bubble.pc-narr::after{display:none}
+.sc-bubble.pc-pop{background:#ff8a1f;color:#fff;font-size:calc(var(--u)*6);animation:popin .35s}
+.sc-bubble.pc-pop::after{display:none}
+.pc-scene .sc-bubble{max-width:46%}
+.pc-conf{top:-6%;width:calc(var(--u)*1);height:calc(var(--u)*1.7);z-index:9;border-radius:2px;animation:pcFall 2.5s linear forwards}
+@keyframes pcFall{to{top:108%;transform:rotate(900deg) translateX(calc(var(--u)*4))}}
 .sc-btn.hint{background:rgba(255,255,255,.85)}
 .sc-btn.right{outline:calc(var(--u)*.5) solid #ffd400}
 .sc-btn.dim{opacity:.35}
@@ -3590,7 +3639,7 @@ function seg(label, choices, value, onpick) {
 }
 /* Games are shown easiest first, in three groups. A game not listed here goes in the last group. */
 const HUB_GROUPS = [
-  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'bday', 'weather']],
+  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'bday', 'weather']],
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'mystery', 'shadow', 'missing', 'hide', 'listen', 'pairs', 'boxes', 'dip', 'wheel']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
@@ -5646,6 +5695,396 @@ Games.register((() => {
       });
     },
     destroy() { c = K = st = null; }
+  };
+})());
+
+/* ===================== 12b6. GRAPESEED CHUNK GAMES (Units 4 and 8) =====================
+   From the build brief of 2 Dec 2026 (GrapeSEED Plus project: games/chunk-screen-games.md).
+   Mark is the judge: the iPad never listens. Each game waits for his tap: a big "✓ Said it!"
+   (bottom right), "↺ Try again" and "⏭" skip (bottom left). Rituals: 🤲 hand-over button
+   ("Here you are!" – "Thank you!"), "It's our turn!" on team turns, "Again, please!" (U4) /
+   "May we play again?" (U8) at the end.
+   Voices: ElevenLabs MP3s in voices/, named in CK_VOICE_FILES. A line without a file (or a file
+   that can't play) uses the iPad voice with a pitch for each character, so games work now.
+   Pictures: emoji/CSS stand-ins until Mark's Gemini PNGs arrive. To use a picture, put the PNG
+   in pics/ and add its key to CK_ART, e.g. CK_ART['u4-horse'] = 'pics/u4-horse.png'. */
+const CK_VOICE_FILES = {
+  // Pull the carrot (Unit 4)
+  'farmer|I want to eat my carrot for dinner. I think I will pull it up.': 'u4-farmer-pull-it-up',
+  'narrator|But the carrot did not come up.': 'u4-narrator-did-not-come-up',
+  'farmer|Pull! Pull! Pull!': 'u4-farmer-pull',
+  'narrator|POP!': 'u4-pop',
+  'farmer|Thank you, my friends!': 'u4-farmer-thank-you',
+  'farmer|Now we can all eat dinner!': 'u4-farmer-dinner',
+  'model|Please help me pull up my carrot!': 'u4-model-help-me',
+  'model|Please help us pull up my carrot!': 'u4-model-help-us',
+  'horse|Neigh!': 'u4-horse-neigh', 'cow|Moo!': 'u4-cow-moo', 'dog|Woof woof!': 'u4-dog-woof',
+  'cat|Meow!': 'u4-cat-meow', 'rabbit|Squeak!': 'u4-rabbit-squeak', 'mouse|Squeak squeak!': 'u4-mouse-squeak'
+};
+const CK_ART = {};   // key -> picture URL (Gemini PNGs, when they arrive)
+/** A picture if Mark has made one, else the emoji stand-in. */
+const ckArt = (key, emoji) => CK_ART[key] ? h('img', { src: CK_ART[key], alt: '' }) : h('span', { class: 'ck-emo' }, emoji);
+const ChunkVoice = (() => {
+  const cache = {}, missing = new Set();
+  let src = null, n = 0;
+  // iPad voice stand-ins: [pitch, rate] for each character
+  const PV = { farmer: [0.75, 0.9], narrator: [1, 0.88], model: [1.15, 0.85], horse: [0.6, 1], cow: [0.5, 0.8], dog: [1.2, 1.1], cat: [1.7, 1], rabbit: [2, 1.1], mouse: [2, 1.2] };
+  function load(f) {
+    const a = Sfx.ac;
+    if (!a || missing.has(f)) return Promise.reject(new Error('no clip'));
+    if (!cache[f]) cache[f] = fetch('voices/' + f + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(buf => new Promise((res, rej) => a.decodeAudioData(buf, res, rej)))
+      .catch(e => { delete cache[f]; missing.add(f); throw e; });
+    return cache[f];
+  }
+  function stop() { n++; if (src) { try { src.stop(); } catch (e) { /* ignore */ } src = null; } Speech.stop(); }
+  /** Say a line as a character. Resolves when it has finished (or after a safe time, so a game never gets stuck). */
+  function say(who, text) {
+    stop();
+    const my = n, f = CK_VOICE_FILES[who + '|' + text], est = 900 + text.length * 75;
+    return new Promise(res => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
+      const guard = setTimeout(fin, est + 3000);
+      const tts = () => {
+        if (my !== n) return fin();
+        if (!Speech.ok) return void setTimeout(fin, est * 0.6);
+        try {
+          const lang = O.speak === 'off' ? 'en-GB' : O.speak, pv = PV[who] || [1, 0.9];
+          const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.pitch = pv[0]; u.rate = pv[1];
+          const v = Speech.voice(lang); if (v) u.voice = v;
+          u.onend = fin; u.onerror = fin;
+          Speech.speak(u);
+        } catch (e) { fin(); }
+      };
+      if (f && O.sound && Sfx.ac) {
+        load(f).then(buf => {
+          if (my !== n) return fin();
+          const a = Sfx.ac; if (a.state === 'suspended') a.resume();
+          const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
+          s.buffer = buf; s.connect(g); g.connect(Sfx.out || a.destination); s.onended = fin; s.start(); src = s;
+        }).catch(tts);
+      } else tts();
+    });
+  }
+  /** Load a game's clips at the start, so they play straight away later. */
+  function preload(prefix) { if (!Sfx.ac || !O.sound) return; Object.values(CK_VOICE_FILES).filter(f => f.startsWith(prefix)).forEach(f => load(f).catch(() => {})); }
+  return { say, stop, preload };
+})();
+/** Mark's buttons: ↺ Try again and ⏭ skip at the bottom left, the big ✓ at the bottom right, anything else in the middle.
+    All act on a real tap (click), so the iPad allows speech. */
+function ckCtl(K, o) {
+  if (K.ctl) K.ctl.remove();
+  let used = false;
+  const once = fn => b => { if (used) return; used = true; fn(b); };
+  K.ctl = h('div', { class: 'ck-ctl' },
+    h('div', { class: 'ck-l' },
+      o.again && gsBtn('↺ Try again', 'ck-again', b => { K.shake(b); o.again(b); }),
+      o.skip && gsBtn('⏭', 'ck-skip', once(o.skip))),
+    h('div', { class: 'ck-m' }, ...(o.mid || []).filter(Boolean)),
+    h('div', { class: 'ck-r' }, o.ok && gsBtn(o.okLabel || '✓ Said it!', 'ck-ok', once(o.ok))));
+  K.scene.append(K.ctl);
+  return K.ctl;
+}
+/** The 🤲 hand-over ritual button (top right): "Here you are!" – "Thank you!" */
+function ckHandOver(K) {
+  let bub = null, t = 0;
+  const b = gsBtn('🤲', 'ck-hand', () => {
+    if (bub) bub.remove(); clearTimeout(t);
+    bub = h('div', { class: 'sc-bubble ck-hand-b' }, h('div', null, '“Here you are!”'), h('div', null, '“Thank you!”'));
+    K.scene.append(bub); t = setTimeout(() => { if (bub) bub.remove(); bub = null; }, 4000);
+  });
+  b.title = 'Handing the iPad over'; b.setAttribute('aria-label', 'Handing the iPad over');
+  K.scene.append(b);
+}
+const ckSleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== PULL THE CARROT (Unit 4, Farmer and the Carrot) =====
+   "Please help me/us pull up my carrot!" → an animal joins the line → "Pull! Pull! Pull!"
+   → "But the carrot did not come up." … until the last (smallest) helper: POP!
+   "Thank you, my friends!" – "You're welcome!" → "Now we can all eat dinner!"
+   Team mode: a rope on each side; each team's chunk adds a helper on its side;
+   the first side to reach the number of helpers pulls the carrot out towards them. */
+const PC_ANIMALS = {
+  horse: { e: '🐴', s: 1.2, noise: 'Neigh!' },
+  cow: { e: '🐄', s: 1.15, noise: 'Moo!' },
+  dog: { e: '🐕', s: 0.95, noise: 'Woof woof!' },
+  cat: { e: '🐈', s: 0.85, noise: 'Meow!' },
+  rabbit: { e: '🐇', s: 0.7, noise: 'Squeak!' },
+  mouse: { e: '🐭', s: 0.55, noise: 'Squeak squeak!' }   // only with 6 helpers (not in the story)
+};
+const PC_CARROT_SVG = '<svg viewBox="0 0 100 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+  '<path d="M50 72 C34 40 18 30 8 6 C30 16 42 34 50 60 Z" fill="#3fae3a"/><path d="M50 72 C66 40 82 30 92 6 C70 16 58 34 50 60 Z" fill="#3fae3a"/>' +
+  '<path d="M50 70 C46 40 46 20 50 0 C54 20 54 40 50 70 Z" fill="#2f9a2c"/>' +
+  '<path d="M14 80 Q50 62 86 80 L54 254 Q50 262 46 254 Z" fill="#ff8a1f" stroke="#d86a0c" stroke-width="3"/>' +
+  '<path d="M28 110 L44 112 M60 140 L74 138 M34 170 L48 172 M56 205 L66 203" stroke="#d86a0c" stroke-width="4" stroke-linecap="round"/></svg>';
+Games.register((() => {
+  let c, K, st;
+  const say = (who, text) => ChunkVoice.say(who, text);
+  const alive = my => st && st.gen === my;
+  /** The helpers for one rope: the smallest always comes last in story order. */
+  function order() {
+    const n = +c.g.helpers || 5;
+    let a = n >= 6 ? ['horse', 'cow', 'dog', 'cat', 'rabbit', 'mouse'] : ['horse', 'cow', 'dog', 'cat'].slice(0, n - 1).concat('rabbit');
+    if (c.g.order === 'random') a = shuffle(a);
+    return a;
+  }
+  /* Rope sides: whole class = one rope to the right of the carrot; teams = left (team 1) and right (team 2). */
+  const CX = () => st.teams ? 50 : 24;
+  function slotX(side, i) {
+    if (!st.teams) return 34 + i * 9.6;
+    return side === 0 ? 41 - i * 7.4 : 59 + i * 7.4;
+  }
+  function puller(key, emoji, scale, side) {
+    const el = h('div', { class: 'pc-p' }, h('b', { class: 'pc-b' }, ckArt(key, emoji)));
+    el.style.setProperty('--s', scale);
+    el.style.setProperty('--fx', side === 0 ? -1 : 1);       // face the carrot
+    el.style.setProperty('--lean', side === 0 ? '-14deg' : '14deg');
+    el.style.setProperty('--tum', side === 0 ? '-80deg' : '80deg');
+    K.scene.append(el);
+    return el;
+  }
+  function rope(side) {
+    const r = st.ropes[side], line = st.lines[side];
+    if (!line.length) { r.style.width = '0'; return; }
+    const far = slotX(side, line.length - 1), cx = CX();
+    const a = Math.min(cx, far), b = Math.max(cx, far);
+    r.style.left = a + '%'; r.style.width = (b - a) + '%';
+  }
+  function bubble(text, x, y, cls) {
+    const b = h('div', { class: 'sc-bubble ' + (cls || '') }, text);
+    Object.assign(b.style, { left: x + '%', top: y + '%' });
+    K.scene.append(b); return b;
+  }
+  function clearBubbles() { (st.bubs || []).forEach(b => b.remove()); st.bubs = []; }
+  function bub(text, x, y, cls) { const b = bubble(text, x, y, cls); st.bubs.push(b); return b; }
+  /** Rising "tension" notes while everyone pulls (higher with more helpers). */
+  function tension(k) {
+    if (!O.sound || !Sfx.ac) return;
+    const base = 196 * Math.pow(1.12, k);
+    [0, .45, .9, 1.35].forEach((t, i) => { Sfx.tone(base * (1 + i * 0.06), t, .32, 'sawtooth', .07, base * (1.1 + i * 0.06)); Sfx.tone(base / 2, t, .3, 'triangle', .12); });
+  }
+  function wobble(k, lean) {
+    const car = st.carrot;
+    car.style.setProperty('--a', (1.5 + k * 1.6) + 'deg');
+    car.style.setProperty('--y', (0.4 + k * 0.7) + '%');
+    car.style.setProperty('--x', (lean || 0) + '%');
+    car.classList.add('wob');
+  }
+  async function pull(my, k, lean) {
+    K.scene.classList.add('pc-pulling');
+    wobble(k, lean); tension(k);
+    bub('Pull! Pull! Pull!', st.teams ? 41 : 30, 22);
+    await Promise.all([say('farmer', 'Pull! Pull! Pull!'), ckSleep(1900)]);
+    if (!alive(my)) return;
+    K.scene.classList.remove('pc-pulling'); st.carrot.classList.remove('wob');
+  }
+  async function notYet(my) {
+    clearBubbles();
+    bub('But the carrot did not come up.', st.teams ? 30 : 36, 6, 'pc-narr');
+    await say('narrator', 'But the carrot did not come up.');
+    if (!alive(my)) return;
+    await ckSleep(300);
+    if (alive(my)) clearBubbles();
+  }
+  function confetti() {
+    const cols = ['#ff5a5a', '#ffcf3a', '#4fd07a', '#2b6fe8', '#ff7ad9', '#ff8a1f'];
+    for (let i = 0; i < 70; i++) {
+      const e = h('i', { class: 'pc-conf' });
+      e.style.cssText = 'left:' + rnd(100) + '%;background:' + cols[i % cols.length] + ';animation-duration:' + (1.8 + Math.random() * 1.8).toFixed(2) + 's;animation-delay:' + (Math.random() * 0.6).toFixed(2) + 's';
+      K.scene.append(e);
+    }
+  }
+  function popSound() {
+    Sfx.play('pop');
+    if (!O.sound || !Sfx.ac) return;
+    Sfx.tone(120, 0, .35, 'sine', .4, 60); Sfx.tone(700, 0, .18, 'triangle', .25, 1400);
+  }
+
+  /* ----- the turn: an animal waits at the edge, the class asks it for help ----- */
+  function nextHelper(side) {
+    const my = st.gen, line = st.lines[side], q = st.queue[side];
+    if (!q.length) return pop(side);
+    const key = q[0], A = PC_ANIMALS[key];
+    const el = puller('u4-' + key, A.e, A.s, side);
+    el.classList.add('wait');
+    el.style.left = (side === 0 ? 7 : 90) + '%';
+    el.classList.add('pc-edge');
+    st.waiting = el;
+    const text = 'Please help ' + (line.length > (st.teams ? 0 : 1) ? 'us' : 'me') + ' pull up my carrot!';
+    // whole class: the farmer is already pulling, so the first helper is asked with "me"
+    const who = st.teams ? K.whoAt(side) + 'Say: “It\'s our turn!” Then ask the ' + key + '! 🗣️' : 'Ask the ' + key + ' for help! 🗣️';
+    K.banner(who);
+    let sb = null;
+    ckCtl(K, {
+      ok: () => join(side, el, key),
+      again: () => { c.sfx('back'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); },
+      // whole class: skipping still brings the animal in (the story must go on); teams: the turn passes over
+      skip: () => { if (!alive(my)) return; if (sb) sb.remove(); if (st.teams) { el.remove(); st.waiting = null; turn(); } else join(side, el, key, true); },
+      mid: [
+        gsBtn('🔊', 'hint', () => say('model', text)),
+        gsBtn('💬', 'hint', () => { if (sb) sb.remove(); sb = bub(text, side === 0 ? 6 : 52, 30); })
+      ]
+    });
+  }
+  async function join(side, el, key, skipped) {
+    const my = st.gen, A = PC_ANIMALS[key];
+    st.waiting = null; clearBubbles();
+    if (K.ctl) K.ctl.remove();
+    if (!skipped) { c.sfx('correct'); if (st.teams) K.pointTo(side, 1); }
+    el.classList.remove('wait', 'pc-edge'); el.classList.add('walk');
+    const i = st.lines[side].length;
+    st.queue[side].shift(); st.lines[side].push(el);
+    K.banner((st.teams ? K.whoAt(side) : '') + 'The ' + key + ' comes to help! ' + A.e);
+    say(key, A.noise);
+    requestAnimationFrame(() => { el.style.left = slotX(side, i) + '%'; });
+    await ckSleep(1150);
+    if (!alive(my)) return;
+    el.classList.remove('walk'); rope(side);
+    await ckSleep(250);
+    if (!alive(my)) return;
+    const done = !st.queue[side].length;
+    if (!st.teams) {
+      await pull(my, st.lines[side].length);
+      if (!alive(my)) return;
+      if (done) return pop(side);
+      await notYet(my);
+      if (alive(my)) nextHelper(side);
+    } else {
+      const d = st.lines[1].length - st.lines[0].length;
+      await pull(my, Math.max(st.lines[0].length, st.lines[1].length), d * 2.5);
+      if (!alive(my)) return;
+      if (done) return pop(side);
+      await notYet(my);
+      if (alive(my)) turn();
+    }
+  }
+  function turn() {
+    if (!st) return;
+    K.T.setTurn(K.T.turn < 0 ? 0 : (K.T.turn + 1) % 2);
+    nextHelper(K.T.turn);
+  }
+
+  /* ----- POP! and the ending ----- */
+  async function pop(side) {
+    const my = st.gen;
+    clearBubbles(); if (K.ctl) K.ctl.remove();
+    K.banner('🥕 Pull! Pull! Pull!');
+    K.scene.classList.add('pc-pulling'); wobble(9, st.teams ? (side === 0 ? -3 : 3) : 0); tension(st.lines[side].length + 2);
+    await Promise.all([say('farmer', 'Pull! Pull! Pull!'), ckSleep(2000)]);
+    if (!alive(my)) return;
+    K.scene.classList.remove('pc-pulling');
+    const car = st.carrot; car.classList.remove('wob');
+    car.style.setProperty('--px', st.teams ? (side === 0 ? '-150%' : '150%') : '-20%');
+    car.style.setProperty('--pr', st.teams ? (side === 0 ? '-70deg' : '70deg') : '-55deg');
+    car.classList.add('popped'); st.soil.classList.add('hole');
+    popSound(); say('narrator', 'POP!');
+    bub('POP!', CX() - 6, 8, 'pc-pop');
+    st.ropes.forEach(r => r.style.opacity = '0');
+    st.lines[side].forEach((el, i) => setTimeout(() => el.classList.add('tumble'), 120 + i * 90));
+    if (st.teams) st.lines[1 - side].forEach(el => el.classList.add('shake'));
+    setTimeout(() => { if (alive(my)) { Sfx.play('win'); confetti(); } }, 450);
+    K.banner(st.teams ? K.whoAt(side) + 'pulled up the carrot! 🎉' : '🎉 The carrot came up!');
+    await ckSleep(2400);
+    if (!alive(my)) return;
+    clearBubbles();
+    [...st.lines[0], ...st.lines[1]].forEach(el => el.classList.remove('tumble', 'shake'));
+    const fx = st.farmer ? parseFloat(st.farmer.style.left) : CX();
+    bub('Thank you, my friends!', Math.max(2, fx - 8), 30);
+    await say('farmer', 'Thank you, my friends!');
+    if (!alive(my)) return;
+    K.banner('Everyone says: “You\'re welcome!” 🗣️');
+    ckCtl(K, {
+      ok: async () => {
+        bub('You\'re welcome!', st.teams ? 62 : 58, 34, 'yes'); c.sfx('correct');
+        await ckSleep(900); if (!alive(my)) return;
+        clearBubbles();
+        bub('Now we can all eat dinner!', Math.max(2, fx - 8), 30);
+        K.banner('🥕 Dinner time!');
+        await say('farmer', 'Now we can all eat dinner!');
+        if (alive(my)) end();
+      },
+      again: () => c.sfx('back')
+    });
+  }
+  function end() {
+    K.banner('Say: “Again, please!” 🔁');
+    ckCtl(K, {
+      okLabel: '🔁 Again, please!', ok: () => restart(),
+      mid: [gsBtn('Finish ▶', 'go', () => c.finish())]
+    });
+  }
+
+  /* ----- building the scene ----- */
+  function build() {
+    K.scene.innerHTML = '';
+    K.ctl = K.ban = null;
+    K.scene.append(h('i', { class: 'pc-sun' }), h('i', { class: 'pc-cloud', style: 'left:8%;top:9%' }), h('i', { class: 'pc-cloud', style: 'left:62%;top:5%;transform:scale(.75)' }),
+      h('i', { class: 'pc-fence' }), h('span', { class: 'pc-barn' }, ckArt('u4-barn', '🏡')));
+    const cx = CX();
+    st.carrot = h('div', { class: 'pc-carrot' }); st.carrot.innerHTML = CK_ART['u4-carrot-giant'] ? '<img src="' + CK_ART['u4-carrot-giant'] + '" alt="">' : PC_CARROT_SVG;
+    st.carrot.style.left = (cx - 6.5) + '%';
+    st.soil = h('i', { class: 'pc-soil' }); st.soil.style.left = (cx - 9) + '%';
+    st.ropes = [h('i', { class: 'pc-rope' }), h('i', { class: 'pc-rope' })];
+    K.scene.append(st.carrot, st.soil, ...st.ropes);
+    st.lines = [[], []]; st.bubs = [];
+    if (st.teams) {
+      st.queue = [order(), order()];
+      [0, 1].forEach(i => { const m = h('i', { class: 'pc-mat' }); m.style.cssText = 'left:' + (i ? 55 : 4) + '%;background:' + K.T.cols[i]; K.scene.append(m); });
+      // the farmer stands behind the carrot and watches
+      st.farmer = puller('u4-farmer', '👨‍🌾', 0.85, 1); st.farmer.classList.add('pc-host'); st.farmer.style.left = '50%';
+    } else {
+      st.farmer = puller('u4-farmer', '👨‍🌾', 1, 1); st.farmer.style.left = slotX(1, 0) + '%';
+      st.lines[1].push(st.farmer);   // whole class: the one rope is side 1 (right)
+      st.queue = [[], order()];
+    }
+    ckHandOver(K);
+  }
+  async function intro() {
+    const my = st.gen;
+    if (K.ctl) K.ctl.remove();
+    const fx = parseFloat(st.farmer.style.left);
+    K.banner('🥕 The farmer has a giant carrot!');
+    bub('I want to eat my carrot for dinner. I think I will pull it up.', Math.max(2, fx - 10), 24);
+    await say('farmer', 'I want to eat my carrot for dinner. I think I will pull it up.');
+    if (!alive(my)) return;
+    clearBubbles();
+    if (!st.teams) {
+      rope(1);
+      await pull(my, 1);
+      if (!alive(my)) return;
+      await notYet(my);
+      if (alive(my)) nextHelper(1);
+    } else {
+      await ckSleep(300);
+      if (alive(my)) turn();
+    }
+  }
+  function startBtn() {
+    K.banner('🥕 Pull the carrot!');
+    ckCtl(K, { okLabel: '▶ Start the story', ok: () => { ChunkVoice.preload('u4-'); intro(); } });
+  }
+  function restart() {
+    ChunkVoice.stop();
+    st.gen++;
+    build(); intro();
+  }
+  return {
+    id: 'carrot', name: 'Pull the carrot', icon: '🥕', minItems: 1, noTimer: true, noScore: true, gsFrom: 4,
+    blurb: 'The farmer can\'t pull up his giant carrot! The class asks each animal: “Please help us pull up my carrot!” Pull! Pull! Pull! … POP!',
+    usable: () => true,
+    options: [
+      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class (story)'], ['2', '2 teams (two ropes)']], def: 'off' },
+      { key: 'helpers', label: 'Helpers', choices: [['3', '3'], ['4', '4'], ['5', '5'], ['6', '6']], def: '5' },
+      { key: 'order', label: 'Animal order', choices: [['story', 'Story order'], ['random', 'Random']], def: 'story' }
+    ],
+    init(ctx) {
+      c = ctx; K = gKit(c); K.scene.classList.add('pc-scene');
+      st = { gen: 1, teams: !!K.T };
+      build();
+    },
+    start() { startBtn(); },
+    destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };
 })());
 
@@ -8837,7 +9276,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-01a';
+const BUILD = '2026-12-02a';
 const Updater = {
   shown: false,
   check() {
