@@ -124,7 +124,7 @@ textarea.inp{min-height:11em;resize:vertical;line-height:1.4}
 .thumbs .pic{width:4.4rem;height:4.4rem;border-radius:10px;background:#fff;border:1px solid var(--line)}
 .card-t{font-size:1.25rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-n{color:var(--muted);font-size:.95rem}
-.card-acts{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .9rem .9rem}
+.card-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .4rem;padding:.5rem .9rem .9rem}
 
 
 /* ---------- 4b. TODAY'S LESSON ---------- */
@@ -3663,7 +3663,7 @@ const Library = {
         h('div', { class: 'card-t' }, art('folder', 'bi'), f), h('div', { class: 'card-n' }, plural(sets.length, 'set') + ' · ' + plural(words, 'word'))),
       h('div', { class: 'card-acts' },
         h('button', { class: 'btn sm primary', onclick: () => this.open(f) }, 'Open'),
-        h('button', { class: 'btn sm', onclick: () => exportSets(sets, f) }, art('export', 'bi'), 'Export')));
+        h('button', { class: 'btn sm link', onclick: () => exportSets(sets, f) }, art('export', 'bi'), 'Export')));
   },
   card(s, full) {
     const n = validItems(s).length;
@@ -3674,13 +3674,13 @@ const Library = {
       h('div', { class: 'card-acts' },
         h('button', { class: 'btn sm primary', onclick: () => Hub.show(s) }, 'Play'),
         h('button', { class: 'btn sm', onclick: () => Editor.open(s, 'library') }, art('edit', 'bi'), 'Edit'),
-        h('button', { class: 'btn sm', onclick: async () => { const t = await askText('Rename set', s.title); if (t) { s.title = t; await saveSet(s); this.render(); } } }, 'Rename'),
-        h('button', { class: 'btn sm', onclick: async () => {
+        h('button', { class: 'btn sm link', onclick: async () => { const t = await askText('Rename set', s.title); if (t) { s.title = t; await saveSet(s); this.render(); } } }, 'Rename'),
+        h('button', { class: 'btn sm link', onclick: async () => {
           const c = JSON.parse(JSON.stringify(s)); c.id = uid(); c.title = uniqueTitle(s.title + ' copy'); c.created = Date.now(); c.items.forEach(i => { i.id = uid(); });
           await saveSet(c); this.render(); toast('Duplicated');
         } }, 'Duplicate'),
-        h('button', { class: 'btn sm', onclick: () => exportSets([s], s.title) }, art('export', 'bi'), 'Export'),
-        h('button', { class: 'btn sm', onclick: async () => {
+        h('button', { class: 'btn sm link', onclick: () => exportSets([s], s.title) }, art('export', 'bi'), 'Export'),
+        h('button', { class: 'btn sm link', onclick: async () => {
           const r = await modal({ title: 'Delete “' + s.title + '”?', body: 'This removes the set and its pictures from this device. It cannot be undone.', buttons: [{ label: 'Cancel', value: null }, { label: 'Delete', value: 1, kind: 'danger' }] });
           if (r) { await deleteSet(s); this.render(); }
         } }, art('trash', 'bi'), 'Delete')));
@@ -6572,7 +6572,7 @@ Games.register((() => {
   }
   function restart() { ChunkVoice.stop(); st.gen++; st.i = 0; st.plan = plan(); st.saidSpeed = false; build(); round(); }
   return {
-    id: 'lost', name: 'Lost property', icon: '📦', minItems: 1, noTimer: true, noScore: true, gsFrom: 7,   // TEMPORARY (2 Dec 2026): 7 so Mark can test it before the U8 word sets exist; set back to 8 then
+    id: 'lost', name: 'Lost property', icon: '📦', minItems: 1, noTimer: true, noScore: true, gsFrom: 8,
     blurb: 'Gary finds things by the pool. “Whose towel is this?” The team with that colour shouts “It\'s mine!” Everyone else: “It\'s not mine!”',
     usable: () => true,
     options: [
@@ -9785,7 +9785,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-04a';
+const BUILD = '2026-12-04b';
 const Updater = {
   shown: false,
   check() {
