@@ -1384,6 +1384,104 @@ body.student .end-more{display:none}
 .upd-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:var(--primary);color:var(--on-primary);padding:10px 12px 10px 18px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:800;font-size:18px;max-width:calc(100vw - 24px)}
 .upd-go{border:0;border-radius:12px;background:var(--accent);color:#1b1300;font-weight:900;font-size:18px;padding:10px 18px;min-height:44px}
 .upd-x{border:0;background:transparent;color:inherit;font-size:20px;min-width:44px;min-height:44px}
+
+/* ---------- 21. DESIGN PASS (Dec 2026) ----------
+   Mark's design rules: two fonts, chunky buttons that press down, one clear focal point,
+   left-aligned menus, settings in a side drawer, short purposeful motion only.
+   Looks only: nothing here changes how a game works. */
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Andika";src:url(fonts/andika-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url(fonts/andika-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{
+  --font-title:"Lilita One","Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif;
+  --font-ui:"Andika","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;
+  --font-word:"Andika","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --r:12px;--press:4px;
+}
+/* titles and buttons: the display font (it has one weight, so no fake bold) */
+h1,h2,.btn,.seg-b,.card-t,.gtile-n,.gcard-n,.hf-n,.end-h,.gtitle b,.gsw-h b,.gsw-g,.lib-fold-h,.modal h2,.hub-pan-h h2,.next-btn,.an-btn,.end-num b,.end-team{font-family:var(--font-title);font-weight:400;letter-spacing:.01em}
+.hint,.foot,.card-n,.gtile-b,.hf-b,.hub-sec h2 small,.opt-l{font-family:var(--font-ui)}
+.opt-l{font-weight:700}
+
+/* buttons: solid, one corner radius, a hard shadow that disappears when pressed */
+.btn{border-radius:var(--r);min-height:48px;padding:.5em 1em;box-shadow:0 var(--press) 0 var(--line)}
+.btn:active{transform:translateY(var(--press));box-shadow:0 0 0 var(--line)}
+.btn.primary,.btn.danger{box-shadow:0 var(--press) 0 rgba(0,0,0,.3)}
+.btn.primary:active,.btn.danger:active{box-shadow:0 0 0 rgba(0,0,0,.3)}
+.btn.big{min-height:64px;font-size:1.4rem;padding:.45em 1.5em}
+.btn.sm{min-height:44px;border-radius:10px}
+.btn.link{background:transparent;box-shadow:none;color:var(--muted);font-family:var(--font-ui);font-weight:700;text-decoration:underline;text-underline-offset:.22em;padding:.4em .45em;min-height:44px}
+.btn.link:active{transform:none;color:var(--ink)}
+.btn.link img.gi{display:none}
+.seg{border-radius:var(--r)}
+.seg-b{border-radius:8px;min-height:44px;font-size:1.05rem}
+.seg-b:active{transform:translateY(2px)}
+.inp,.sel{border-radius:10px}
+
+/* top bars: left-aligned, title first, quiet links at the end */
+.bar{gap:.5rem;padding:.55rem 1rem}
+.bar h1{font-size:1.6rem}
+#scr-library .bar h1{flex:none;margin-right:.6rem}
+.bar-gap{flex:1}
+body[data-theme="christmas"] .bar{background:#b30f29}
+body[data-theme="christmas"] .bar .btn.link{color:#ffe6c7}
+body[data-theme="christmas"]::before{animation:none}
+
+/* library */
+.lib-grid{gap:.8rem}
+.card,.panel{border-radius:var(--r)}
+.card-t{font-size:1.35rem}
+.thumbs .pic{border-radius:8px}
+
+/* hub: the most-played games big at the top, everything else in tidy compact rows */
+.hub-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:1rem;margin:0 0 1.8rem}
+.hf{display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--line);border-radius:var(--r)}
+.hf-top{display:flex;align-items:center;gap:1rem;border:0;background:transparent;color:var(--ink);text-align:left;padding:1rem 1rem .6rem;min-height:8.5rem}
+.hf-top img.gi{width:6rem;height:6rem;flex:none}
+.hf-n{display:block;font-size:1.8rem;line-height:1.05}
+.hf-b{color:var(--muted);font-size:.95rem;line-height:1.3;margin-top:.3rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hf-acts{display:flex;align-items:center;gap:.6rem;padding:0 1rem 1rem}
+.hf-acts .btn.primary{flex:1}
+.hf.off .hf-top{opacity:.45}
+.hub-sec{margin-bottom:1.4rem}
+.hub-sec h2{font-size:1.3rem;margin:.2rem 0 .6rem}
+.hub-tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.gtile{flex-direction:row;align-items:stretch;border-radius:var(--r);box-shadow:0 var(--press) 0 var(--line)}
+.gtile:has(.gtile-play:active){transform:translateY(var(--press));box-shadow:none}
+.gtile-play{flex-direction:row;align-items:center;text-align:left;gap:.7rem;padding:.55rem .7rem;min-height:4.6rem}
+.gtile-play:active{transform:none}
+.gtile-i img.gi,.hub-pan-h .gtile-i img.gi{width:3.4rem;height:3.4rem;margin:0;filter:none}
+.gtile-txt{display:flex;flex-direction:column;min-width:0;gap:.1rem}
+.gtile-n{font-size:1.2rem}
+.gtile-opt{flex:none;border:0;border-left:2px solid var(--line);background:transparent;color:var(--muted);font-family:var(--font-ui);text-decoration:underline;text-underline-offset:.22em;padding:0 .9rem;min-height:0}
+.gtile-opt img.gi{display:none}
+
+/* options and settings: one drawer that slides in from the right */
+.hub-pan-back{justify-content:flex-end;align-items:stretch;padding:0;background:rgba(10,14,40,.4)}
+.hub-pan{max-width:min(600px,100%);max-height:none;height:100%;border-radius:0;box-shadow:none;border-left:4px solid var(--line);animation:wgDrawer .2s ease-out;padding:1rem 1.2rem 1.4rem}
+@keyframes wgDrawer{from{transform:translateX(100%)}to{transform:none}}
+.gsw-box{box-shadow:none;border:3px solid var(--line);border-radius:var(--r);animation:none}
+.gsw-g{border-radius:10px}
+.modal{border-radius:var(--r);border:3px solid var(--line)}
+
+/* end screen */
+.end-num,.end-item,.end-team{border-radius:var(--r)}
+.end-more .btn{min-height:44px;font-size:.95rem;box-shadow:none;background:transparent;border:2px solid var(--line)}
+.end-trophy:empty{display:none}
+.end-crown{color:#ffb703}
+
+/* calm motion: nothing moves unless a child does something */
+.iq-buzz{animation:none}
+.sb-next.go{animation:none}
+.sc-card.target{animation:none;box-shadow:0 0 0 calc(var(--u)*.7) #ffd400}
+.sc-card{box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.18)}
+.sc-arrow{animation:none;filter:none}
+.cl-pic canvas+canvas{animation:none;opacity:.75}
+.gs-opt.lock{animation:pulse .45s}
+.wm-emoji{animation:popin .35s}
+.hs-pet{animation:popin .5s}
+.sp-slot.next{animation:none;border-width:calc(var(--su)*.1)}
+.th-fin-title.on{animation:th-title 1.4s cubic-bezier(.2,1.4,.4,1) forwards}
 </style>
 </head>
 <body data-theme="classroom">
@@ -1392,15 +1490,16 @@ body.student .end-more{display:none}
   <!-- LIBRARY: list of word sets -->
   <section id="scr-library" class="screen active">
     <header class="bar">
-      <h1>🎈 Word Games</h1>
+      <h1>Word Games</h1>
+      <button class="btn primary" id="btn-lesson">Today's lesson</button>
+      <button class="btn" id="btn-new">New set</button>
+      <a class="btn" id="btn-eiken" href="eiken.html" style="text-decoration:none">Eiken</a>
+      <span class="bar-gap"></span>
       <select id="theme-sel" class="sel" aria-label="Theme">
         <option value="classroom">Classroom</option><option value="space">Space</option><option value="jungle">Jungle</option><option value="christmas">Christmas</option>
       </select>
-      <a class="btn" id="btn-eiken" href="eiken.html" style="text-decoration:none">Eiken</a>
-      <button class="btn primary" id="btn-lesson">📋 Today's lesson</button>
-      <button class="btn" id="btn-import">⬆ Import</button>
-      <button class="btn" id="btn-export-all">⬇ Export all</button>
-      <button class="btn" id="btn-new">＋ New set</button>
+      <button class="btn link" id="btn-import">Import</button>
+      <button class="btn link" id="btn-export-all">Export all</button>
     </header>
     <div class="scroll">
       <input id="lib-search" class="inp" type="search" placeholder="Search word sets…" autocomplete="off">
@@ -1414,7 +1513,7 @@ body.student .end-more{display:none}
   <section id="scr-lesson" class="screen">
     <header class="bar">
       <button class="btn" id="ls-back">← Word sets</button>
-      <h1>📋 Today's lesson</h1>
+      <h1>Today's lesson</h1>
       <button class="btn" id="ls-clear">Untick all</button>
     </header>
     <div class="scroll">
@@ -1424,8 +1523,8 @@ body.student .end-more{display:none}
     </div>
     <div class="ls-foot">
       <span id="ls-sum"></span>
-      <button class="btn" id="ls-save">💾 Save as set</button>
-      <button class="btn primary big" id="ls-play">▶ Play</button>
+      <button class="btn" id="ls-save">Save as set</button>
+      <button class="btn primary big" id="ls-play">Play</button>
     </div>
   </section>
 
@@ -1434,9 +1533,9 @@ body.student .end-more{display:none}
     <header class="bar">
       <button class="btn" id="ed-back">← Done</button>
       <input id="ed-title" class="inp ed-title" type="text" placeholder="Set title" autocomplete="off">
-      <button class="btn" id="ed-paste">📋 Paste word list</button>
-      <button class="btn" id="ed-pics">🖼 Add pictures</button>
-      <button class="btn primary" id="ed-play">▶ Play</button>
+      <button class="btn" id="ed-paste">Paste a list</button>
+      <button class="btn" id="ed-pics">Add pictures</button>
+      <button class="btn primary" id="ed-play">Play</button>
     </header>
     <div class="scroll" id="ed-scroll">
       <p class="hint">Tap a picture box to choose a picture. On the Mac you can also drag a picture onto a row, or drop several pictures anywhere to make new words (the file name becomes the word). Changes save automatically.</p>
@@ -1450,9 +1549,9 @@ body.student .end-more{display:none}
     <header class="bar">
       <button class="btn" id="hub-back">← Word sets</button>
       <h1 id="hub-title"></h1>
-      <button class="btn" id="hub-settings">⚙️ Settings</button>
-      <button class="btn" id="hub-hw">🏠 Homework link</button>
-      <button class="btn" id="hub-edit">✏️ Edit set</button>
+      <button class="btn" id="hub-settings">Settings</button>
+      <button class="btn link" id="hub-hw">Homework link</button>
+      <button class="btn link" id="hub-edit">Edit set</button>
     </header>
     <div class="scroll">
       <div id="hub-games" class="hub-games"></div>
@@ -3573,7 +3672,7 @@ const Library = {
         h('div', { class: 'thumbs' }, s.items.filter(hasPic).slice(0, 4).map(i => pic(i))),
         h('div', { class: 'card-t' }, full ? s.title : shortTitle(s)), h('div', { class: 'card-n' }, plural(n, 'word'))),
       h('div', { class: 'card-acts' },
-        h('button', { class: 'btn sm primary', onclick: () => Hub.show(s) }, '▶ Play'),
+        h('button', { class: 'btn sm primary', onclick: () => Hub.show(s) }, 'Play'),
         h('button', { class: 'btn sm', onclick: () => Editor.open(s, 'library') }, art('edit', 'bi'), 'Edit'),
         h('button', { class: 'btn sm', onclick: async () => { const t = await askText('Rename set', s.title); if (t) { s.title = t; await saveSet(s); this.render(); } } }, 'Rename'),
         h('button', { class: 'btn sm', onclick: async () => {
@@ -3707,6 +3806,10 @@ const HUB_GROUPS = [
   ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'gameshow', 'jeopardy', 'treasure']],
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
+/* Games shown big at the top of the menu until the iPad has a play history (then the most-played win). */
+const HUB_FEATURED = ['imagequiz', 'speed', 'balloon', 'anagram'], HUB_FEATURED_N = 4;
+/** A game's own picture, or nothing at all (no emoji stand-ins in the menus). */
+const gameArt = (id, cls) => GAME_ART[id] ? art(id, cls || '') : null;
 const Hub = {
   set: null, showSettings: false,
   show(set) { this.set = set; show('hub'); this.closePanel(); this.render(); },
@@ -3725,22 +3828,32 @@ const Hub = {
     const forSet = g => gameForSet(g, set);   // some games belong to one book unit, or to GrapeSEED from a unit on
     const groups = HUB_GROUPS.map(([t, sub, ids]) => [t, sub, ids.map(id => Games.get(id)).filter(g => g && forSet(g))]);
     groups[groups.length - 1][2].push(...Games.list.filter(g => !placed.has(g.id) && forSet(g)));
+    // the most-played games for this kind of set go big at the top (until there is a history: HUB_FEATURED)
+    const all = groups.flatMap(x => x[2]), plays = O.plays || {};
+    const ranked = all.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id]).map(g => g.id);
+    const featIds = [...new Set([...ranked, ...HUB_FEATURED])].filter(id => all.some(g => g.id === id) && !this.why(Games.get(id))).slice(0, HUB_FEATURED_N);
+    const go = g => { const why = this.why(g); why ? this.openPanel(g) : Runner.start(g.id, set); };
+    if (featIds.length) games.append(h('div', { class: 'hub-feat' }, featIds.map(id => {
+      const g = Games.get(id);
+      return h('div', { class: 'hf' },
+        h('button', { class: 'hf-top', onclick: () => go(g) }, gameArt(g.id), h('span', null, h('span', { class: 'hf-n' }, g.name), h('span', { class: 'hf-b' }, g.blurb))),
+        h('div', { class: 'hf-acts' }, h('button', { class: 'btn primary big', onclick: () => go(g) }, 'Play'),
+          h('button', { class: 'btn link', onclick: () => this.openPanel(g) }, 'Options')));
+    })));
     groups.forEach(([t, sub, list]) => {
+      list = list.filter(g => !featIds.includes(g.id));
       if (!list.length) return;
       games.append(h('section', { class: 'hub-sec' }, h('h2', null, t, h('small', null, sub)),
         h('div', { class: 'hub-tiles' }, list.map(g => {
           const why = this.why(g);
           return h('div', { class: 'gtile' + (why ? ' off' : '') },
-            h('button', { class: 'gtile-play', onclick: () => why ? this.openPanel(g) : Runner.start(g.id, set) },
-              h('span', { class: 'gtile-i' }, art(g.id, '', g.icon)), h('span', { class: 'gtile-n' }, g.name), h('span', { class: 'gtile-b' }, why || g.blurb)),
-            h('button', { class: 'gtile-opt', onclick: () => this.openPanel(g) }, art('settings', 'bi'), 'Options', g.print ? art('print', 'bi sm') : null));
+            h('button', { class: 'gtile-play', onclick: () => go(g) },
+              h('span', { class: 'gtile-i' }, gameArt(g.id)), h('span', { class: 'gtile-txt' }, h('span', { class: 'gtile-n' }, g.name), h('span', { class: 'gtile-b' }, why || g.blurb))),
+            h('button', { class: 'gtile-opt', onclick: () => this.openPanel(g) }, 'Options'));
         }))));
     });
-    // settings for every game: hidden until the teacher asks for them
-    const o = $('#hub-opts'); o.innerHTML = '';
-    o.append(h('button', { class: 'btn hub-set-btn', onclick: () => { this.showSettings = !this.showSettings; this.render(); } },
-      (this.showSettings ? '▲ Hide settings' : '⚙️ Settings for every game') + ' – timer, questions, letters, sound, teams'));
-    if (this.showSettings) o.append(this.settings());
+    // settings for every game live in the Settings drawer (top bar)
+    $('#hub-opts').innerHTML = '';
   },
   /** One game's options, print button and Play button in a pop-up panel. */
   openPanel(g) {
@@ -3749,14 +3862,14 @@ const Hub = {
     const box = h('div', { class: 'hub-pan' });
     const draw = () => {
       box.innerHTML = '';
-      box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, art(g.id, '', g.icon)), h('h2', null, g.name),
+      box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, gameArt(g.id)), h('h2', null, g.name),
           h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
         h('p', { class: 'hub-pan-b' }, why || g.blurb),
         (g.options || []).length ? (g.options || []).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => { (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v; })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
         g.hubExtra && g.hubExtra(set, draw),
         h('div', { class: 'hub-pan-btns' },
           g.print && h('button', { class: 'btn', disabled: !!why, onclick: () => { this.closePanel(); Print.open(g, set); } }, art('print', 'bi'), g.printLabel || 'Print worksheet'),
-          h('button', { class: 'btn primary big', disabled: !!why, onclick: () => { this.closePanel(); Runner.start(g.id, set); } }, '▶ Play'))));
+          h('button', { class: 'btn primary big', disabled: !!why, onclick: () => { this.closePanel(); Runner.start(g.id, set); } }, 'Play'))));
     };
     draw();
     this.panel = h('div', { class: 'hub-pan-back', onpointerdown: e => { if (e.target === this.panel) this.closePanel(); } }, box);
@@ -3769,7 +3882,7 @@ const Hub = {
     const box = h('div', { class: 'hub-pan' });
     const draw = () => {
       box.innerHTML = '';
-      box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, art('settings', '', '⚙️')), h('h2', null, 'Settings for every game'),
+      box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('h2', null, 'Settings for every game'),
         h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
         this.settings(draw), h('div', { class: 'hub-pan-btns' }, h('button', { class: 'btn primary', onclick: () => this.closePanel() }, 'Done'))));
     };
@@ -3820,6 +3933,7 @@ const Runner = (() => {
     if (valid.length < (game.minItems || 1)) { modal({ title: game.name, body: 'This game needs at least ' + plural(game.minItems, 'word') + '. Add a few more words to “' + set.title + '” and try again.' }); return false; }
     if (!usable.length) { modal({ title: game.name, body: 'This game needs words that have a picture or a clue. Add some in the editor and try again.' }); return false; }
     stop();
+    (O.plays = O.plays || {})[gameId] = (O.plays[gameId] || 0) + 1; saveOpts();
     let items = usable.slice();
     if (O.shuffle) shuffle(items);
     if (O.count !== 'all' && !game.allItems) items = items.slice(0, +O.count);
@@ -3847,14 +3961,14 @@ const Runner = (() => {
       /** Move on after feedback: automatically, or with a big Next button (teacher-paced). */
       advance(fn, ms) {
         if (O.advance === 'auto') return ctx.later(fn, ms || 1900);
-        const b = h('button', { class: 'next-btn', onclick: () => { b.remove(); if (run.alive) fn(); } }, 'Next ▶'); stage.append(b);
+        const b = h('button', { class: 'next-btn', onclick: () => { b.remove(); if (run.alive) fn(); } }, 'Next'); stage.append(b);
       },
       /** Shared team scoreboard (see makeTeams in c.js). Calling this makes it a team game. */
       teams(n, opt) { run.teams = makeTeams(n, opt); $('#g-score').hidden = true; return run.teams; },
       finish: () => finish('done')
     };
     // top bar
-    $('#g-name').replaceChildren(art(game.id, 'gn-i', game.icon), ' ' + game.name); $('#g-set').textContent = set.title;
+    $('#g-name').replaceChildren(game.name); $('#g-set').textContent = set.title;
     $('#g-score').textContent = '★ 0'; $('#g-score').hidden = !!game.noScore; $('#g-progress').textContent = '';
     const tm = $('#g-timer'); tm.hidden = !run.timed; tm.classList.remove('low'); tm.textContent = '⏱ ' + fmtTime(O.timer === 'down' ? O.seconds : 0);
     $('#g-sound').replaceChildren(art(O.sound ? 'sound' : 'mute', 'gb-i'));
@@ -3866,7 +3980,7 @@ const Runner = (() => {
         h('div', { class: 'gsw-h' }, h('b', null, 'Switch game'), h('small', null, 'same words'), h('button', { class: 'btn sm', onclick: () => menu.remove() }, '✕')),
         HUB_GROUPS.filter(([, , ids]) => ids.some(id => { const g = Games.get(id); return g && (!g.gsFrom || gameForSet(g, set)); })).map(([t, , ids]) => h('div', { class: 'gsw-sec' }, h('div', { class: 'gsw-t' }, t),
           h('div', { class: 'gsw-list' }, ids.map(id => Games.get(id)).filter(g => g && (!g.gsFrom || gameForSet(g, set))).map(g => h('button', { class: 'gsw-g' + (g === game ? ' on' : ''), title: g.name, 'aria-label': g.name,
-            onclick: () => { menu.remove(); if (g !== game) start(g.id, set); } }, art(g.id, 'gsw-i', g.icon), g.name)))))));
+            onclick: () => { menu.remove(); if (g !== game) start(g.id, set); } }, gameArt(g.id, 'gsw-i'), g.name)))))));
       $('#scr-game').append(menu);
     } }, art('switch', 'gb-i', '🎮')));
     game.init(ctx); game.start();
@@ -3908,10 +4022,10 @@ const End = {
   buttons(run) {
     if (HW.active) return HW.endButtons(run);
     return [h('div', { class: 'end-btns' },
-      h('button', { class: 'btn big primary', onclick: () => Runner.start(run.game.id, run.set) }, '▶ Play again'),
-      h('button', { class: 'btn big', onclick: () => Hub.show(run.set) }, 'All games and options')),
+      h('button', { class: 'btn big primary', onclick: () => Runner.start(run.game.id, run.set) }, 'Again'),
+      h('button', { class: 'btn big', onclick: () => Hub.show(run.set) }, 'All games')),
     h('div', { class: 'end-more' }, Games.list.filter(g => g !== run.game).map(g =>
-      h('button', { class: 'btn', onclick: () => Runner.start(g.id, run.set) }, art(g.id, 'bi', g.icon), g.name)))];
+      h('button', { class: 'btn', onclick: () => Runner.start(g.id, run.set) }, g.name)))];
   },
   back() { if (HW.active) return null; return h('div', { class: 'end-btns' }, h('button', { class: 'btn', onclick: () => Library.show() }, '← Word sets')); },
   confetti(cols) {
@@ -3947,9 +4061,9 @@ const End = {
     const draw = win.length !== 1;
     add(box, 
       h('h2', { class: 'end-h' }, draw ? 'It’s a draw!' : 'Winner: ' + T.names[win[0]] + '!'),
-      h('div', { class: 'end-trophy' }, draw ? '🤝' : '🏆'),
+      h('div', { class: 'end-trophy' }),
       h('div', { class: 'end-teams' }, T.names.map((nm, i) => h('div', { class: 'end-team' + (!draw && win[0] === i ? ' win' : ''), style: '--tc:' + T.cols[i] },
-        !draw && win[0] === i && h('span', { class: 'end-crown' }, '👑'), h('span', null, nm), h('b', null, T.scores[i])))),
+        !draw && win[0] === i && h('span', { class: 'end-crown' }, '★'), h('span', null, nm), h('b', null, T.scores[i])))),
       h('p', { class: 'hint' }, (reason === 'time' ? 'Time’s up!  ' : '') + 'Time: ' + fmtTime(elapsed)),
       this.buttons(run), this.back());
     this.confetti(draw ? T.cols : [T.cols[win[0]], '#ffd23f', '#ffffff']);
@@ -3958,7 +4072,7 @@ const End = {
   /** Games with no scoring (Spin the wheel, Open the box without teams). */
   showPlain(run, reason, elapsed) {
     const box = this.open();
-    add(box, h('h2', { class: 'end-h' }, reason === 'time' ? 'Time’s up!' : 'All done!'), h('div', { class: 'end-trophy' }, '🎉'),
+    add(box, h('h2', { class: 'end-h' }, reason === 'time' ? 'Time’s up!' : 'All done!'), h('div', { class: 'end-trophy' }),
       h('p', { class: 'hint' }, 'Time: ' + fmtTime(elapsed)), this.buttons(run), this.back());
     this.confetti(['#ffd23f', '#ff8fab', '#7ae582', '#70d6ff']);
     Sfx.play('win');
@@ -7911,7 +8025,7 @@ Games.register((() => {
       h('p', null, 'Make some space. Ready?'),
       h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn pri', onclick: () => { box.innerHTML = ''; go(); } }, '▶ Start the workout'))));
     st.area.append(box);
-    const back = () => { box.remove(); if (st.wkT) clearTimeout(st.wkT); Speech.say('Great job! Sit down, please.'); done(); };
+    const back = () => { box.remove(); if (st.wkT) clearTimeout(st.wkT); Speech.say('Well done! Sit down, please.'); done(); };
     const go = () => {
       const id = ytId(link('w'));
       let inner;
@@ -9577,7 +9691,7 @@ const ClassSets = {
   $('#btn-lesson').onclick = () => Lesson.show();
   // picture icons on the main buttons
   artLabel($('#btn-lesson'), 'lesson', "Today's lesson"); artLabel($('#btn-import'), 'import', 'Import');
-  artLabel($('#btn-export-all'), 'export', 'Export'); artLabel($('#hub-settings'), 'settings', 'Settings');
+  artLabel($('#btn-export-all'), 'export', 'Export all'); artLabel($('#hub-settings'), 'settings', 'Settings');
   artLabel($('#scr-lesson h1'), 'lesson', "Today's lesson");
   artLabel($('#btn-new'), 'new', 'New set'); artLabel($('#btn-eiken'), 'gameshow', 'Eiken'); artLabel($('#ed-add'), 'new', 'Add a word'); artLabel($('#ls-save'), 'save', 'Save as set');
   artLabel($('#ed-paste'), 'lesson', 'Paste word list'); artLabel($('#ed-pics'), 'folder', 'Add pictures');
@@ -9671,7 +9785,7 @@ FitLabels.init();
    come back to it), it asks version.json for the newest build. If it is newer than this page,
    a bar offers "Update now", which loads the new version.
    WHEN PUBLISHING A CHANGE: set BUILD below and "build" in version.json to the same new value. */
-const BUILD = '2026-12-02e';
+const BUILD = '2026-12-04a';
 const Updater = {
   shown: false,
   check() {
@@ -9684,7 +9798,7 @@ const Updater = {
   bar(build) {
     Updater.shown = true;
     const bar = h('div', { class: 'upd-bar', role: 'status' },
-      h('span', null, '✨ A new version of Word Games is ready.'),
+      h('span', null, 'A new version of Word Games is ready.'),
       h('button', { class: 'upd-go', onclick: () => location.replace(location.pathname + '?v=' + encodeURIComponent(build)) }, 'Update now'),
       h('button', { class: 'upd-x', 'aria-label': 'Later', onclick: () => bar.remove() }, '✕'));
     document.body.append(bar);
