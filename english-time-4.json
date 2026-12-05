@@ -1,6 +1,6 @@
 {
  "app": "word-games",
- "version": "2026-12-05b",
+ "version": "2026-12-05c",
  "exported": "2026-12-05T06:53:39Z",
  "sets": [
   {
@@ -212,7 +212,7 @@
      "id": "7ebffdd0174a",
      "word": "elephant",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐘",
      "image": "",
      "group": "animals"
     },
@@ -220,7 +220,7 @@
      "id": "3deb077f3c6f",
      "word": "cheetah",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐆",
      "image": "",
      "group": "animals"
     },
@@ -228,7 +228,7 @@
      "id": "6e971474cc8a",
      "word": "giraffe",
      "clue": "",
-     "emoji": "",
+     "emoji": "🦒",
      "image": "",
      "group": "animals"
     },
@@ -236,7 +236,7 @@
      "id": "71b0587aad3f",
      "word": "snake",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐍",
      "image": "",
      "group": "animals"
     },
@@ -244,7 +244,7 @@
      "id": "4023d1eaab23",
      "word": "turtle",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐢",
      "image": "",
      "group": "animals"
     },
@@ -252,7 +252,7 @@
      "id": "c90c0c50c71e",
      "word": "chimpanzee",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐒",
      "image": "",
      "group": "animals"
     },
@@ -260,7 +260,7 @@
      "id": "81ce30f4f9b8",
      "word": "tall",
      "clue": "",
-     "emoji": "",
+     "emoji": "🗼",
      "image": "",
      "group": "describing"
     },
@@ -268,7 +268,7 @@
      "id": "1d409ac3d8a2",
      "word": "short",
      "clue": "",
-     "emoji": "",
+     "emoji": "🍄",
      "image": "",
      "group": "describing"
     },
@@ -276,7 +276,7 @@
      "id": "9703cd1320e6",
      "word": "fat",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐷",
      "image": "",
      "group": "describing"
     },
@@ -284,7 +284,7 @@
      "id": "2797b78b15fc",
      "word": "thin",
      "clue": "",
-     "emoji": "",
+     "emoji": "🥢",
      "image": "",
      "group": "describing"
     }
@@ -300,63 +300,63 @@
      "id": "0daca8841b23",
      "word": "The giraffe is the tallest.",
      "clue": "Which one is the tallest?",
-     "emoji": "",
+     "emoji": "🦒👑",
      "image": ""
     },
     {
      "id": "3d6ec6370ec2",
      "word": "The turtle is the shortest.",
      "clue": "Which one is the shortest?",
-     "emoji": "",
+     "emoji": "🐢👑",
      "image": ""
     },
     {
      "id": "06dbf83f125f",
      "word": "The elephant is the fattest.",
      "clue": "Which one is the fattest?",
-     "emoji": "",
+     "emoji": "🐘👑",
      "image": ""
     },
     {
      "id": "fee2af660104",
      "word": "The snake is the thinnest.",
      "clue": "Which one is the thinnest?",
-     "emoji": "",
+     "emoji": "🐍👑",
      "image": ""
     },
     {
      "id": "b9df8321af38",
      "word": "The chimpanzee is the tallest.",
      "clue": "Which one is the tallest?",
-     "emoji": "",
+     "emoji": "🐒👑",
      "image": ""
     },
     {
      "id": "20d9cb4c8e40",
      "word": "The cheetah is the fastest.",
      "clue": "Which one is the fastest?",
-     "emoji": "",
+     "emoji": "🐆💨",
      "image": ""
     },
     {
      "id": "64a0d20535a1",
      "word": "The turtle is the slowest.",
      "clue": "Which one is the slowest?",
-     "emoji": "",
+     "emoji": "🐢🐌",
      "image": ""
     },
     {
      "id": "77aee2613213",
      "word": "The elephant is the biggest.",
      "clue": "Which one is the biggest?",
-     "emoji": "",
+     "emoji": "🐘👑",
      "image": ""
     },
     {
      "id": "9d4dccefa504",
      "word": "The turtle is the smallest.",
      "clue": "Which one is the smallest?",
-     "emoji": "",
+     "emoji": "🐢👑",
      "image": ""
     }
    ]
@@ -371,7 +371,7 @@
      "id": "ae3d9a8b5395",
      "word": "house",
      "clue": "",
-     "emoji": "",
+     "emoji": "🏠",
      "image": "",
      "group": "ou"
     },
@@ -379,7 +379,7 @@
      "id": "dcf3cf6e41d0",
      "word": "mouse",
      "clue": "",
-     "emoji": "",
+     "emoji": "🐭",
      "image": "",
      "group": "ou"
     },
@@ -387,7 +387,7 @@
      "id": "decad49c4c4e",
      "word": "mouth",
      "clue": "",
-     "emoji": "",
+     "emoji": "👄",
      "image": "",
      "group": "ou"
     },
@@ -395,7 +395,7 @@
      "id": "d91d6eb1bec5",
      "word": "brown",
      "clue": "",
-     "emoji": "",
+     "emoji": "🟤",
      "image": "",
      "group": "ow"
     },
@@ -403,7 +403,7 @@
      "id": "8e727af071f0",
      "word": "gown",
      "clue": "",
-     "emoji": "",
+     "emoji": "👗",
      "image": "",
      "group": "ow"
     },
@@ -411,7 +411,7 @@
      "id": "8d69d9a11e13",
      "word": "town",
      "clue": "",
-     "emoji": "",
+     "emoji": "🏘️",
      "image": "",
      "group": "ow"
     }
