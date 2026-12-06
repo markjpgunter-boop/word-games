@@ -1,0 +1,23 @@
+/* ----- Spelling test ----- */
+.sp-slots{display:flex;flex-wrap:wrap;justify-content:center;flex:none;max-width:100%;min-height:calc(var(--sp)*1.2)}
+.sp-slot{width:var(--sp);height:calc(var(--sp)*1.12);margin:calc(var(--sp)*.05);border-radius:calc(var(--sp)*.16);display:flex;align-items:center;justify-content:center;
+  font:700 calc(var(--sp)*.72)/1 var(--font-word);background:var(--panel);border:calc(var(--sp)*.05) dashed var(--muted);color:var(--ink);box-sizing:border-box}
+.sp-slot.sp{width:calc(var(--sp)*.5);border:0;background:transparent}
+.sp-slot.fx{width:calc(var(--sp)*.5);border:0;background:transparent}
+.sp-slot.full{border-style:solid;border-color:var(--tile-edge);background:var(--tile);color:var(--tile-ink);animation:popin .16s}
+.sp-slot.sp.full,.sp-slot.fx.full{background:transparent;border:0;color:var(--ink)}
+.sp-slot.locked{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.sp-slot.next{border-color:var(--primary);border-style:solid;animation:spblink 1s infinite}
+.sp-slot.no{animation:shake .4s}
+.sp-slot.ok{background:var(--good);border-color:var(--good);color:var(--on-good)}
+.sp-slot.sp.ok,.sp-slot.fx.ok{background:transparent;color:var(--ink)}
+.sp-slot.bad{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
+.sp-slot.win{animation:pulse .5s}
+.sp-slots.hide .sp-slot:not(.full):not(.next){display:none}
+@keyframes spblink{50%{box-shadow:0 0 0 calc(var(--sp)*.06) var(--primary)}}
+.sp-kb{display:grid;gap:calc(var(--sk)*.1);justify-content:center;flex:none;padding-top:calc(var(--su)*.1)}
+.sp-key{width:var(--sk);height:calc(var(--sk)*1.05);padding:0;border:0;border-radius:calc(var(--sk)*.18);background:var(--tile);color:var(--tile-ink);
+  font:700 calc(var(--sk)*.62)/1 var(--font-word);box-shadow:0 calc(var(--sk)*.08) 0 var(--tile-edge);touch-action:manipulation}
+.sp-key:active{transform:translateY(2px);box-shadow:0 calc(var(--sk)*.03) 0 var(--tile-edge)}
+.sp-key.no{background:var(--bad);color:var(--on-bad);animation:shake .4s}
+.sp-kb.off{visibility:hidden}

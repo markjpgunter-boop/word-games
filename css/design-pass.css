@@ -1,0 +1,97 @@
+/* ---------- 21. DESIGN PASS (Dec 2026) ----------
+   Mark's design rules: two fonts, chunky buttons that press down, one clear focal point,
+   left-aligned menus, settings in a side drawer, short purposeful motion only.
+   Looks only: nothing here changes how a game works. */
+@font-face{font-family:"Lilita One";src:url(../fonts/lilita-one-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Andika";src:url(../fonts/andika-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url(../fonts/andika-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{
+  --font-title:"Lilita One","Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif;
+  --font-ui:"Andika","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;
+  --font-word:"Andika","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --r:12px;--press:4px;
+}
+/* titles and buttons: the display font (it has one weight, so no fake bold) */
+h1,h2,.btn,.seg-b,.card-t,.gtile-n,.gcard-n,.hf-n,.end-h,.gtitle b,.gsw-h b,.gsw-g,.lib-fold-h,.modal h2,.hub-pan-h h2,.next-btn,.an-btn,.end-num b,.end-team{font-family:var(--font-title);font-weight:400;letter-spacing:.01em}
+.hint,.foot,.card-n,.gtile-b,.hf-b,.hub-sec h2 small,.opt-l{font-family:var(--font-ui)}
+.opt-l{font-weight:700}
+
+/* buttons: solid, one corner radius, a hard shadow that disappears when pressed */
+.btn{border-radius:var(--r);min-height:48px;padding:.5em 1em;box-shadow:0 var(--press) 0 var(--line)}
+.btn:active{transform:translateY(var(--press));box-shadow:0 0 0 var(--line)}
+.btn.primary,.btn.danger{box-shadow:0 var(--press) 0 rgba(0,0,0,.3)}
+.btn.primary:active,.btn.danger:active{box-shadow:0 0 0 rgba(0,0,0,.3)}
+.btn.big{min-height:64px;font-size:1.4rem;padding:.45em 1.5em}
+.btn.sm{min-height:44px;border-radius:10px}
+.btn.link{background:transparent;box-shadow:none;color:var(--muted);font-family:var(--font-ui);font-weight:700;text-decoration:underline;text-underline-offset:.22em;padding:.4em .45em;min-height:44px}
+.btn.link:active{transform:none;color:var(--ink)}
+.btn.link img.gi{display:none}
+.seg{border-radius:var(--r)}
+.seg-b{border-radius:8px;min-height:44px;font-size:1.05rem}
+.seg-b:active{transform:translateY(2px)}
+.inp,.sel{border-radius:10px}
+
+/* top bars: left-aligned, title first, quiet links at the end */
+.bar{gap:.5rem;padding:.55rem 1rem}
+.bar h1{font-size:1.6rem}
+#scr-library .bar h1{flex:none;margin-right:.6rem}
+.bar-gap{flex:1}
+body[data-theme="christmas"] .bar{background:#b30f29}
+body[data-theme="christmas"] .bar .btn.link{color:#ffe6c7}
+body[data-theme="christmas"]::before{animation:none}
+
+/* library */
+.lib-grid{gap:.8rem}
+.card,.panel{border-radius:var(--r)}
+.card-t{font-size:1.35rem}
+.thumbs .pic{border-radius:8px}
+
+/* hub: the most-played games big at the top, everything else in tidy compact rows */
+.hub-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:1rem;margin:0 0 1.8rem}
+.hf{display:flex;flex-direction:column;background:var(--panel);border:3px solid var(--line);border-radius:var(--r)}
+.hf-top{display:flex;align-items:center;gap:1rem;border:0;background:transparent;color:var(--ink);text-align:left;padding:1rem 1rem .6rem;min-height:8.5rem}
+.hf-top img.gi{width:6rem;height:6rem;flex:none}
+.hf-n{display:block;font-size:1.8rem;line-height:1.05}
+.hf-b{color:var(--muted);font-size:.95rem;line-height:1.3;margin-top:.3rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hf-acts{display:flex;align-items:center;gap:.6rem;padding:0 1rem 1rem}
+.hf-acts .btn.primary{flex:1}
+.hf.off .hf-top{opacity:.45}
+.hub-sec{margin-bottom:1.4rem}
+.hub-sec h2{font-size:1.3rem;margin:.2rem 0 .6rem}
+.hub-tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.gtile{flex-direction:row;align-items:stretch;border-radius:var(--r);box-shadow:0 var(--press) 0 var(--line)}
+.gtile:has(.gtile-play:active){transform:translateY(var(--press));box-shadow:none}
+.gtile-play{flex-direction:row;align-items:center;text-align:left;gap:.7rem;padding:.55rem .7rem;min-height:4.6rem}
+.gtile-play:active{transform:none}
+.gtile-i img.gi,.hub-pan-h .gtile-i img.gi{width:3.4rem;height:3.4rem;margin:0;filter:none}
+.gtile-txt{display:flex;flex-direction:column;min-width:0;gap:.1rem}
+.gtile-n{font-size:1.2rem}
+.gtile-opt{flex:none;border:0;border-left:2px solid var(--line);background:transparent;color:var(--muted);font-family:var(--font-ui);text-decoration:underline;text-underline-offset:.22em;padding:0 .9rem;min-height:0}
+.gtile-opt img.gi{display:none}
+
+/* options and settings: one drawer that slides in from the right */
+.hub-pan-back{justify-content:flex-end;align-items:stretch;padding:0;background:rgba(10,14,40,.4)}
+.hub-pan{max-width:min(600px,100%);max-height:none;height:100%;border-radius:0;box-shadow:none;border-left:4px solid var(--line);animation:wgDrawer .2s ease-out;padding:1rem 1.2rem 1.4rem}
+@keyframes wgDrawer{from{transform:translateX(100%)}to{transform:none}}
+.gsw-box{box-shadow:none;border:3px solid var(--line);border-radius:var(--r);animation:none}
+.gsw-g{border-radius:10px}
+.modal{border-radius:var(--r);border:3px solid var(--line)}
+
+/* end screen */
+.end-num,.end-item,.end-team{border-radius:var(--r)}
+.end-more .btn{min-height:44px;font-size:.95rem;box-shadow:none;background:transparent;border:2px solid var(--line)}
+.end-trophy:empty{display:none}
+.end-crown{color:#ffb703}
+
+/* calm motion: nothing moves unless a child does something */
+.iq-buzz{animation:none}
+.sb-next.go{animation:none}
+.sc-card.target{animation:none;box-shadow:0 0 0 calc(var(--u)*.7) #ffd400}
+.sc-card{box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.18)}
+.sc-arrow{animation:none;filter:none}
+.cl-pic canvas+canvas{animation:none;opacity:.75}
+.gs-opt.lock{animation:pulse .45s}
+.wm-emoji{animation:popin .35s}
+.hs-pet{animation:popin .5s}
+.sp-slot.next{animation:none;border-width:calc(var(--su)*.1)}
+.th-fin-title.on{animation:th-title 1.4s cubic-bezier(.2,1.4,.4,1) forwards}

@@ -1,0 +1,25 @@
+/* ---------- 18. TUG OF WAR ---------- */
+.tg-field{position:relative;height:calc(var(--su)*1.15);flex:none;overflow:hidden}
+.tg-line{position:absolute;top:6%;bottom:6%;width:calc(var(--su)*.12);margin-left:calc(var(--su)*-.06);border-radius:999px;background:var(--tc)}
+.tg-centre{position:absolute;top:0;bottom:0;left:50%;border-left:calc(var(--su)*.05) dashed var(--muted)}
+.tg-rope{position:absolute;top:50%;left:8%;width:84%;height:calc(var(--su)*.16);margin-top:calc(var(--su)*-.08);border-radius:999px;
+  background:repeating-linear-gradient(60deg,#d2ab6f 0,#d2ab6f 6px,#8f6e3d 6px,#8f6e3d 12px);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.tg-flag{position:absolute;left:50%;top:50%;width:calc(var(--su)*.5);height:calc(var(--su)*.5);margin:calc(var(--su)*-.25) 0 0 calc(var(--su)*-.25);background:#fff;border:calc(var(--su)*.1) solid var(--bad);border-radius:50%;box-sizing:border-box}
+.tg-men{position:absolute;top:50%;display:flex;gap:calc(var(--su)*.05);margin-top:calc(var(--su)*-.32)}
+.tg-men.a{left:0}.tg-men.b{right:0}
+.tg-men i{width:calc(var(--su)*.64);height:calc(var(--su)*.64);border-radius:50%;background:var(--tc);border:calc(var(--su)*.05) solid #fff;box-sizing:border-box;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:calc(var(--su)*.34)}
+.tg-main{flex:1;min-height:0;display:flex;gap:calc(var(--su)*.2);padding:0 calc(var(--su)*.2) calc(var(--su)*.2)}
+.tg-side{flex:0 0 29%;min-width:0;position:relative;display:flex;flex-direction:column;gap:calc(var(--su)*.16);background:var(--tc);border-radius:calc(var(--su)*.35);padding:calc(var(--su)*.16)}
+.tg-opt{flex:1 1 0;min-height:0;position:relative;border:0;border-radius:calc(var(--su)*.25);background:#fff;color:#1b2a4e;font:700 calc(var(--su)*.58)/1.1 var(--font-word);padding:.1em .3em;
+  overflow-wrap:anywhere;touch-action:none;box-shadow:0 calc(var(--su)*.08) 0 rgba(0,0,0,.28)}
+.tg-opt.long{font-size:calc(var(--su)*.4)}
+.tg-opt.good{background:var(--good);color:var(--on-good);box-shadow:0 0 0 calc(var(--su)*.06) #fff}
+.tg-opt.dead{background:#b9bcc6;color:#70747f;box-shadow:none}
+.tg-opt.dim{opacity:.5}
+.tg-lock{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;background:rgba(20,20,30,.74);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:calc(var(--su)*1.4);font-weight:900;z-index:3;line-height:1}
+.tg-lock i{display:block;width:60%;height:calc(var(--su)*.14);background:#fff;border-radius:999px;margin-top:calc(var(--su)*.25);transform-origin:0 50%;animation:shrink 2s linear forwards}
+.tg-q{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.12)}
+.tg-qbox{flex:1;min-height:0;width:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.tg-qbox .q-word{font-size:calc(var(--su)*1)}
+.tg-qbox .q-clue{font-size:calc(var(--su)*.55)}
