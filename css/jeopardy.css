@@ -1,0 +1,37 @@
+/* ---------- 19. JEOPARDY BOARD ---------- */
+.jp-board{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;gap:calc(var(--su)*.14);padding:calc(var(--su)*.08) calc(var(--su)*.2) calc(var(--su)*.2);grid-template-rows:auto repeat(5,1fr)}
+.jp-cat{background:var(--ink);color:var(--bg);border-radius:calc(var(--su)*.18);font-weight:800;font-size:calc(var(--su)*.36);text-align:center;padding:.3em .2em;display:flex;align-items:center;justify-content:center;
+  min-width:0;overflow:hidden;overflow-wrap:anywhere;line-height:1.1;max-height:calc(var(--su)*1.1)}
+.jp-tile{border:0;border-radius:calc(var(--su)*.2);background:var(--cover);color:#ffd23f;font-weight:900;font-size:calc(var(--su)*.8);box-shadow:inset 0 calc(var(--su)*-.07) 0 var(--cover-edge);min-height:0;min-width:0;padding:0;touch-action:none}
+.jp-tile:active{transform:scale(.96)}
+.jp-tile.used{background:var(--panel2);color:transparent;box-shadow:inset 0 0 0 2px var(--line);pointer-events:none}
+.jp-q{background:var(--cover);color:#fff;display:flex;flex-direction:column;gap:calc(var(--su)*.14);padding:calc(var(--su)*.2);animation:popin .25s}
+.jp-head{display:flex;align-items:center;gap:.8em;font-weight:900;font-size:calc(var(--su)*.45);flex:none}
+.jp-head span{flex:0 1 auto;max-width:22%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jp-head .jp-task{flex:1;min-width:0;font-size:1.1em}
+.jp-head b{color:#ffd23f;font-size:1.35em}
+.jp-task{font-weight:800;font-size:calc(var(--su)*.5);text-align:center;flex:none}
+.jp-body{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:calc(var(--su)*.3)}
+.jp-body.col{flex-direction:column}
+.jp-pic{flex:1 1 0;align-self:stretch;background:#fff;border-radius:calc(var(--su)*.3)}
+.jp-body>.jp-pic:only-child{flex:0 1 auto;height:100%;aspect-ratio:4/3;max-width:100%}
+.jp-opts{flex:0 0 42%;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--su)*.18)}
+.jp-opt{border:0;border-radius:calc(var(--su)*.25);padding:.3em .5em;background:var(--tile);color:var(--tile-ink);font:700 calc(var(--su)*.62)/1.15 var(--font-word);box-shadow:0 calc(var(--su)*.1) 0 var(--tile-edge);overflow-wrap:anywhere;flex:1 1 0;min-height:0;max-height:calc(var(--su)*1.5)}
+.jp-opt{display:flex;align-items:center;gap:.4em;text-align:left}
+.jp-l{flex:none;display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:var(--ink,#223);color:#fff;font-size:.8em}
+.jp-w{flex:1;min-width:0;text-align:center}
+.jp-opt.good{background:var(--good);color:var(--on-good);box-shadow:0 0 0 calc(var(--su)*.07) #fff}
+.jp-opt.bad{background:var(--bad);color:var(--on-bad);box-shadow:none;opacity:.6}
+.jp-opt.dim{opacity:.4;box-shadow:none}
+.jp-letters{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--su)*.12)}
+.jp-letters span{width:calc(var(--su)*1.1);height:calc(var(--su)*1.25);background:var(--tile);color:var(--tile-ink);border-radius:calc(var(--su)*.18);font:700 calc(var(--su)*.8)/1 var(--font-word);display:flex;align-items:center;justify-content:center}
+.jp-letters span.sp{background:transparent;width:calc(var(--su)*.45)}
+.jp-letters span.fx{background:transparent;color:#fff;width:calc(var(--su)*.5)}
+.jp-answer{font:700 calc(var(--su)*.85)/1.1 var(--font-word);text-align:center;color:#ffd23f;flex:none;overflow-wrap:anywhere}
+.jp-answer:empty{display:none}
+.jp-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--su)*.18);flex:none}
+.jp-foot,.jp-foot>*{column-gap:calc(var(--su)*.14)}
+.jp-foot button{font-size:calc(var(--su)*.36);padding:calc(var(--su)*.12) calc(var(--su)*.3)}
+.jp-foot .bi{height:1.2em;width:auto}
+
+.opt-multi{font-weight:500;opacity:.7;font-size:.8em}

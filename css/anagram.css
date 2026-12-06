@@ -1,0 +1,25 @@
+/* ---------- 9. ANAGRAM ---------- */
+.an-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.2);padding:calc(var(--su)*.25)}
+.an-top{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.an-pic{flex:none;max-width:100%;max-height:100%;background:#fff;border-radius:calc(var(--su)*.3);box-shadow:0 0 0 calc(var(--su)*.07) var(--ink)}
+.an-top.nopic .an-pic,.an-top.nopic .an-clue{visibility:hidden}
+.an-clue{font:700 calc(var(--su)*.55)/1.25 var(--font-word);text-align:center;padding:0 5%}
+.an-slots,.an-pool{display:flex;flex-wrap:wrap;justify-content:center;flex:none;max-width:100%}
+.an-word{display:flex;margin:0 calc(var(--an)*.3)}
+.an-slot,.an-tile,.an-fixed{width:var(--an);height:calc(var(--an)*1.12);margin:calc(var(--an)*.05);padding:0;font:700 calc(var(--an)*.72)/1 var(--font-word);
+  display:flex;align-items:center;justify-content:center;border-radius:calc(var(--an)*.17);flex:none;touch-action:none}
+.an-slot{background:var(--panel);border:calc(var(--an)*.05) dashed var(--muted);color:var(--ink)}
+.an-slot.full{border-style:solid;border-color:var(--tile-edge);background:var(--tile);color:var(--tile-ink);animation:popin .16s}
+.an-slot.locked{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.an-slot.ok{background:var(--good);border-color:var(--good);color:var(--on-good)}
+.an-slot.bad{background:var(--bad);border-color:var(--bad);color:var(--on-bad);animation:shake .4s}
+.an-slot.win{animation:pulse .5s}
+.an-fixed{width:calc(var(--an)*.5);border:0;background:transparent}
+.an-tile{border:0;background:var(--tile);color:var(--tile-ink);box-shadow:0 calc(var(--an)*.09) 0 var(--tile-edge)}
+.an-tile.used{visibility:hidden}
+.an-tile.gapl{margin-left:calc(var(--an)*.5)}
+.an-pool{padding-top:calc(var(--su)*.1)}
+.an-pool.off{visibility:hidden}
+.an-ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--su)*.2);flex:none}
+.an-btn{border:0;border-radius:calc(var(--su)*.2);background:var(--panel);color:var(--ink);font-weight:800;font-size:calc(var(--su)*.36);padding:.4em .8em;box-shadow:0 3px 0 var(--line);min-height:44px}
+.an-btn:active{transform:translateY(2px)}

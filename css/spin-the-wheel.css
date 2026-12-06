@@ -1,0 +1,23 @@
+/* ---------- 15. SPIN THE WHEEL ---------- */
+.wh-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex}
+.wh-left{flex:1;min-width:0;position:relative}
+.wh-holder{position:absolute;top:50%;left:50%;touch-action:none}
+.wh-holder canvas{display:block;border-radius:50%;box-shadow:0 0 0 calc(var(--su)*.1) var(--ink),0 calc(var(--su)*.2) calc(var(--su)*.4) rgba(0,0,0,.3);will-change:transform}
+.wh-hub{position:absolute;top:39%;left:39%;width:22%;height:22%;border-radius:50%;background:var(--ink);color:var(--bg);border:calc(var(--su)*.08) solid #fff;
+  font-weight:900;font-size:calc(var(--su)*.4);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.wh-ptr{position:absolute;top:50%;right:calc(var(--su)*-.55);width:0;height:0;margin-top:calc(var(--su)*-.3);border-top:calc(var(--su)*.3) solid transparent;border-bottom:calc(var(--su)*.3) solid transparent;
+  border-right:calc(var(--su)*.8) solid var(--bad);transform-origin:100% 50%}
+.wh-side{flex:0 0 27%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--su)*.3);padding:calc(var(--su)*.2)}
+.wh-spin{width:calc(var(--su)*2.8);height:calc(var(--su)*2.8);border-radius:50%;border:calc(var(--su)*.1) solid rgba(255,255,255,.55);background:var(--accent);color:#1b1300;
+  font-size:calc(var(--su)*.72);font-weight:900;box-shadow:0 calc(var(--su)*.18) 0 rgba(0,0,0,.35);touch-action:none}
+.wh-spin:active{transform:translateY(calc(var(--su)*.1))}
+.wh-spin[disabled]{opacity:.5}
+.wh-info{font-size:calc(var(--su)*.45);font-weight:800;text-align:center}
+.wh-pop{position:absolute;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(10,14,40,.55);display:flex;align-items:center;justify-content:center;padding:calc(var(--su)*.25)}
+.wh-card{background:var(--panel);color:var(--ink);border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.3);width:92%;max-width:calc(var(--su)*11.5);height:100%;
+  display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.18);animation:popin .3s}
+.wh-pic{flex:1;width:100%;background:#fff;border-radius:calc(var(--su)*.3)}
+.wh-word{font:700 calc(var(--su)*1.2)/1.15 var(--font-word);text-align:center;overflow-wrap:anywhere;flex:none}
+.wh-word.solo{flex:1;display:flex;align-items:center;font-size:calc(var(--su)*1.9)}
+.wh-clue{font-size:calc(var(--su)*.42);font-weight:700;color:var(--muted);text-align:center;flex:none}
+.wh-btns{display:flex;gap:calc(var(--su)*.25);flex:none;flex-wrap:wrap;justify-content:center}

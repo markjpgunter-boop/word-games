@@ -1,0 +1,970 @@
+'use strict';
+const TH_ART = {"island": "pics/treasure-island/island.jpg", "chest": "pics/treasure-island/chest.png", "crown": "pics/treasure-island/crown.png", "gem": "pics/treasure-island/gem.png", "coins": "pics/treasure-island/coins.png", "key": "pics/treasure-island/key.png", "map": "pics/treasure-island/map.png"};
+const TH_LAND = ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000111111000000000", "0000000111111111111111100000", "0000011111111111111111110000", "0000111111111111111111111000", "0000111111101111111111111000", "0000111111110111111111110000", "0000111111111011111111110000", "0000111111111001111111110000", "0001111111111011111111111000", "0011111111111001111111111100", "0011111111111110001111111100", "0001111111111111110111111100", "0000111111111111110111111000", "0000111000111111111011100000", "0000000001101111111100000000", "0000000011001111111000000000", "0000000000001111110000110100", "0000000000011111110001111100", "0000000000011111100000111100", "0000000000011110000000011000", "0000000000000000000000000000", "0000000000000000000000000000"];
+/* Snowy village pictures (Gemini, Dec 2026; source files in Desktop → Word Games → Snowy village) */
+const TH_SNOW = {"sleigh": "pics/snowy-village/sleigh.webp", "map": "pics/snowy-village/map.jpg", "present": "pics/snowy-village/present.webp", "stocking": "pics/snowy-village/stocking.webp", "bell": "pics/snowy-village/bell.webp", "star": "pics/snowy-village/star.webp", "key": "pics/snowy-village/key.webp", "letter": "pics/snowy-village/letter.webp", "santa": "pics/snowy-village/santa.webp", "elf": "pics/snowy-village/elf.webp", "frost": "pics/snowy-village/frost.webp", "dig1": "pics/snowy-village/dig1.webp", "dig2": "pics/snowy-village/dig2.webp", "dig3": "pics/snowy-village/dig3.webp", "dig4": "pics/snowy-village/dig4.webp", "laugh": "pics/snowy-village/laugh.webp", "annoyed": "pics/snowy-village/annoyed.webp", "ears": "pics/snowy-village/ears.webp", "squirm": "pics/snowy-village/squirm.webp", "beaten": "pics/snowy-village/beaten.webp"};
+const TH_SNOW_LAND = ["0000000000000000000000000111", "0000000000000000000000001111", "0011111111111111111111111111", "1111011111111111111111111111", "1000000011111111111111111111", "1100000111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111001111111", "1111111111111111000011111111", "1111111111111111111111111111", "1111111111110011111111111111", "1111111110000111111111111111", "1111110000111111111111111111", "1111100011111111111111111111", "1100001111111111111111111111", "0000011111111111111111111111", "0000011111111111111111111111", "0000111111111111111111111111", "0001111111111111111111111111", "0011111111111111111111111111"];
+/* ---------- 12t. TREASURE HUNT (pirate island or snowy village) ----------
+   A grid over a map picture. Columns are categories (one set split up, or the teacher's
+   chosen sets, like Jeopardy). Tap a square: a question card opens. Everyone answers
+   (whiteboards), then the teacher taps Right or Wrong.
+   Right: dig the square. It shows Hot (1 square away), Warm (2) or Cold, or a treasure.
+   Wrong: the danger comes one step closer (the tide on the island, the snowstorm in the village).
+   Treasures hide only on land squares (a 28 x 24 land map of each picture).
+   Extra treasures are offered one at a time after the first ones are found.
+   Teams option: teams take turns choosing a square; a dig is +1, a treasure +5.
+   Options added Dec 2026 (see the project spec "treasure-hunt-snowy-village-spec"):
+   - Map: pirate island or snowy village (Gemini pictures, TH_ART / TH_SNOW).
+   - Map size: auto (from the number of words) or a fixed grid.
+   - Landmark clues: a dug square also gives an English clue ("Go east!", "It's near the bridge.").
+   - Traps and bonuses hidden in some squares.
+   - Easy question types: Quick flash, Blur reveal (A–D), Speed race, Memory order.
+   - Digging elf (snowy village) when the answer is right.
+   - Story intro (snowy village): Mr Frost stole Santa's presents.
+   - Workout break after 10 or 15 minutes (the teacher's YouTube link, or built-in moves).
+   - Karaoke square (snowy village): sing "We Wish You a Merry Christmas" to beat Mr Frost
+     (the microphone measures how loud the class sings). */
+const TH_MAPS = {
+  island: {
+    art: () => TH_ART, bg: 'island', land: () => TH_LAND, cls: '',
+    treasures: [
+      { k: 'chest', name: 'treasure chest' }, { k: 'crown', name: 'crown' }, { k: 'gem', name: 'diamond' },
+      { k: 'coins', name: 'bag of gold' }, { k: 'key', name: 'golden key', extra: true }, { k: 'map', name: 'old map', extra: true }],
+    danger: { head: '🌊 The tide is coming in…', until: 'until the tide comes in', full: 'The tide is in!', loseT: '🌊 The tide came in!', loseP: 'The treasure is under the water. Try again!' },
+    win: { t: '🏴‍☠️ You found all the treasure!', img: 'chest', p: 'The pirates are rich! ', more: 'One more treasure! 🗝️' },
+    landmarks: [
+      { n: 'the volcano', e: '🌋', x: .32, y: .25 }, { n: 'Skull Rock', e: '💀', x: .17, y: .47 }, { n: 'the waterfall', e: '💦', x: .46, y: .34 },
+      { n: 'the shipwreck', e: '⚓', x: .82, y: .56 }, { n: 'the jetty', e: '🪵', x: .33, y: .7 }, { n: 'the river', e: '🏞️', x: .62, y: .55 },
+      { n: 'the pirate ship', e: '🏴‍☠️', x: .84, y: .8 }, { n: 'the palm trees', e: '🌴', x: .75, y: .25 }],
+    traps: [{ e: '🦈', t: 'Shark!', p: 'A shark! The tide comes in 2 steps!' }, { e: '🦀', t: 'Crab attack!', p: 'Snap snap! The tide comes in 2 steps!' }],
+    bonus: { free: ['🦜', 'A parrot!', 'The parrot helps you. Dig any square – no question!'], back: ['☀️', 'Sunshine!', 'The sun is out. The tide goes back 2 steps!'], map: ['🗺️', 'A map piece!', ''] }
+  },
+  snow: {
+    art: () => TH_SNOW, bg: 'map', land: () => TH_SNOW_LAND, cls: 'th-snowmap',
+    treasures: [
+      { k: 'present', name: 'present' }, { k: 'stocking', name: 'stocking' }, { k: 'bell', name: 'jingle bell' },
+      { k: 'star', name: 'star' }, { k: 'key', name: 'golden key', extra: true }, { k: 'letter', name: 'Santa\'s letter', extra: true }],
+    danger: { head: '❄️ The snowstorm is coming…', until: 'until the snowstorm comes', full: 'The snowstorm is here!', loseT: '❄️ The snowstorm came!', loseP: 'The presents are under the snow. Try again!' },
+    win: { t: '🎅 You found all the presents!', img: 'present', p: 'Santa is so happy! Christmas is saved! ', more: 'One more present! 🗝️' },
+    landmarks: [
+      { n: 'the frozen pond', e: '🧊', x: .17, y: .2 }, { n: 'the Christmas tree', e: '🎄', x: .49, y: .18 }, { n: 'the clock tower', e: '🕰️', x: .67, y: .25 },
+      { n: 'the bakery', e: '🥨', x: .17, y: .52 }, { n: 'the bridge', e: '🌉', x: .52, y: .55 }, { n: 'the forest', e: '🌲', x: .88, y: .5 },
+      { n: 'the snowman', e: '⛄', x: .36, y: .78 }, { n: 'the sledge hill', e: '🛷', x: .84, y: .17 }, { n: 'Santa\'s workshop', e: '🎁', x: .83, y: .78 }],
+    traps: [{ e: '☃️', t: 'Snowball!', p: 'Splat! A big snowball! The snowstorm comes 2 steps closer!' }, { e: '🧊', t: 'Thin ice!', p: 'Crack! The ice breaks! The snowstorm comes 2 steps closer!' }],
+    bonus: { free: ['☕', 'Hot cocoa!', 'Yum! You feel strong. Dig any square – no question!'], back: ['🚜', 'Snowplough!', 'The snowplough clears the snow. The snowstorm goes back 2 steps!'], map: ['🗺️', 'A map piece!', ''] }
+  }
+};
+/** Grid sizes for the Map size option (columns x rows). */
+/** Mark's default videos (used until a different link is saved in "YouTube videos"; type none for no video). */
+const TH_LINKS = { w: 'https://www.youtube.com/watch?v=LLXGMDf7fS4', k: 'https://www.youtube.com/watch?v=hNkvV4PR-q0' };
+const TH_SIZES = { s: [4, 4], m: [5, 5], l: [7, 6] };
+const TH_STORY = [
+  ['elf', 'Oh no! Santa\'s presents are gone!'],
+  ['frost', 'Ha ha ha! I am Mr Frost. I took the presents! I hid them in the snow!'],
+  ['santa', 'Oh dear! And a big snowstorm is coming!'],
+  ['santa', 'Please help me! Find the presents before the snow covers the village!'],
+  ['elf', 'Answer the questions, and we can dig. Let\'s go!']
+];
+const TH_MOVES = [
+  ['🦌', 'Jump like a reindeer!'], ['⛄', 'Stomp like a snowman!'], ['🔔', 'Shake like a jingle bell!'],
+  ['🎅', 'Ho ho ho! Hold your tummy and laugh!'], ['⭐', 'Stretch up like a star!'], ['🛷', 'Run on the spot!'],
+  ['❄️', 'Spin like a snowflake!'], ['🎁', 'Squat down small, then jump up big!']];
+/* "We Wish You a Merry Christmas" (traditional): one syllable for each note of XMAS_TUNES[1]
+   (the pickup "We" and then the melody). */
+const TH_SONG = ['We', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas,', 'we', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas,',
+  'we', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas', 'and', 'a', 'hap-', 'py', 'new', 'year!'];   // "-": the word goes on
+const TH_SONG_LINES = [[0, 8], [8, 16], [16, 24], [24, 30]];   // syllable ranges for the four lines on screen
+const TH_FROST = [   // Mr Frost's moods while the class sings: [meter %, picture, what he says]
+  [0, 'laugh', 'Ha ha ha! You can\'t sing!'], [22, 'annoyed', 'Hey! Stop that!'], [45, 'ears', 'Too jolly! My ears!'],
+  [70, 'squirm', 'Nooooo! I can\'t take it!'], [100, 'beaten', 'Oh no! You win!']];
+
+Games.register((() => {
+  let c = null, st = null, T = null;
+  const COLS = 'ABCDEFG', NAMES = ['⭐ Stars', '🌙 Moon', '☀️ Sun', '🌈 Rainbow', '⚡ Flash', '🍀 Clover', '🔥 Fire'];
+  const cfg = () => (O.game.treasure = O.game.treasure || {});
+  const link = k => { const v = cfg()[k + 'link']; return v === undefined || v === '' ? TH_LINKS[k] : v; };
+  const chosenSets = () => (cfg().sets || []).map(id => APP.sets.find(s => s.id === id)).filter(s => s && validItems(s).length >= 2).slice(0, 7);
+  const same = (a, b) => c.word(a).toLowerCase() === c.word(b).toLowerCase();
+  const M = () => st.map0;            // the chosen map (TH_MAPS entry)
+  const ART = k => M().art()[k] || '';
+  const snow = () => st && st.mapKey === 'snow';
+
+  /** Question type for one square. */
+  /** Question type for one square: a random one of the ticked types that suits this word. */
+  function kindFor(it, kinds, speak) {
+    const vis = hasVisual(it), pc = hasPic(it), letters = [...norm(it.word)].filter(isLetterCh).length >= 2;
+    const can = [];
+    if (vis) can.push('say', 'choose');
+    if (pc) can.push('flash', 'blur', 'speed', 'order');
+    if (letters) can.push('unscramble');
+    if (letters && (vis || speak)) can.push('spell');
+    if (!can.length) return 'read';
+    const want = (Array.isArray(kinds) ? kinds : [kinds]).filter(k => can.includes(k));
+    if (want.length) return want[rnd(want.length)];
+    return can.includes('say') ? 'say' : can[0];   // none of the ticked types suits this word
+  }
+  /** Columns x rows, and the words for each column. */
+  function buildGrid(set, g) {
+    const sets = g.cats === 'sets' ? chosenSets() : [];
+    const fixed = TH_SIZES[g.size];
+    const cats = [];
+    if (sets.length >= 2) {
+      const R = fixed ? fixed[1] : clamp(Math.max(...sets.map(s => validItems(s).length)), 4, 6);
+      sets.forEach(s => { const v = shuffle(validItems(s)); cats.push({ name: s.title.replace(/^.*·\s*/, ''), items: Array.from({ length: R }, (_, r) => v[r % v.length]), pool: v }); });
+    } else {
+      const v = shuffle(validItems(set)), n = v.length;
+      const C = fixed ? fixed[0] : clamp(Math.round(Math.sqrt(n * 7 / 6)), 3, 7), R = fixed ? fixed[1] : clamp(Math.ceil(n / C), 4, 6);
+      for (let ci = 0; ci < C; ci++) cats.push({ name: NAMES[ci], items: Array.from({ length: R }, (_, r) => v[(ci * R + r) % n]), pool: v });
+    }
+    return cats;
+  }
+  async function pickSets() {
+    const chosen = new Set(cfg().sets || []);
+    const rows = APP.sets.slice().sort((a, b) => a.title.localeCompare(b.title)).map(s => {
+      const n = validItems(s).length, ok = n >= 2, cb = h('input', { type: 'checkbox', checked: ok && chosen.has(s.id), disabled: !ok });
+      return { id: s.id, ok, cb, el: h('label', { class: 'chk' }, cb, s.title + ' (' + plural(n, 'word') + ')') };
+    });
+    const limit = () => { const full = rows.filter(r => r.cb.checked).length >= 7; rows.forEach(r => { if (r.ok && !r.cb.checked) r.cb.disabled = full; }); };
+    rows.forEach(r => r.cb.addEventListener('change', limit)); limit();
+    const ok = await modal({
+      title: 'Choose 2 to 7 column sets', wide: true,
+      body: h('div', null, h('p', null, 'Each word set you tick becomes one column on the map (for example Unit 7, Unit 8 and Unit 9).'), rows.map(r => r.el)),
+      buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 1, kind: 'primary' }]
+    });
+    if (!ok) return;
+    cfg().sets = rows.filter(r => r.cb.checked).map(r => r.id);
+    cfg().cats = cfg().sets.length >= 2 ? 'sets' : 'auto';
+    if (cfg().sets.length === 1) toast('Tick at least 2 sets to use them as columns.');
+    saveOpts();
+  }
+  /** YouTube links for the workout break and the karaoke "listen first" video. */
+  async function pickLinks() {
+    const w = h('input', { type: 'url', class: 'inp', placeholder: 'https://www.youtube.com/watch?v=…', value: link('w'), style: 'width:100%' });
+    const k = h('input', { type: 'url', class: 'inp', placeholder: 'https://www.youtube.com/watch?v=…', value: link('k'), style: 'width:100%' });
+    const ok = await modal({
+      title: 'YouTube videos', wide: true,
+      body: h('div', null,
+        h('p', null, h('b', null, '🏃 Workout video'), h('br'), 'Plays in the workout break (Workout break option). Type none to use the built-in Christmas moves instead.'), w,
+        h('p', null, h('b', null, '🎤 Song video (listen first)'), h('br'), 'Plays before the karaoke, so the class can listen first (snowy village, Karaoke option).'), k,
+        h('p', null, h('small', null, 'Tip: sign in to YouTube Premium on the iPad for no adverts. Some videos can\'t play inside other sites: then use "Open on YouTube".'))),
+      buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 1, kind: 'primary' }]
+    });
+    if (!ok) return;
+    cfg().wlink = w.value.trim(); cfg().klink = k.value.trim(); saveOpts();
+  }
+  /** The video id from a YouTube link (watch, youtu.be, shorts or embed). */
+  function ytId(url) {
+    const m = String(url || '').match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  /* ----- land, treasures and clues ----- */
+  function landFrac(col, row) {   // share of a grid square that is land, from the 28 x 24 land map
+    const C = st.C, R = st.R, L = M().land(), x0 = Math.floor(col * 28 / C), x1 = Math.ceil((col + 1) * 28 / C), y0 = Math.floor(row * 24 / R), y1 = Math.ceil((row + 1) * 24 / R);
+    let n = 0, l = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { n++; if (L[y][x] === '1') l++; }
+    return n ? l / n : 0;
+  }
+  const MAIN = () => M().treasures.filter(t => !t.extra), EXTRA = () => M().treasures.filter(t => t.extra);
+  const active = () => MAIN().slice(0, st.main).concat(EXTRA().slice(0, st.extras));
+  const left = () => active().filter(t => !st.found[t.k]);
+  const usedIds = () => new Set([...Object.values(st.hidden), ...Object.keys(st.special)]);
+  function freeSquare(landOnly) {
+    const taken = usedIds();
+    const pool = (landOnly ? st.land : st.cells.map(x => x.id)).filter(id => !st.dug[id] && !taken.has(id));
+    return shuffle(pool)[0] || shuffle(st.cells.map(x => x.id).filter(id => !st.dug[id] && !taken.has(id)))[0];
+  }
+  function hideTreasure(t) { st.hidden[t.k] = freeSquare(true); }
+  function nearest(id) {   // the closest treasure still hidden, and how far (in squares)
+    const [c0, r0] = st.pos[id]; let best = 99, bt = null;
+    left().forEach(t => { const p = st.pos[st.hidden[t.k]]; if (!p) return; const d = Math.max(Math.abs(p[0] - c0), Math.abs(p[1] - r0)); if (d < best) { best = d; bt = t; } });
+    return { d: best, t: bt };
+  }
+  function clue(id) {
+    const { d } = nearest(id);
+    return d === 99 ? '' : d <= 1 ? 'hot' : d === 2 ? 'warm' : 'cold';
+  }
+  /** An English clue for a dug square: a direction, or the landmark nearest the treasure. */
+  function wordClue(id) {
+    const { d, t } = nearest(id); if (!t) return null;
+    if (d <= 1) return { e: '🔥', s: 'It\'s very close! Look next to ' + id + '!' };
+    const [c0, r0] = st.pos[id], [c1, r1] = st.pos[st.hidden[t.k]], dx = c1 - c0, dy = r1 - r0;
+    st.clueN = (st.clueN || 0) + 1;
+    const lms = M().landmarks;
+    if (st.clueN % 2 === 0 && lms.length) {   // every other clue: a landmark near the treasure
+      const tx = (c1 + 0.5) / st.C, ty = (r1 + 0.5) / st.R;
+      const lm = lms.slice().sort((a, b) => Math.hypot(a.x - tx, (a.y - ty) * 0.86) - Math.hypot(b.x - tx, (b.y - ty) * 0.86))[0];
+      return { e: lm.e, s: 'It\'s near ' + lm.n + '!' };
+    }
+    const ns = dy < 0 ? 'north' : 'south', ew = dx < 0 ? 'west' : 'east';
+    const dir = Math.abs(dy) >= 2 * Math.abs(dx) ? ns : Math.abs(dx) >= 2 * Math.abs(dy) ? ew : ns + '-' + ew;
+    const arrow = { north: '⬆️', south: '⬇️', east: '➡️', west: '⬅️', 'north-east': '↗️', 'north-west': '↖️', 'south-east': '↘️', 'south-west': '↙️' }[dir];
+    return { e: arrow, s: 'Go ' + dir + '!' };
+  }
+  /** Traps, bonuses and Mr Frost's karaoke square, hidden in squares with no treasure. */
+  function hideSpecials() {
+    const g = c.g, n = st.cells.length;
+    if (g.traps === 'on') {
+      const k = n <= 16 ? 1 : n <= 30 ? 2 : 3, kinds = shuffle(['free', 'back', 'map']);
+      for (let i = 0; i < k; i++) { const id = freeSquare(false); if (id) st.special[id] = { type: 'trap', v: M().traps[i % M().traps.length] }; }
+      for (let i = 0; i < k; i++) { const id = freeSquare(false); if (id) st.special[id] = { type: kinds[i % 3] }; }
+    }
+  }
+
+  /* ----- drawing ----- */
+  function layout() {
+    if (!st) return;
+    const W = st.area.clientWidth, H = st.area.clientHeight, tall = W / H < 1, su = c.size().su;
+    const head = st.colHead.offsetHeight || 30, rowW = su * 0.7;
+    let mw = W - rowW - su * 0.4 - (tall ? 0 : st.side.offsetWidth + su * 0.2), mh = H - head - su * 0.3 - (tall ? st.side.offsetHeight + su * 0.3 : 0);
+    const ratio = 7 / 6;   // keep the map's own shape; squares stretch to fit
+    if (mw / mh > ratio) mw = mh * ratio; else mh = mw / ratio;
+    st.map.style.width = mw + 'px'; st.map.style.height = mh + 'px';
+    st.rowHead.style.height = mh + 'px'; st.colHead.style.width = (mw + rowW) + 'px';
+    st.board.style.setProperty('--cw', (mw / st.C) + 'px');
+  }
+  function paint() {
+    st.cells.forEach(x => {
+      const el = x.el, t = M().treasures.find(t => st.found[t.k] === x.id), sp = st.special[x.id];
+      el.className = 'th-cell'; el.innerHTML = '';
+      if (t) { el.classList.add('found'); el.append(h('img', { src: ART(t.k), alt: t.name, draggable: 'false' })); }
+      else if (st.dug[x.id]) {
+        const k = clue(x.id); el.classList.add('dug'); if (k) el.classList.add(k);
+        const mark = sp && sp.shown && sp.type ? (sp.type === 'trap' ? sp.v.e : M().bonus[sp.type][0]) : (sp && sp.frostHere ? '🎤' : (st.wclue[x.id] || ''));
+        el.append(h('span', { class: 'th-lab' }, x.id), mark && h('span', { class: 'th-mark' }, mark),
+          k && h('div', { class: 'th-clue' }, h('i', null, k === 'hot' ? '🔥' : k === 'warm' ? '☀️' : '❄️'), k === 'hot' ? 'Hot' : k === 'warm' ? 'Warm' : 'Cold'));
+      }
+      else el.append(h('span', { class: 'th-lab' }, x.id));
+    });
+    st.colHead.querySelectorAll('[data-col]').forEach(d => d.classList.toggle('hint', st.hintCols.includes(+d.dataset.col)));
+    st.list.innerHTML = '';
+    active().forEach(t => st.list.append(h('div', { class: 'th-item' + (st.found[t.k] ? ' got' : '') }, h('img', { src: ART(t.k), alt: '', draggable: 'false' }), h('span', null, t.name))));
+    const pct = Math.min(st.tide, st.tideMax) / st.tideMax;
+    st.water.style.width = (pct * 100) + '%';
+    st.tideTxt.textContent = st.tide >= st.tideMax ? M().danger.full : plural(st.tideMax - st.tide, 'wrong answer') + ' ' + M().danger.until;
+    if (st.clueBox) { st.clueBox.hidden = !st.lastClue; st.clueTxt.textContent = st.lastClue || ''; }
+    if (st.freeBtn) st.freeBtn.hidden = !st.free;
+    c.progress(Object.keys(st.found).length, active().length);
+  }
+
+  /* ----- one question ----- */
+  function open(x) {
+    if (!st || st.open || st.over || st.busy || st.dug[x.id]) return;
+    // workout break: the first square opened after the chosen time
+    const wk = c.g.workout, nFound = Object.keys(st.found).length;
+    const wkDue = wk === 'p1' ? nFound >= 1 : wk === 'p2' ? nFound >= 2 : (+wk && performance.now() - st.t0 >= +wk * 60000);
+    if (wk && wk !== 'off' && !st.workoutDone && wkDue) { st.workoutDone = true; return workout(() => open(x)); }
+    // Mr Frost's karaoke: the first square opened after the first present is found
+    if (snow() && c.g.karaoke === 'on' && !st.frostDone && nFound >= 1) { st.frostDone = true; st.special[x.id] = Object.assign({}, st.special[x.id] || {}, { frostHere: true }); return frostIntro(x); }
+    if (st.free) { st.free = false; c.sfx('open'); return answer_(x, true); }   // bonus: dig with no question
+    st.open = x; c.sfx('open');
+    const it = x.item, w = c.word(it), k = x.kind, p = hasPic(it), clueT = clueText(it);
+    const body = h('div', { class: 'jp-body' }), answer = h('div', { class: 'jp-answer' });
+    const visual = () => p ? pic(it, 'pfill jp-pic') : clueT ? h('div', { class: 'q-clue' }, clueT) : null;
+    let task, optBtns = [], extra = [];
+    const reveal = () => {
+      if (x.revealed) return; x.revealed = true;
+      if (st.qStop) { st.qStop(); st.qStop = null; }
+      answer.textContent = w; optBtns.forEach(b => b.classList.add(b._ok ? 'good' : 'dim')); showBtn.remove(); c.say(it);
+      body.querySelectorAll('.th-hide').forEach(e => e.classList.remove('th-hide'));
+      body.querySelectorAll('.th-blur').forEach(e => e.classList.add('clear'));
+    };
+    const abcd = (cls) => shuffle([it, ...pickItems(it, x.cat.pool.length > 3 ? x.cat.pool : c.pool, 3, c.word)]).map((o, i) => {
+      const b = h('button', { class: 'jp-opt', onclick: () => { if (x.revealed) return; if (b._ok) { c.sfx('correct'); reveal(); } else { b.classList.add('bad'); b.disabled = true; c.sfx('wrong'); } } }, h('span', { class: 'jp-l' }, 'ABCD'[i]), h('span', { class: 'jp-w' }, c.word(o)));
+      b._ok = same(o, it); return b;
+    });
+    x.revealed = false;
+    if (k === 'choose') {
+      task = 'What is it? Say the letter and the word!';
+      optBtns = abcd();
+      add(body, visual(), h('div', { class: 'jp-opts' }, optBtns));
+    } else if (k === 'blur') {
+      task = 'What is it? Look carefully!';
+      optBtns = abcd();
+      const ph = pic(it, 'pfill jp-pic th-blur');
+      add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
+      startGate(body, 'The picture is very blurry. It gets a little clearer. What is it? Choose A, B, C or D!', () => ph.classList.add('go'));
+    } else if (k === 'flash') {
+      task = 'Quick! What did you see?';
+      const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
+      const go = () => { ph.classList.remove('th-hide'); c.sfx('place'); st.qT = c.later(() => { if (!x.revealed) ph.classList.add('th-hide'); }, 450); };
+      add(body, ph); extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
+      startGate(body, 'The picture will flash very fast. Look carefully!', go);
+    } else if (k === 'speed') {
+      task = 'Zoom! What is it?';
+      const track = h('div', { class: 'th-track' }), rider = pic(it, 'pfill th-rider');
+      track.append(rider); add(body, track);
+      let dur = 0.55;
+      const go = () => { rider.style.animation = 'none'; void rider.offsetWidth; rider.style.top = (10 + rnd(45)) + '%'; rider.style.animation = 'th-zoom ' + dur + 's linear forwards'; dur *= 1.6; c.sfx('pop'); };
+      extra.push(h('button', { class: 'g-btn', onclick: go }, '🔁 Again (slower)'));
+      st.qStop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
+      startGate(body, 'A picture will zoom past very fast. Watch!', go);
+    } else if (k === 'order') {
+      task = 'Watch! Remember the order.';
+      const n = clamp(+c.g.orderN || 3, 3, 5);
+      const seq = shuffle([it, ...pickItems(it, x.cat.pool.length > n ? x.cat.pool : c.pool, n - 1, c.word, true)]).slice(0, n);
+      const stage = h('div', { class: 'th-order' }); add(body, stage);
+      const showSeq = () => {
+        stage.innerHTML = ''; let i = 0;
+        const step = () => {
+          if (!st || st.open !== x) return;
+          if (i >= seq.length) return pickPhase();
+          stage.innerHTML = ''; stage.append(h('div', { class: 'th-ocard big' }, h('b', null, i + 1), pic(seq[i], 'pfill'))); c.sfx('place'); c.say(seq[i]); i++;
+          st.qT = c.later(step, 1500);
+        };
+        step();
+      };
+      const pickPhase = () => {
+        task = 'What was the order? Say it! Tap them in order.'; head.querySelector('.jp-task').textContent = task;
+        stage.innerHTML = ''; let nx = 0;
+        const slots = h('div', { class: 'th-oslots' }, seq.map((_, i) => h('div', { class: 'th-oslot' }, i + 1)));
+        const cards = h('div', { class: 'th-ocards' }, shuffle(seq.slice()).map(o => {
+          const b = h('button', { class: 'th-ocard', onclick: () => {
+            if (b.disabled) return;
+            if (same(o, seq[nx])) { b.disabled = true; b.classList.add('used'); const sl = slots.children[nx]; sl.innerHTML = ''; sl.append(pic(o, 'pfill')); sl.classList.add('ok'); c.say(o); nx++; c.sfx(nx >= seq.length ? 'correct' : 'place'); if (nx >= seq.length) { answer.textContent = '✓ ' + seq.map(c.word).join(', '); x.revealed = true; showBtn.remove(); } }
+            else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); c.sfx('wrong'); }
+          } }, pic(o, 'pfill'));
+          return b;
+        }));
+        stage.append(slots, cards);
+      };
+      extra.push(h('button', { class: 'g-btn', onclick: () => { if (st.qT) clearTimeout(st.qT); showSeq(); } }, '👀 Watch again'));
+      st.qStop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map((o, i) => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); answer.textContent = seq.map(c.word).join(', '); };
+      startGate(body, 'Some pictures will come one by one. Remember the order: 1, 2, 3…', showSeq);
+    } else if (k === 'unscramble') {
+      task = 'Unscramble the word! Write it down.'; body.classList.add('col');
+      const letters = h('div', { class: 'jp-letters' });
+      scrambleParts(wordParts(w)).forEach((wd, i) => { if (i) letters.append(h('span', { class: 'sp' })); wd.forEach(ch => letters.append(h('span', { class: ch.fixed ? 'fx' : '' }, ch.ch))); });
+      add(body, letters);
+    } else if (k === 'spell') { task = 'Write the word! Check your spelling.'; add(body, visual() || h('div', { class: 'q-clue' }, 'Listen, then write the word.')); }
+    else if (k === 'say') { task = 'What is it? Say the word!'; add(body, visual()); }
+    else { task = 'Read it aloud!'; body.append(h('div', { class: 'q-word' }, w)); }
+    const showBtn = h('button', { class: 'g-btn pri', onclick: reveal }, 'Show the answer');
+    const who = T ? T.names[T.turn] : null;
+    const head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: () => close_(false) }, '↩ Back'), h('span', null, x.id + ' · ' + x.cat.name), h('div', { class: 'jp-task' }, task), who && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, who));
+    const over = h('div', { class: 'jp-q th-q' }, head,
+      body, !optBtns.length && answer,
+      h('div', { class: 'jp-foot' },
+        k === 'spell' && c.canSpeak && h('button', { class: 'g-btn', onclick: () => c.say(it) }, art('sound', 'bi'), 'Listen'),
+        extra, showBtn,
+        h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
+        h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!')));
+    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; st.qStop = null; over.remove(); st.open = null; if (answered) answer_(x, ok); };
+    st.area.append(over);
+    if (k === 'spell' && !p && !clueT) c.say(it);
+  }
+  /** A Start button over the question, so the whole class knows what to do before it begins. */
+  function startGate(body, text, go) {
+    const gate = h('div', { class: 'th-gate' }, h('p', null, text),
+      h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, '▶ Start'));
+    body.append(gate);
+    Speech.say(text);
+  }
+  function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
+  function undo() {
+    if (!st || st.open || st.busy || !st.hist.length) return;
+    const s = JSON.parse(st.hist.pop());
+    Object.assign(st, { dug: s.dug, found: s.found, hidden: s.hidden, tide: s.tide, extras: s.extras, special: s.special, wclue: s.wclue, hintCols: s.hintCols, free: s.free, lastClue: s.lastClue, over: false });
+    if (T) { T.scores = s.scores; T.setTurn(s.turn); }
+    close(); c.sfx('back'); paint();
+  }
+  /** The digging elf on the square (snowy village), then fn. */
+  function dig(x, fn) {
+    if (!snow() || c.g.elf === 'off' || !TH_SNOW.dig1) return fn();
+    st.busy = true;
+    const r = x.el.getBoundingClientRect(), a = st.area.getBoundingClientRect();
+    const sz = Math.max(r.height * 1.5, c.size().su * 1.6);
+    const img = h('img', { src: TH_SNOW.dig1, alt: '', draggable: 'false' });
+    const el = h('div', { class: 'th-digger', style: 'left:' + (r.left - a.left + r.width / 2 - sz * 0.45) + 'px;top:' + (r.top - a.top + r.height - sz) + 'px;width:' + sz + 'px;height:' + sz + 'px' }, img);
+    for (let i = 0; i < 9; i++) el.append(h('i', { class: 'th-flake', style: '--dx:' + (rnd(160) - 40) + '%;--dy:' + (-40 - rnd(80)) + '%;animation-delay:' + (0.35 + i * 0.07) + 's' }));
+    st.area.append(el);
+    const frames = ['dig1', 'dig2', 'dig3', 'dig2', 'dig3', 'dig4'];
+    frames.forEach((f, i) => c.later(() => { img.src = TH_SNOW[f] || TH_SNOW.dig1; if (f === 'dig3') c.sfx('place'); }, i * 230));
+    c.later(() => { el.remove(); st.busy = false; fn(); }, frames.length * 230 + 250);
+  }
+  function answer_(x, ok) {
+    snap();
+    if (ok) dig(x, () => afterDig(x));
+    else {
+      st.tide++; c.sfx('wrong'); paint();
+      if (st.tide >= st.tideMax) return c.later(lose, 600);
+      if (T) T.nextTurn();
+    }
+  }
+  function afterDig(x) {
+    if (!st) return;
+    st.dug[x.id] = true;
+    const t = left().find(t => st.hidden[t.k] === x.id), sp = st.special[x.id];
+    if (t) {
+      st.found[t.k] = x.id; c.sfx('win'); if (T) T.add(T.turn, 5);
+      st.lastClue = ''; paint(); flash(x);
+      if (T) T.nextTurn();
+      if (!left().length) return c.later(win, 700);
+      return c.later(() => msg('You found the ' + t.name + '!', ART(t.k), [['Keep digging! ⛏️', 'pri', close]]), 600);
+    }
+    if (T) T.add(T.turn, 1);
+    if (sp && sp.type && !sp.shown) { sp.shown = true; paint(); flash(x); if (T) T.nextTurn(); return special(sp); }
+    c.sfx('correct');
+    if (c.g.landmarks === 'on') {
+      const wc = wordClue(x.id);
+      if (wc) { if (wc.e !== '🔥') st.wclue[x.id] = wc.e; st.lastClue = wc.e + ' ' + wc.s; Speech.say(wc.s); }
+    }
+    paint(); flash(x);
+    if (T) T.nextTurn();
+  }
+  /** A trap or a bonus was dug up. */
+  function special(sp) {
+    if (sp.type === 'trap') {
+      st.tide = Math.min(st.tideMax, st.tide + 2); c.sfx('buzz');
+      Speech.say(sp.v.t);
+      return blizzard(() => {
+        paint();
+        if (st.tide >= st.tideMax) return c.later(lose, 300);
+        msg(sp.v.e + ' ' + sp.v.t, null, [['OK', 'pri', close]], sp.v.p);
+      });
+    }
+    const [e, t, p] = M().bonus[sp.type];
+    c.sfx('win');
+    if (sp.type === 'back') { st.tide = Math.max(0, st.tide - 2); paint(); }
+    if (sp.type === 'free') { st.free = true; paint(); }
+    let text = p;
+    if (sp.type === 'map') {
+      const lt = shuffle(left())[0];
+      if (lt) { const col = st.pos[st.hidden[lt.k]][0]; if (!st.hintCols.includes(col)) st.hintCols.push(col); text = 'The ' + lt.name + ' is in column ' + COLS[col] + '!'; paint(); }
+      else text = 'Hmm… the map is empty!';
+    }
+    Speech.say(t + ' ' + text);
+    msg(e + ' ' + t, null, [['Great!', 'pri', close]], text);
+  }
+  /** A quick blizzard (snowy village) or wave (island) that blows across the screen when a trap is dug up. */
+  function blizzard(done) {
+    st.busy = true;
+    const isSnow = snow(), el = h('div', { class: 'th-blizzard' + (isSnow ? '' : ' wave') });
+    if (isSnow) for (let i = 0; i < 70; i++) el.append(h('i', { style: 'top:' + rnd(100) + '%;animation-delay:' + (Math.random() * 0.9).toFixed(2) + 's;animation-duration:' + (0.5 + Math.random() * 0.6).toFixed(2) + 's;--s:' + (0.4 + Math.random() * 1.2).toFixed(2) }));
+    st.area.append(el); wind();
+    c.later(() => { el.classList.add('out'); }, 1500);
+    c.later(() => { el.remove(); st.busy = false; done(); }, 1900);
+  }
+  /** Whoosh of wind (Web Audio noise, no files). */
+  function wind() {
+    const a = Sfx.ac; if (!a || !O.sound) return;
+    try {
+      const n = Math.floor(a.sampleRate * 1.8), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+      src.buffer = b; f.type = 'bandpass'; f.Q.value = 0.8;
+      f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1800, t + 0.7); f.frequency.exponentialRampToValueAtTime(400, t + 1.7);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.75);
+      src.connect(f); f.connect(g); g.connect(Sfx.out || a.destination); src.start(t); src.stop(t + 1.8);
+    } catch (e) { /* ignore */ }
+  }
+  function flash(x) { x.el.classList.remove('flash'); void x.el.offsetWidth; x.el.classList.add('flash'); }
+  const close = () => { const m = st && st.area.querySelector('.th-msg'); if (m) m.remove(); };
+  function msg(title, img, btns, text) {
+    close();
+    st.area.append(h('div', { class: 'th-msg' }, h('div', { class: 'th-card' },
+      h('h2', null, title), img && h('img', { src: img, alt: '', draggable: 'false' }), text && h('p', null, text),
+      h('div', { class: 'jp-foot' }, btns.map(([l, cls, fn]) => h('button', { class: 'g-btn ' + cls, onclick: fn }, l))))));
+  }
+  function win() {
+    st.over = true; c.sfx('win');
+    const room = st.cells.some(x => !st.dug[x.id] && !Object.values(st.hidden).includes(x.id));
+    const nextExtra = room ? EXTRA()[st.extras] : null;   // only if there is still an undug square to hide it in
+    const W = M().win;
+    const card = () => msg(W.t, ART(W.img),
+      [snow() && ['🎆 Watch the ending again', '', () => finale(() => {})],
+        nextExtra && [W.more, 'th-more', () => { snap(); st.extras++; hideTreasure(nextExtra); st.over = false; close(); paint(); toast('Find the ' + nextExtra.name + '!'); }],
+        ['Finish', 'pri', () => c.finish()]].filter(Boolean),
+      W.p + (nextExtra ? 'Want to look for the ' + nextExtra.name + ' too?' : ''));
+    if (snow() && c.g.story !== 'off') celebrate(card); else { if (snow()) Speech.say('Hooray! You found all the presents! Thank you!'); card(); }
+  }
+  /** Snowy village ending: Santa and the elf celebrate with the presents, Mr Frost melts away. */
+  const WHO = { santa: '🎅 Santa', elf: '🧝 Elf', frost: '🥶 Mr Frost', none: '' };
+  /** Show a speech bubble with the speaker's name, and light up that character (others dim). */
+  function speak(bub, chars, k, line) {
+    bub.className = 'th-bubble ' + k; bub.innerHTML = '';
+    if (WHO[k]) bub.append(h('b', { class: 'th-name' }, WHO[k]));
+    bub.append(h('span', null, line));
+    Object.entries(chars).forEach(([n, el]) => { el.classList.toggle('talking', n === k); el.classList.toggle('quiet', n !== k); });
+    voice(k, line);
+  }
+  /** Snowy village ending, part 1: Santa, the elf and Mr Frost talk (whoever talks is lit up). */
+  function celebrate(done) {
+    const found = active().filter(t => st.found[t.k]);
+    const chars = {
+      santa: h('div', { class: 'th-end-char santa' }, h('img', { src: TH_SNOW.santa, alt: '', draggable: 'false' })),
+      elf: h('div', { class: 'th-end-char elf' }, h('img', { src: TH_SNOW.dig4 || TH_SNOW.elf, alt: '', draggable: 'false' })),
+      frost: h('div', { class: 'th-end-char frost' }, h('img', { src: TH_SNOW.ears || TH_SNOW.frost, alt: '', draggable: 'false' }))
+    };
+    const gifts = h('div', { class: 'th-end-gifts' }, found.map((t, i) => h('img', { src: ART(t.k), alt: '', draggable: 'false', style: 'animation-delay:' + (0.6 + i * 0.25) + 's' })));
+    const bub = h('div', { class: 'th-bubble santa' });
+    const conf = h('div', { class: 'th-confetti' }, Array.from({ length: 40 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;animation-delay:' + (Math.random() * 2.5).toFixed(2) + 's;background:' + ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#fff', '#ec4899'][i % 6] })));
+    const next = h('button', { class: 'g-btn pri', onclick: () => step() }, 'Next ▶');
+    const end = () => { scene.remove(); stopVoice(); finale(done); };
+    const scene = h('div', { class: 'th-story th-ending', style: 'background-image:url(' + TH_SNOW.map + ')' },
+      conf, chars.santa, chars.elf, chars.frost, gifts, bub,
+      h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { scene.remove(); stopVoice(); done(); } }, 'Skip'), next));
+    const lines = [
+      ['santa', 'Ho ho ho! You found all the presents! Thank you!'],
+      ['frost', 'Noooo! My plan is ruined! I\'m melting!'],
+      ['elf', 'Hooray! Christmas is saved!']];
+    let i = -1;
+    const step = () => {
+      i++;
+      if (i >= lines.length) return end();
+      const [k, line] = lines[i];
+      speak(bub, chars, k, line);
+      if (k === 'frost') { groan('beaten'); c.later(() => chars.frost.classList.add('melt'), 2200); } else c.sfx('win');
+      next.textContent = i === lines.length - 1 ? '🎆 Fireworks!' : 'Next ▶';
+    };
+    st.area.append(scene);
+    c.later(step, 300);
+  }
+  /** Ending, part 2 (about 15 s, then it stays): Santa's sleigh flies over the village, Mr Frost slips on
+      the ice and slides away, the elf waves, fireworks, then "Merry Christmas!" stays on screen. */
+  function finale(done) {
+    const cv = h('canvas', { class: 'th-fw' });
+    const sleigh = h('div', { class: 'th-fin-sleigh' }, h('img', { src: TH_SNOW.sleigh || TH_SNOW.santa, alt: '', draggable: 'false' }));
+    const frost = h('div', { class: 'th-fin-frost' }, h('img', { src: TH_SNOW.ears || TH_SNOW.frost, alt: '', draggable: 'false' }));
+    const elf = h('div', { class: 'th-fin-elf' }, h('img', { src: TH_SNOW.elf, alt: '', draggable: 'false' }));
+    const title = h('div', { class: 'th-fin-title' }, 'Merry Christmas!');
+    const foot = h('div', { class: 'th-story-foot th-fin-foot' },
+      h('button', { class: 'g-btn', onclick: () => { close_(); finale(done); } }, '🔁 Watch again'),
+      h('button', { class: 'g-btn pri', onclick: () => { close_(); done(); } }, 'Continue ▶'));
+    const scene = h('div', { class: 'th-finale', style: 'background-image:url(' + TH_SNOW.map + ')' },
+      h('div', { class: 'th-snowfall' }), cv, sleigh, frost, elf, title, foot,
+      h('button', { class: 'g-btn sm th-fin-skip', onclick: () => { close_(); done(); } }, 'Skip'));
+    st.area.append(scene);
+    let alive = true, raf = 0, rockets = [], sparks = [], fwOn = false, nextRocket = 0;
+    const close_ = () => { alive = false; cancelAnimationFrame(raf); XmasMusic.stop(); stopVoice(); scene.remove(); };
+    if (O.sound) XmasMusic.start();
+    const at = (ms, fn) => c.later(() => { if (alive) fn(); }, ms);
+    // 0.5 s: sleigh across the sky with sleigh bells
+    // 0.5 s: the sleigh flies in, stops in the sky, Santa says "Ho ho ho! Merry Christmas!", then flies off (7 s)
+    at(500, () => { sleigh.classList.add('go'); XmasMusic.jingle(); });
+    at(2700, () => voice('santa', 'Ho ho ho! Merry Christmas!'));
+    at(6000, () => XmasMusic.jingle());
+    // 8 s: Mr Frost slides in on the ice, slips onto his bottom and slides off
+    at(8000, () => { frost.classList.add('in'); groan('annoyed'); });
+    at(8700, () => groan('ears'));
+    at(9300, () => { frost.classList.add('slip'); frost.firstChild.src = TH_SNOW.squirm || TH_SNOW.frost; voice('frost', 'Nooooo! I can\'t take it!'); groan('squirm'); });
+    at(10200, () => { wind(); groan('squirm'); });
+    // 11 s: fireworks; the elf cheers
+    at(11000, () => { fwOn = true; elf.classList.add('cheer'); elf.firstChild.src = TH_SNOW.dig4 || TH_SNOW.elf; });
+    // 14 s: Merry Christmas! (stays), then the buttons
+    at(14000, () => { title.classList.add('on'); elf.classList.add('talking'); voice('elf', 'Merry Christmas, everyone!'); c.sfx('win'); });
+    at(18000, () => { foot.classList.add('on'); });
+    // fireworks on a canvas
+    const ctx = cv.getContext('2d'), COLS = ['#ff4d4d', '#ffd23f', '#4ade80', '#60a5fa', '#f472b6', '#ffffff', '#fb923c'];
+    const pop = () => {
+      const a = Sfx.ac; if (!a || !O.sound) return;
+      try {
+        const n = Math.floor(a.sampleRate * 0.5), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0.35;
+        s.connect(f); f.connect(g); g.connect(Sfx.out || a.destination); s.start();
+      } catch (e) { /* ignore */ }
+    };
+    let last = performance.now();
+    const frame = now => {
+      if (!alive) return;
+      const W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      ctx.clearRect(0, 0, W, H);
+      if (fwOn && now > nextRocket) { rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vy: -H * (0.9 + Math.random() * 0.35), ty: H * (0.12 + Math.random() * 0.3), col: COLS[rnd(COLS.length)] }); nextRocket = now + 250 + Math.random() * 350; }
+      rockets = rockets.filter(r => {
+        r.y += r.vy * dt; ctx.fillStyle = '#fff8d0'; ctx.fillRect(r.x - 2, r.y, 4, 10);
+        if (r.y <= r.ty) { pop(); const n = 70 + rnd(40); for (let i = 0; i < n; i++) { const an = Math.random() * 6.283, sp = (0.2 + Math.random() * 0.3) * H; sparks.push({ x: r.x, y: r.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: 1.4 + Math.random() * 0.6, col: Math.random() < 0.8 ? r.col : '#fff' }); } return false; }
+        return true;
+      });
+      sparks = sparks.filter(p => {
+        p.life -= dt; if (p.life <= 0) return false;
+        p.vy += H * 0.25 * dt; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = Math.min(1, p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2.5, W / 260) * (0.6 + 0.4 * Math.min(1, p.life)), 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+        return true;
+      });
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    st.finStop = close_;
+  }
+  function lose() {
+    st.over = true; c.sfx('buzz');
+    msg(M().danger.loseT, null, [['↶ Undo last answer', '', undo], ['Finish', 'pri', () => c.finish()]], M().danger.loseP);
+  }
+
+  /* ----- story intro (snowy village) ----- */
+  /* Character voices: ElevenLabs recordings in voices/ on the website (Dec 2026: Santa = "Mr. Claus",
+     elf = "Minty", Mr Frost = "Monty"). Any line without a recording, or if a file can't play,
+     uses the iPad voice with a different pitch for each character. */
+  const VOICE_FILES = {
+    'Oh dear! And a big snowstorm is coming!': 'santa-1-snowstorm',
+    'Please help me! Find the presents before the snow covers the village!': 'santa-2-help-me',
+    'Ho ho ho! You found all the presents! Thank you!': 'santa-3-thank-you',
+    'Merry Christmas, everyone!': 'santa-4-merry-christmas',
+    'Ho ho ho! Merry Christmas!': 'santa-5-sleigh-merry-christmas',
+    'elf|Merry Christmas, everyone!': 'elf-4-merry-christmas',
+    'Oh no! Santa\'s presents are gone!': 'elf-1-presents-gone',
+    'Answer the questions, and we can dig. Let\'s go!': 'elf-2-lets-go',
+    'Hooray! Christmas is saved!': 'elf-3-christmas-saved',
+    'Ha ha ha! I am Mr Frost. I took the presents! I hid them in the snow!': 'frost-1-i-took-them',
+    'Ha ha! This square is mine! You can\'t dig here! Unless… you sing!': 'frost-2-this-square',
+    'Ha ha ha! Go on then. Sing!': 'frost-3-go-on-sing',
+    'Oh no! The singing is too jolly! I give up!': 'frost-4-give-up',
+    'Ha ha! Is that all? I can\'t hear you!': 'frost-5-cant-hear-you',
+    'Noooo! My plan is ruined! I\'m melting!': 'frost-6-melting',
+    'Ha ha ha! You can\'t sing!': 'frost-mood-1-cant-sing',
+    'Hey! Stop that!': 'frost-mood-2-stop-that',
+    'Too jolly! My ears!': 'frost-mood-3-my-ears',
+    'Nooooo! I can\'t take it!': 'frost-mood-4-cant-take-it',
+    'Oh no! You win!': 'frost-mood-5-you-win'
+  };
+  let clip = null, clipN = 0;
+  const clipCache = {};
+  /* Clips play through Web Audio (the same audio the game music uses), because the iPad blocks
+     <audio> that starts later than a few seconds after a tap (that is why some lines were silent). */
+  function loadClip(f) {
+    const a = Sfx.ac;
+    if (!a) return Promise.reject(new Error('no audio'));
+    if (!clipCache[f]) clipCache[f] = fetch('voices/' + f + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(buf => new Promise((res, rej) => a.decodeAudioData(buf, res, rej)))
+      .catch(e => { delete clipCache[f]; throw e; });
+    return clipCache[f];
+  }
+  function stopVoice() { clipN++; if (clip) { try { clip.stop(); } catch (e) { /* ignore */ } clip = null; } Speech.stop(); }
+  function voice(who, text) {
+    if (!text) return;
+    stopVoice();
+    const f = VOICE_FILES[who + '|' + text] || VOICE_FILES[text], n = clipN;
+    if (f && O.sound && Sfx.ac) {
+      loadClip(f).then(buf => {
+        if (n !== clipN) return;
+        const a = Sfx.ac; if (a.state === 'suspended') a.resume();
+        const src = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
+        src.buffer = buf; src.connect(g); g.connect(Sfx.out || a.destination); src.start();
+        clip = src;
+      }).catch(() => { if (n === clipN) ttsVoice(who, text); });
+      return;
+    }
+    ttsVoice(who, text);
+  }
+  /** Load all the character clips at the start, so they play straight away later. */
+  function preloadVoices() { if (!Sfx.ac || !O.sound) return; [...new Set(Object.values(VOICE_FILES))].forEach(f => loadClip(f).catch(() => {})); }
+  function ttsVoice(who, text) {
+    if (!Speech.ok || !text) return;
+    try {
+      const lang = O.speak === 'off' ? 'en-GB' : O.speak;
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang;
+      const pv = { santa: [0.6, 0.85], elf: [1.6, 1.0], frost: [0.35, 0.8], none: [1, 0.9] }[who] || [1, 0.9];
+      u.pitch = pv[0]; u.rate = pv[1];
+      const v = Speech.voice(lang); if (v) u.voice = v;
+      Speech.speak(u);
+    } catch (e) { /* ignore */ }
+  }
+  function story(done) {
+    const scene = h('div', { class: 'th-story', style: 'background-image:url(' + TH_SNOW.map + ')' });
+    const snowFx = h('div', { class: 'th-snowfall' });
+    const who = h('div', { class: 'th-who-img' }), bub = h('div', { class: 'th-bubble' });
+    let i = -1;
+    const next = () => {
+      i++;
+      if (i >= TH_STORY.length) { scene.remove(); stopVoice(); return done(); }
+      const [k, line] = TH_STORY[i];
+      who.innerHTML = ''; who.className = 'th-who-img ' + k; who.append(h('img', { src: TH_SNOW[k], alt: '', draggable: 'false' }));
+      bub.className = 'th-bubble ' + k; bub.innerHTML = ''; bub.append(h('b', { class: 'th-name' }, WHO[k] || ''), h('span', null, line));
+      c.sfx(k === 'frost' ? 'buzz' : 'open'); voice(k, line);
+      nextBtn.textContent = i === TH_STORY.length - 1 ? '⛏️ Start digging!' : 'Next ▶';
+    };
+    const nextBtn = h('button', { class: 'g-btn pri', onclick: next }, '▶ Start the story');
+    scene.append(snowFx, who, bub, h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { i = TH_STORY.length; next(); } }, 'Skip'), nextBtn));
+    bub.textContent = 'Christmas Eve, in the snowy village…'; bub.className = 'th-bubble none';
+    st.area.append(scene);
+  }
+
+  /* ----- workout break ----- */
+  function workout(done) {
+    Speech.say('Workout time! Everybody stand up!');
+    const box = h('div', { class: 'th-msg th-wk' });
+    // first a "get ready" card, so the teacher can get everyone standing before the video starts
+    box.append(h('div', { class: 'th-card' }, h('h2', null, '🏃 Workout time!'), h('div', { class: 'th-move' }, h('i', null, '🧍'), h('b', null, 'Everybody stand up!')),
+      h('p', null, 'Make some space. Ready?'),
+      h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn pri', onclick: () => { box.innerHTML = ''; go(); } }, '▶ Start the workout'))));
+    st.area.append(box);
+    const back = () => { box.remove(); if (st.wkT) clearTimeout(st.wkT); Speech.say('Well done! Sit down, please.'); done(); };
+    const go = () => {
+      const id = ytId(link('w'));
+      let inner;
+      if (id) {
+        inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time!'),
+          h('iframe', { class: 'th-yt', src: 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: '' }),
+          h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => window.open('https://www.youtube.com/watch?v=' + id, '_blank') }, '▶ Open on YouTube'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
+      } else {
+        // built-in moves: 6 moves, 15 seconds each, read out by the iPad
+        const moves = shuffle(TH_MOVES.slice()).slice(0, 6), big = h('div', { class: 'th-move' }), timer = h('div', { class: 'th-wkbar' }, h('i'));
+        let m = -1;
+        const step = () => {
+          m++; if (m >= moves.length) { big.innerHTML = ''; big.append(h('i', null, '🙌'), h('b', null, 'Well done! Sit down.')); return; }
+          big.innerHTML = ''; big.append(h('i', null, moves[m][0]), h('b', null, moves[m][1])); Speech.say(moves[m][1]); c.sfx('open');
+          const bar = timer.firstChild; bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 15s linear'; bar.style.width = '0%';
+          st.wkT = setTimeout(step, 15000);
+        };
+        inner = h('div', { class: 'th-card wide' }, h('h2', null, '🏃 Workout time!'), big, timer,
+          h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => { clearTimeout(st.wkT); step(); } }, 'Next move ▶'), h('button', { class: 'g-btn pri', onclick: back }, '✓ Back to the hunt')));
+        setTimeout(step, 600);
+      }
+      box.append(inner);
+    };
+  }
+
+  /* ----- Mr Frost karaoke (snowy village) ----- */
+  function frostIntro(x) {
+    st.open = x; c.sfx('buzz');
+    voice('frost', 'Ha ha! This square is mine! You can\'t dig here! Unless… you sing!');
+    const id = ytId(link('k'));
+    const box = h('div', { class: 'th-msg' }, h('div', { class: 'th-card' },
+      h('h2', null, '🥶 Mr Frost blocks ' + x.id + '!'), h('img', { src: TH_SNOW.laugh || TH_SNOW.frost, alt: '', draggable: 'false' }),
+      h('p', null, 'Sing "We Wish You a Merry Christmas" to beat him! The louder you sing, the more he hates it!'),
+      h('div', { class: 'jp-foot' },
+        h('button', { class: 'g-btn', onclick: () => { box.remove(); st.open = null; st.frostDone = false; } }, '↩ Not now'),
+        id && h('button', { class: 'g-btn', onclick: () => listen(id) }, '🎧 1. Listen first'),
+        h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x); } }, (id ? '🎤 2. ' : '🎤 ') + 'Sing!'))));
+    st.area.append(box);
+  }
+  function listen(id) {
+    const box = h('div', { class: 'th-msg th-wk' }, h('div', { class: 'th-card wide' }, h('h2', null, '🎧 Listen!'),
+      h('iframe', { class: 'th-yt', src: 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: '' }),
+      h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: () => window.open('https://www.youtube.com/watch?v=' + id, '_blank') }, '▶ Open on YouTube'), h('button', { class: 'g-btn pri', onclick: () => box.remove() }, '✓ Done'))));
+    st.area.append(box);
+  }
+  /** Frost's silly sounds (Web Audio, no files). */
+  function groan(kind) {
+    const a = Sfx.ac; if (!a || !O.sound) return;
+    try {
+      const t = a.currentTime, o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+      o.type = 'sawtooth'; lfo.frequency.value = kind === 'squirm' ? 11 : 6; lg.gain.value = kind === 'squirm' ? 40 : 18;
+      lfo.connect(lg); lg.connect(o.frequency);
+      const f0 = { laugh: 260, annoyed: 200, ears: 330, squirm: 420, beaten: 300 }[kind] || 250, len = kind === 'beaten' ? 1.8 : 1.0;
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(kind === 'laugh' ? f0 * 1.3 : f0 * 0.35, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      o.connect(f); f.connect(g); g.connect(Sfx.out || a.destination);
+      o.start(t); lfo.start(t); o.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
+    } catch (e) { /* ignore */ }
+  }
+  async function karaoke(x) {
+    const a = Sfx.ac;
+    const face = h('img', { class: 'th-frost', src: TH_SNOW.laugh || TH_SNOW.frost, alt: '', draggable: 'false' });
+    const meter = h('i'), sylls = [];
+    const lines = TH_SONG_LINES.map(([s, e]) => {
+      const d = h('div', { class: 'th-line' }); let wd = null;
+      TH_SONG.slice(s, e).forEach(w => { if (!wd) { wd = h('b', { class: 'w' }); d.append(wd); } const sp = h('span', null, w.replace(/-$/, '')); sylls.push(sp); wd.append(sp); if (!w.endsWith('-')) wd = null; });
+      return d;
+    });
+    const say = h('div', { class: 'th-frost-say' }), status = h('div', { class: 'th-k-status' });
+    const lyr = h('div', { class: 'th-lyrics' }, lines);
+    const foot = h('div', { class: 'jp-foot' });
+    const box = h('div', { class: 'th-kara' }, h('div', { class: 'th-k-left' }, face, say, h('div', { class: 'th-k-meter' }, meter), h('small', null, 'Mr Frost meter')), h('div', { class: 'th-k-right' }, status, lyr, foot));
+    st.area.append(box);
+    let stream = null, an = null, buf = null, power = 0, base = 0, mood = 0, raf = 0, ended = false, timers = [], noMic = false, gain = null;
+    const setMood = p => {
+      let m = 0; TH_FROST.forEach(([lim], i) => { if (p >= lim) m = i; });
+      if (m === TH_FROST.length - 1 && !ended) m = TH_FROST.length - 2;
+      if (m !== mood) { mood = m; const [, img, line] = TH_FROST[m]; face.src = TH_SNOW[img] || TH_SNOW.frost; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; if (m > 0) voice('frost', line); else groan(img); }
+    };
+    let stopAll = () => {
+      ended = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      if (gain) { try { gain.gain.setTargetAtTime(0.0001, a.currentTime, 0.1); } catch (e) { /* ignore */ } }
+    };
+    const level = () => { if (!an) return 0; an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); };
+    const finishSong = () => {
+      if (ended) return; stopAll();
+      lyr.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+      foot.innerHTML = '';
+      if (power >= 60) {
+        face.src = TH_SNOW.beaten || TH_SNOW.frost; say.textContent = TH_FROST[4][2]; groan('beaten'); meter.style.width = '100%';
+        voice('frost', 'Oh no! The singing is too jolly! I give up!');
+        status.textContent = '🎉 You beat Mr Frost!';
+        foot.append(h('button', { class: 'g-btn pri', onclick: () => {
+          box.remove(); st.open = null;
+          snap(); st.tide = Math.max(0, st.tide - 2); c.sfx('win');
+          answer_(x, true); st.hist.pop();   // one undo step for the whole karaoke square
+          toast('Mr Frost ran away! The snowstorm goes back 2 steps!');
+        } }, '⛏️ Dig the square!'));
+      } else {
+        voice('frost', 'Ha ha! Is that all? I can\'t hear you!');
+        status.textContent = '😈 Mr Frost is still laughing! Sing LOUDER!';
+        foot.append(h('button', { class: 'g-btn', onclick: () => { box.remove(); st.open = null; st.frostDone = false; } }, '↩ Not now'),
+          h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x); } }, '🎤 Sing again!'));
+      }
+    };
+    // microphone (the iPad asks the first time). On the iPad the microphone gets its own audio context,
+    // made on a tap after permission, at the microphone's own sample rate: a mic connected to the game's
+    // sound context (a different rate) gave silence on iPad Safari, so the meter never moved.
+    let micCtx = null, zeroT = 0;
+    const micBar = h('i'), micShow = h('div', { class: 'th-k-mic', title: 'Microphone' }, '🎤', h('span', null, micBar));
+    box.querySelector('.th-k-left').append(micShow);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) { /* ignore */ }
+    try {
+      if (!navigator.mediaDevices || !a) throw new Error('no mic');
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) { noMic = true; }
+    if (!st || !box.isConnected) return stopAll();
+    const clapMode = () => {
+      noMic = true; micShow.hidden = true;
+      status.textContent = 'Tap 👏 every time the class sings loudly!';
+      if (!foot.querySelector('.th-clap')) foot.prepend(h('button', { class: 'g-btn pri th-clap', onclick: () => { power = Math.min(100, power + 6); meter.style.width = power + '%'; setMood(power); } }, '👏 Loud!'));
+    };
+    const openMic = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext, tr = stream.getAudioTracks()[0], rate = tr && tr.getSettings ? tr.getSettings().sampleRate : 0;
+        try { micCtx = rate ? new AC({ sampleRate: rate }) : new AC(); } catch (e) { micCtx = new AC(); }
+        if (micCtx.state !== 'running') micCtx.resume();
+        const src = micCtx.createMediaStreamSource(stream); an = micCtx.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); src.connect(an);
+      } catch (e) { clapMode(); }
+      if (a && a.state !== 'running') a.resume();
+    };
+    const stopMic = () => { try { if (micCtx) micCtx.close(); } catch (e) { /* ignore */ } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignore */ } };
+    const stopAll0 = stopAll; stopAll = () => { stopAll0(); stopMic(); };
+    foot.append(h('button', { class: 'g-btn', onclick: () => { stopAll(); box.remove(); st.open = null; st.frostDone = false; } }, '✕ Stop'));
+    if (noMic) { clapMode(); begin(); }
+    else {
+      status.textContent = '🎤 Microphone ready!';
+      const go = h('button', { class: 'g-btn pri', onclick: () => { go.remove(); openMic(); begin(); } }, '▶ Start the song');
+      foot.prepend(go);
+    }
+    // live microphone level (so the teacher can see the iPad is hearing the class)
+    const micLoop = () => {
+      if (ended || !box.isConnected) return;
+      if (an) {
+        const l = level(); micBar.style.width = Math.min(100, Math.max(0, (Math.log10(l + 1e-5) + 3.2) * 45)) + '%';
+        if (l === 0) { zeroT += 1; if (zeroT > 240 && !noMic) clapMode(); } else zeroT = 0;   // ~4 s of pure silence: the mic isn't working
+      }
+      requestAnimationFrame(micLoop);
+    };
+    requestAnimationFrame(micLoop);
+    function begin() {
+    // the music: two bars of bells and bass (count-in), then the tune twice
+    const tn = XMAS_TUNES[1], sec = 60 / tn.bpm;
+    if (!a) { status.textContent = 'No sound on this device.'; return; }
+    gain = a.createGain(); gain.gain.value = 0.6; gain.connect(Sfx.out || a.destination);
+    const mus = { gain, hz: XmasMusic.hz, noise: XmasMusic.noise };
+    const note = (m, t, d) => XmasMusic.note.call(mus, m, t, d), bass = (m, t, d) => XmasMusic.bass.call(mus, m, t, d), bells = (t, v) => { XmasMusic.bells.call(mus, t, v); XmasMusic.noise = mus.noise; };
+    let t = a.currentTime + 2.8;   // Mr Frost speaks first, then the music starts
+    const at = (when, fn) => timers.push(setTimeout(fn, Math.max(0, (when - a.currentTime) * 1000)));
+    const t0 = t, bar = tn.beats * sec;
+    // intro: the last line ("and a happy new year") played, while the class listens quietly.
+    // The microphone measures the room with the music playing: that is the starting level.
+    const intro = tn.mel.slice(23, 29), introLen = intro.reduce((n, [, d]) => n + d, 0) * sec;
+    intro.forEach(([m, d]) => { note(m, t, d * sec); t += d * sec; });
+    [tn.bass[6], tn.bass[7]].forEach((m, b) => { bass(m, t0 + b * bar, bar * 0.9); for (let k = 0; k < tn.beats * 2; k++) bells(t0 + b * bar + k * sec / 2, k % 2 ? 0.05 : 0.09); });
+    const singT = t0 + introLen;
+    at(t0, () => { status.textContent = noMic ? status.textContent : '🎧 Listen… (quiet, please!)'; });
+    ['3', '2', '1'].forEach((n, i) => at(singT - (3 - i) * sec, () => { status.textContent = n + '…'; }));
+    let samples = [];
+    const measure = () => { if (ended) return; if (an && a.currentTime > t0 + 0.3 && a.currentTime < singT - 0.1) samples.push(level()); raf = requestAnimationFrame(measure); };
+    measure();
+    const notes = [];
+    for (let pass = 0; pass < 2; pass++) {
+      const mel = [pass === 0 ? tn.pickup : tn.mel[tn.mel.length - 1], ...tn.mel.slice(0, tn.mel.length - 1)];
+      let barT = t + mel[0][1] * sec, bi = 0;
+      mel.forEach(([m, d], i) => {
+        note(m, t, d * sec); notes.push({ t, i });
+        if (i > 0) { while (barT <= t + 0.001 && bi < tn.bass.length) { bass(tn.bass[bi], barT, bar * 0.9); for (let k = 0; k < tn.beats * 2; k++) bells(barT + k * sec / 2, k % 2 ? 0.05 : 0.09); bi++; barT += bar; } }
+        t += d * sec;
+      });
+      t += sec;   // a short breath between the two times
+    }
+    const songEnd = t;
+    notes.forEach(({ t: nt, i }) => at(nt, () => { sylls.forEach(s => s.classList.remove('on')); if (sylls[i]) sylls[i].classList.add('on'); }));
+    at(songEnd + 0.4, finishSong);
+    // listen while the class sings
+    let lastT = 0;
+    const listenLoop = now => {
+      if (ended) return;
+      if (an && a.currentTime >= singT) {
+        if (!base) { samples.sort((p, q) => p - q); base = Math.max(0.008, samples[Math.floor(samples.length * 0.75)] || 0.01); status.textContent = '🎤 Sing! Louder, louder!'; }
+        const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
+        const r = level() / base;          // how much louder than the music alone
+        const sens = { low: 1.2, mid: 1.6, high: 2.2 }[c.g.mic] || 1.6;
+        if (r > 1.35) power = Math.min(100, power + dt * 7 * Math.min(3, (r - 1) * sens));
+        meter.style.width = power + '%'; setMood(power);
+        box.style.setProperty('--shake', Math.min(1, Math.max(0, (r - 1) / 3)).toFixed(2));
+      }
+      lastT = now; raf = requestAnimationFrame(listenLoop);
+    };
+    at(singT, () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(listenLoop); });
+    voice('frost', 'Ha ha ha! Go on then. Sing!');
+    say.textContent = TH_FROST[0][2];
+    }
+    st.kStop = () => { stopAll(); };
+  }
+
+  return {
+    id: 'treasure', name: 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
+    blurb: 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm) comes closer!',
+    options: [
+      { key: 'map', label: 'Map', choices: [['island', '🏝️ Pirate island'], ['snow', '❄️ Snowy village']], def: 'island' },
+      { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
+      { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' },
+      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
+      { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3' },
+      { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3' },
+      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10' },
+      { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
+      { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
+      { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off' },
+      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
+      { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid' },
+      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' }
+    ],
+    hubExtra(set, rerender) {
+      const n = chosenSets().length, v = (ytId(link('w')) ? 1 : 0) + (ytId(link('k')) ? 1 : 0);
+      return h('span', { class: 'th-extra' },
+        h('button', { class: 'btn sm', onclick: async () => { await pickSets(); rerender(); } }, '📚 Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')'),
+        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'));
+    },
+    init(ctx) {
+      c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
+      if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 7 column sets first. Using this set for now.');
+      const mapKey = c.g.map === 'snow' && typeof TH_SNOW !== 'undefined' ? 'snow' : 'island', map0 = TH_MAPS[mapKey];
+      const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
+      st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
+      st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name)));
+      st.rowHead = h('div', { class: 'th-rowhead', style: 'grid-template-rows:repeat(' + R + ',minmax(0,1fr))' }, Array.from({ length: R }, (_, r) => h('div', null, r + 1)));
+      st.map = h('div', { class: 'th-map', style: 'background-image:url(' + ART(map0.bg) + ');grid-template-columns:repeat(' + C + ',minmax(0,1fr));grid-template-rows:repeat(' + R + ',minmax(0,1fr))' });
+      for (let r = 0; r < R; r++) for (let ci = 0; ci < C; ci++) {
+        const id = COLS[ci] + (r + 1), cat = cats[ci], item = cat.items[r];
+        const x = { id, cat, item, kind: kindFor(item, c.g.kinds, c.canSpeak) };
+        x.el = h('button', { class: 'th-cell', 'aria-label': id, onclick: () => open(x) });
+        st.cells.push(x); st.pos[id] = [ci, r]; st.map.append(x.el);
+      }
+      st.land = st.cells.filter(x => landFrac(...st.pos[x.id]) > 0.5).map(x => x.id);
+      if (st.land.length < 6) st.land = st.cells.map(x => x.id);
+      active().forEach(hideTreasure);
+      hideSpecials();
+      st.list = h('div', { class: 'th-list' });
+      st.water = h('i'); st.tideTxt = h('small');
+      st.clueTxt = h('div', { class: 'th-cluetxt' });
+      st.clueBox = c.g.landmarks === 'on' ? h('div', { class: 'th-box th-cluebox' }, h('b', null, '📜 Clue'), st.clueTxt) : null;
+      st.freeBtn = h('div', { class: 'th-free' }, '⛏️ Free dig! Tap any square.');
+      st.side = h('div', { class: 'th-side' },
+        h('div', { class: 'th-box' }, h('b', null, snow() ? 'Find the presents!' : 'Find the treasure!'), st.list),
+        h('div', { class: 'th-box' }, h('b', null, map0.danger.head), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
+        st.clueBox, st.freeBtn,
+        h('div', { class: 'th-key' }, h('span', { class: 'hot' }, '🔥 Hot', h('small', null, '1 away')), h('span', { class: 'warm' }, '☀️ Warm', h('small', null, '2 away')), h('span', { class: 'cold' }, '❄️ Cold', h('small', null, 'far'))),
+        h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'));
+      st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);
+      st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
+      c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
+      if (T) T.setTurn(0);
+      paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
+      if (snow()) preloadVoices();
+      if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
+    },
+    start() {},
+    destroy() { if (st && st.finStop) st.finStop(); stopVoice(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
+  };
+})());

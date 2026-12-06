@@ -1,0 +1,114 @@
+'use strict';
+/* ===================== 3. SOUND AND SPEECH ===================== */
+/* All sounds are generated with the Web Audio API. iOS only allows audio after
+   a tap, so the AudioContext is created/resumed on the first pointerdown. */
+const Sfx = {
+  ac: null, out: null, silent: null,
+  /* iPad Safari only starts sound inside a real tap (touchend / click, not touchstart) and mutes
+     Web Audio when the iPad is on silent. So on every tap: resume the audio, play a tiny silent
+     buffer, ask for the "playback" audio session (Safari 16.4+), and keep a silent <audio> loop
+     playing, which also makes older iPads treat the sound as media rather than ringer sound. */
+  unlock() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    } catch (e) { /* not supported */ }
+    try {
+      if (!this.ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { this.ac = new AC(); this.out = this.ac.createGain(); this.out.gain.value = 1.6; this.out.connect(this.ac.destination); }
+      }
+      if (this.ac) {
+        if (this.ac.state !== 'running') this.ac.resume();
+        const b = this.ac.createBuffer(1, 1, 22050), src = this.ac.createBufferSource(); src.buffer = b; src.connect(this.ac.destination); src.start(0);
+      }
+    } catch (e) { /* no audio */ }
+    try {
+      if (!this.silent) {
+        // 0.1 s of silence as a WAV file
+        const n = 2205, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+        w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+        this.silent = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+        this.silent.loop = true; this.silent.setAttribute('playsinline', ''); this.silent.volume = 0.01;
+      }
+      if (this.silent.paused) { const pr = this.silent.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    } catch (e) { /* ignore */ }
+  },
+  tone(f, at, dur, type, vol, f2) {
+    const a = this.ac, t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.out || a.destination); o.start(t); o.stop(t + dur + 0.05);
+  },
+  noise(dur, vol) {
+    const a = this.ac, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = a.createBufferSource(), g = a.createGain(); g.gain.value = vol; s.buffer = buf; s.connect(g); g.connect(this.out || a.destination); s.start();
+  },
+  play(name) {
+    if (!O.sound) return;
+    if (!this.ac || this.ac.state !== 'running') this.unlock(); if (!this.ac) return;
+    try {
+      const T = (...x) => this.tone(...x);
+      switch (name) {
+        case 'place': T(520, 0, .07, 'sine', .16); break;
+        case 'back': T(330, 0, .07, 'sine', .13); break;
+        case 'tile': T(900, 0, .03, 'square', .025); break;
+        case 'tick': T(1000, 0, .05, 'square', .05); break;
+        case 'buzz': T(170, 0, .28, 'sawtooth', .16); T(176, 0, .28, 'square', .07); break;
+        case 'correct': T(660, 0, .13, 'triangle', .22); T(880, .1, .13, 'triangle', .22); T(1320, .2, .28, 'triangle', .22); break;
+        case 'wrong': T(300, 0, .2, 'sine', .2, 230); T(230, .17, .3, 'sine', .2, 170); break;
+        case 'pop': this.noise(.09, .35); T(520, 0, .1, 'triangle', .2, 130); break;
+        case 'bounce': T(230, 0, .18, 'sine', .2, 360); break;
+        case 'magic': T(880, 0, .1, 'triangle', .14); T(1175, .07, .1, 'triangle', .14); T(1568, .14, .24, 'triangle', .14); break;
+        case 'swish': T(700, 0, .14, 'sine', .07, 250); break;
+        case 'btick': T(880, 0, .09, 'square', .09); T(440, 0, .09, 'square', .06); break;
+        case 'shutter': this.noise(.05, .5); T(2600, 0, .02, 'square', .05); T(1700, .08, .03, 'square', .06); break;
+        case 'boom': {
+          const a = this.ac, n = Math.floor(a.sampleRate * 1.4), buf = a.createBuffer(1, n, a.sampleRate), dd = buf.getChannelData(0);
+          for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5);
+          const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+          f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 1.4; src.buffer = buf; src.connect(f); f.connect(g); g.connect(this.out || a.destination); src.start();
+          T(110, 0, .9, 'sine', .6, 30); break;
+        }
+        case 'win': [523, 659, 784, 1047].forEach((f, i) => T(f, i * .13, .22, 'triangle', .22)); T(1047, .55, .5, 'triangle', .2); break;
+        case 'done': T(523, 0, .15, 'triangle', .2); T(659, .14, .3, 'triangle', .2); break;
+        case 'wtick': T(760, 0, .03, 'triangle', .14); break;
+        case 'lock': T(440, 0, .09, 'triangle', .15); T(554, .12, .09, 'triangle', .15); T(659, .24, .09, 'triangle', .15); T(880, .36, .16, 'triangle', .15); break;
+        case 'open': T(392, 0, .1, 'triangle', .18); T(523, .09, .1, 'triangle', .18); T(784, .18, .24, 'triangle', .18); break;
+        case 'life': T(880, 0, .08, 'sine', .16); T(1175, .07, .14, 'sine', .16); break;
+        case 'pull': T(150, 0, .2, 'sawtooth', .1, 260); break;
+        case 'robot': T(880, 0, .07, 'square', .07); T(620, .09, .07, 'square', .07); T(1040, .18, .1, 'square', .07); break;
+      }
+    } catch (e) { /* ignore audio errors */ }
+  }
+};
+const Speech = {
+  ok: ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window),
+  voice(lang) {
+    const vs = speechSynthesis.getVoices() || [];
+    return vs.find(v => (v.lang || '').replace('_', '-') === lang) || vs.find(v => (v.lang || '').slice(0, 2) === 'en') || null;
+  },
+  say(text) {
+    if (!this.ok || O.speak === 'off' || !text) return;
+    try {
+      if (text === text.toUpperCase()) text = text.toLowerCase();   // stop "CAT" being spelt out
+      const u = new SpeechSynthesisUtterance(text); u.lang = O.speak; u.rate = 0.85;
+      const v = this.voice(O.speak); if (v) u.voice = v;
+      this.speak(u);
+    } catch (e) { /* ignore */ }
+  },
+  /** Speak an utterance safely on the iPad. iPad Safari can go silent for good if speak() comes
+      straight after cancel() while it is still talking, or if the utterance is thrown away too early.
+      So keep a reference to it, and if something is still talking, stop it and speak a moment later. */
+  speak(u) {
+    const ss = speechSynthesis; this.keep = u;
+    try { ss.resume(); } catch (e) { /* ignore */ }
+    if (ss.speaking || ss.pending) {
+      ss.cancel();
+      setTimeout(() => { try { ss.resume(); ss.speak(u); } catch (e) { /* ignore */ } }, 160);
+    } else ss.speak(u);
+  },
+  stop() { try { if (this.ok) speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+};

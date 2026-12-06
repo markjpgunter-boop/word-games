@@ -1,0 +1,17 @@
+/* Where's the ant? */
+.an-scene{background:linear-gradient(#fff3c9 0 62%,#e9cf8f 62% 64%,#d9a86a 64%)}
+.an-thing{object-fit:contain;pointer-events:none}
+.an-ant img{width:100%;height:100%;object-fit:contain;display:block}
+.an-ant.flip img{transform:scaleX(-1)}
+.an-ant.pop{animation:anPop .5s}
+.an-ant.poof{animation:anPoof .45s forwards}
+@keyframes anPop{0%{transform:translateY(-40%) scale(.4);opacity:0}60%{transform:translateY(5%) scale(1.1);opacity:1}100%{transform:none}}
+@keyframes anPoof{to{transform:scale(1.6) rotate(25deg);opacity:0}}
+.an-zone{all:unset;position:absolute;z-index:8;border-radius:calc(var(--u)*1);cursor:pointer;touch-action:manipulation;border:calc(var(--u)*.25) dashed rgba(43,111,232,.0)}
+.an-zone:active{background:rgba(255,212,0,.25)}
+.an-zone.no{background:rgba(216,52,63,.18);border-color:rgba(216,52,63,.6)}
+.an-zone.no::after{content:'✗';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d8343f;font:900 calc(var(--u)*4)/1 var(--font-word)}
+.an-bub{left:50%;top:13%;transform:translateX(-50%);max-width:60%}
+.an-bub::after{display:none}
+.an-clock{left:84%;top:12%;width:7%;height:12.4%;border-radius:50%;background:#fff;border:calc(var(--u)*.6) solid #4b5a73;z-index:1;
+  background-image:linear-gradient(#4b5a73,#4b5a73),linear-gradient(#4b5a73,#4b5a73);background-size:8% 35%,30% 6%;background-position:50% 20%,62% 50%;background-repeat:no-repeat}

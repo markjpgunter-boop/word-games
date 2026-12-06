@@ -1,0 +1,19 @@
+/* sentence builder (whole-class grammar game) */
+.sb-wrap{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.2);padding:calc(var(--su)*.25);overflow:hidden;--sb:48px}
+.sb-top{flex:none;display:flex;align-items:center;justify-content:center;width:100%}
+.sb-bar,.sb-pool{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:calc(var(--sb)*.2);max-width:100%;flex:none}
+.sb-bar{padding:calc(var(--sb)*.1) 0}
+.sb-slot,.sb-tile{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:none;touch-action:none;padding:calc(var(--sb)*.08) calc(var(--sb)*.3);
+  min-height:calc(var(--sb)*1.35);font:700 var(--sb)/1.1 var(--font-word);border-radius:calc(var(--sb)*.2)}
+.sb-slot{background:var(--panel);border:calc(var(--sb)*.05) dashed var(--muted);color:var(--ink)}
+.sb-slot.full{border-style:solid;border-color:var(--tile-edge);background:var(--tile);color:var(--tile-ink);animation:popin .16s}
+.sb-slot.locked{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.sb-slot.ok{background:var(--good);border-color:var(--good);color:var(--on-good)}
+.sb-slot.bad{background:var(--bad);border-color:var(--bad);color:var(--on-bad);animation:shake .4s}
+.sb-slot.win{animation:pulse .5s}
+.sb-tile{border:0;background:var(--tile);color:var(--tile-ink);box-shadow:0 calc(var(--sb)*.09) 0 var(--tile-edge)}
+.sb-tile.used{visibility:hidden}
+.sb-pool.off{visibility:hidden}
+.sb-reply{flex:none;text-align:center;font:700 calc(var(--sb)*.8)/1.2 var(--font-word);color:var(--primary);visibility:hidden}
+.sb-reply.on{visibility:visible;animation:popin .25s}
+.sb-next.go{animation:pulse .7s infinite;background:var(--primary);color:var(--on-primary)}

@@ -1,0 +1,38 @@
+/* GrapeSEED grammar games: Silly robot, Birthday table */
+.rb-scene{background:linear-gradient(#dff1ff 0 70%,#9fc6e8 70% 74%,#7aa9d6 74%)}
+.rb-robot{z-index:4;animation:rbIdle 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.rb-robot svg{width:100%;height:100%;display:block;overflow:visible}
+.rb-robot .rb-mouth{transform-box:fill-box;transform-origin:center}
+.rb-robot .rb-eyes{transform-box:fill-box;transform-origin:center;animation:rbBlink 4s infinite}
+.rb-robot .rb-arm{transform-box:fill-box;transform-origin:0% 50%;animation:rbPoint 1.6s ease-in-out infinite}
+.rb-robot.talk .rb-mouth{animation:rbTalk .16s ease-in-out infinite alternate}
+.rb-robot.talk .rb-light{animation:rbLight .3s steps(2) infinite}
+.rb-robot.oops{animation:rbOops .5s 2}
+.rb-robot.oops .rb-eyes circle{fill:#ff7a59}
+.rb-robot.happy{animation:scHop .45s 3}
+.rb-robot.think{animation:rbThink 1.4s ease-in-out infinite}
+@keyframes rbIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5%)}}
+@keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes rbPoint{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes rbTalk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}
+@keyframes rbLight{0%{fill:#ff5a5a}100%{fill:#fff36b}}
+@keyframes rbOops{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes rbThink{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+.rb-bub{left:31%;top:13%;max-width:37%}
+.rb-ask{right:2%;top:13%;max-width:27%;background:#fff8d6}
+.rb-ask::after{border-top-color:#fff8d6}
+.rb-card{animation:popin .35s}
+.rb-cover{z-index:3;border-radius:calc(var(--u)*.9);display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,#7b4fe0 0 calc(var(--u)*1.6),#9a74f0 calc(var(--u)*1.6) calc(var(--u)*3.2));
+  color:#fff;font:900 calc(var(--u)*14)/1 var(--font-word);text-shadow:0 calc(var(--u)*.5) 0 rgba(0,0,0,.25);
+  transition:clip-path .5s ease,opacity .5s,transform .5s;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.rb-cover.peek1{clip-path:polygon(45% 0,100% 0,100% 100%,0 100%,0 45%,45% 45%)}
+.rb-cover.peek2{clip-path:polygon(55% 0,100% 0,100% 100%,55% 100%)}
+.rb-cover.off{opacity:0;transform:scale(1.3) rotate(8deg);pointer-events:none}
+.rb-opt{padding:calc(var(--u)*.5)}
+.rb-opt .pic{width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);border-radius:calc(var(--u)*.7);overflow:hidden;display:block}
+.bd-scene{background:linear-gradient(#fde7f0 0 70%,#ff8fb3 70% 72.5%,#ff6f98 72.5%)}
+.bd-scene::before{content:'';position:absolute;left:0;right:0;top:72.5%;bottom:0;
+  background:radial-gradient(circle,#fff 0 22%,transparent 24%) 0 0/calc(var(--u)*3.2) calc(var(--u)*3.2);opacity:.55}
+.bd-bunting{left:0;right:0;top:0;height:10%;pointer-events:none;background-size:auto 100%;background-repeat:repeat-x;
+  background-image:url(../"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 50'%3E%3Cpath d='M0 4 Q75 14 150 4' stroke='%23555' stroke-width='2' fill='none'/%3E%3Cpath d='M4 5 L24 6 L14 44Z' fill='%23ff5c8a'/%3E%3Cpath d='M54 8 L74 9 L64 47Z' fill='%23ffcf3a'/%3E%3Cpath d='M104 7 L124 6 L114 45Z' fill='%234fb0ff'/%3E%3C/svg%3E")}

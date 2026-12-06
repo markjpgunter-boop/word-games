@@ -1,0 +1,11 @@
+/* GrapeSEED chunk games (12b6): Mark's corner buttons and the hand-over ritual */
+.ck-ctl{left:0;right:0;bottom:2.5%;display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*1);padding:0 2%;z-index:8;pointer-events:none}
+.ck-ctl>div{display:flex;gap:calc(var(--u)*1);align-items:flex-end;pointer-events:auto}
+.ck-ctl .ck-m{flex:1;justify-content:center;flex-wrap:wrap}
+.sc-btn.ck-ok{background:#1f9a4b;color:#fff;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1.4) calc(var(--u)*3);border-radius:calc(var(--u)*1.8)}
+.sc-btn.ck-again{font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*2)}
+.sc-btn.ck-skip{background:#e8ecf6;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*1.5)}
+.sc-btn.ck-hand{top:2.5%;right:1.5%;z-index:9;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.5) calc(var(--u)*1)}
+.sc-bubble.ck-hand-b{top:12%;right:1.5%;font-size:calc(var(--u)*2.2);z-index:10}
+.sc-bubble.ck-hand-b::after{left:auto;right:12%;bottom:auto;top:calc(var(--u)*-1.4);border-top-color:transparent;border-bottom:calc(var(--u)*.9) solid #fff}
+.ck-emo{display:block;line-height:1;font-size:calc(var(--u)*8*var(--s,1))}

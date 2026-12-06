@@ -1,0 +1,15 @@
+/* ---------- 12r–s. HIDE AND SEEK, LISTEN AND TAP ---------- */
+.hs-card{position:relative;width:var(--cs);height:var(--cs);border:0;padding:0;background:transparent;touch-action:manipulation}
+.hs-card>.wc{position:absolute;top:0;left:0}
+.hs-card:active>.wc{transform:scale(.95)}
+.hs-card.empty>.wc{opacity:.35;filter:grayscale(1)}
+.hs-card.found>.wc{box-shadow:0 0 0 calc(var(--su)*.14) var(--good)}
+.hs-card.found>.wc .wc-pic{opacity:.3}
+.hs-card.nope{animation:shake .4s}
+.hs-over{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hs-no{transform:rotate(-10deg);background:var(--bad);color:#fff;font-weight:900;font-size:calc(var(--cs)*.2);padding:.1em .45em;border-radius:.4em;animation:popin .3s}
+.hs-pet{font-size:calc(var(--cs)*.75);line-height:1;animation:popin .5s,pulse 1s .5s infinite;filter:drop-shadow(0 calc(var(--su)*.08) 0 rgba(0,0,0,.25))}
+.lt-card{max-width:calc(var(--su)*8)}
+.lt-peek[hidden],.lt-tip[hidden]{display:none}
+.lt-peek{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lt-tip{align-self:center;background:var(--ink);color:var(--panel);font-weight:900;font-size:calc(var(--su)*.45);padding:.25em .7em;border-radius:.5em}
