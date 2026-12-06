@@ -1,0 +1,168 @@
+# Word Games: map of the code
+
+Read this first in any chat that changes the site. It replaces the old "HOW TO ADD A NEW GAME"
+comment at the top of the single-file version (split up on 6 Dec 2026).
+
+## How the site works
+- Plain HTML, CSS and JavaScript on GitHub Pages (`markjpgunter-boop.github.io/word-games`). No build step:
+  the files in this repo are exactly what the iPad loads.
+- Mark plays it on the school iPad (Home Screen shortcut), shown on the classroom TV. He judges; the iPad never listens.
+- `index.html` = the page's HTML, the list of style files, the `BUILD` line and the list of script files.
+
+## Folders
+| Path | What |
+|---|---|
+| `index.html` | HTML of every screen, `<link>` list (css), `BUILD`, `<script>` list (js) |
+| `css/` | one file per part of the site (table below) |
+| `js/lib/` | third-party code (QR codes) |
+| `js/core/` | the shared app: library, editor, hub, runner, sound, storage, homework, start-up |
+| `js/games/` | one file per game (or per small family of games) |
+| `pics/<game>/` | pictures used by the code (menu art, maps, scenes, characters). Never put base64 pictures in the code. |
+| `voices/` | ElevenLabs MP3s (`CK_VOICE_FILES`, `VOICE_FILES`) |
+| `fonts/` | self-hosted fonts (Lilita One, Andika) |
+| `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
+| `eiken.html` | separate Eiken page |
+| `version.json` | newest BUILD, read by the update bar |
+| `tools/bump_build.py` | sets a new BUILD everywhere (see Publishing) |
+
+## The two rules about order
+1. **Scripts run in the order listed in `index.html`**, as classic scripts sharing one global scope, the same order
+   as the old single file. A file may use anything declared in the files above it. Code that runs *while a file
+   loads* (top-level code, `(() => { … })()`, `Games.register(...)` arguments, `forEach` at top level) must not use
+   a name declared only in a later file: functions are not hoisted across files. Code inside functions that run
+   later (game `init`/`start`, event handlers) can use anything.
+2. **Styles apply in the order listed**: a later file wins over an earlier one with the same selector.
+   `design-pass.css` deliberately overrides the older styles; put new styles after it.
+
+## Adding a game
+1. New file `js/games/<name>.js` starting with `'use strict';` that calls `Games.register({...})`, usually as
+   `Games.register((() => { let c, st; … return { id, name, … }; })());`
+2. Add `<script src="js/games/<name>.js?v=BUILD">` just before `js/core/art.js` in `index.html`.
+3. Styles: new file `css/<name>.css`, linked after `presentation-magic.css`.
+4. Put its id in a hub group in `HUB_GROUPS` (`js/core/hub.js`). GrapeSEED unit games use `gsFrom: n`.
+5. Menu picture: file in `pics/game-art/<id>.webp`, entry in `GAME_ART` (`js/core/art.js`).
+
+`Games.register` fields: `id, name, icon, blurb` (hub text) · `minItems` · `usable(item)` · `options: [{key, label,
+choices: [[value, label], …], def}]` · `allItems` · `noTimer` · `noScore` · `listAnswered` · `gsFrom` ·
+`hubExtra(set, rerender)` · `init(ctx)` (build the DOM in `ctx.stage`) · `start()` · `destroy()` · `print(p)`
+(optional, returns `{sheet, key, instruction}`).
+
+`ctx` helpers: `ctx.set`, `ctx.items` (filtered, shuffled, limited), `ctx.pool` (all valid items),
+`ctx.g` (this game's options), `ctx.stage`, `ctx.word(item)`, `ctx.size()` → `{W, H, su}`, `ctx.onResize(fn)`,
+`ctx.later(fn, ms)`, `ctx.loop(fn(dt))` (both cancelled for you), `ctx.addScore(n)`, `ctx.progress(i, n)`,
+`ctx.record(item, correct, note)`, `ctx.sfx(name)`, `ctx.say(item)`, `ctx.canSpeak`, `ctx.advance(fn)`,
+`ctx.finish()`, `ctx.teams(n, opt)` (shared team scoreboard; ends on the team winner screen).
+Shared helpers: `makeQuestion`, `pickItems`, `questionPrompt`, `fitBox` (`js/core/team-quiz-helpers.js`),
+`pickOptions` (`js/core/pick-options.js`), `h()` DOM builder and `$()` (`js/core/utilities.js`).
+
+## Publishing a change
+1. Edit the files. Test locally if it's more than a small change: `python3 -m http.server` in the repo, then a
+   headless browser; `Runner.start('<game id>', APP.sets.find(s => s.title === '…'))` starts a game directly.
+2. `python3 tools/bump_build.py` (new BUILD in `index.html`, every `?v=`, and `version.json`). Without it, the iPad
+   isn't offered the update and may keep old copies of the files.
+3. Commit and push to `main`. GitHub Pages publishes in a minute or two; check `version.json` on the live site.
+A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `packs.json` instead.
+
+## Where everything is
+### Styles (`css/`, in load order)
+| File | What |
+|---|---|
+| `css/base.css` | themes, base, buttons, library, today's lesson, editor, hub, game shell |
+| `css/image-quiz.css` | Image quiz |
+| `css/anagram.css` | Anagram |
+| `css/sentence-builder.css` | Sentence builder |
+| `css/scene-games.css` | Cafe counter, This or that, A or some, Ch or sh |
+| `css/chunk-kit.css` | GrapeSEED chunk games: corner buttons, hand-over |
+| `css/pull-the-carrot.css` | Pull the carrot |
+| `css/lost-property.css` | Lost property |
+| `css/robot-birthday.css` | Silly robot, Birthday table |
+| `css/weather-window.css` | Weather window |
+| `css/wheres-the-ant.css` | Where's the ant? |
+| `css/colour-classroom.css` | Colour the classroom |
+| `css/balloon-pop.css` | Balloon pop |
+| `css/end-modal-shared.css` | end screen, modal and toast, shared team/question parts |
+| `css/spin-the-wheel.css` | Spin the wheel |
+| `css/game-show.css` | Game show quiz |
+| `css/open-the-box.css` | Open the box |
+| `css/tug-of-war.css` | Tug of war |
+| `css/jeopardy.css` | Jeopardy board |
+| `css/treasure-hunt.css` | Treasure hunt |
+| `css/watch-and-memorise.css` | Watch and memorise |
+| `css/print.css` | A4 worksheets |
+| `css/missing-flash-pairs.css` | What's missing, Quick flash, Memory pairs |
+| `css/peek-mystery-shadow-dip.css` | Peek-a-boo, Mystery box, Shadow match, Lucky dip |
+| `css/hide-and-seek-listen.css` | Hide and seek, Listen and tap |
+| `css/sorting-odd-one-out.css` | Sorting, Odd one out |
+| `css/spelling-test.css` | Spelling test |
+| `css/homework.css` | Homework link and pupil start screen |
+| `css/design-pass.css` | Design pass (Dec 2026): fonts, buttons, drawer; overrides the older styles |
+| `css/presentation-magic.css` | Presentation and Magic cards |
+
+### Scripts (`js/`, in load order)
+| File | What |
+|---|---|
+| `js/lib/qrcode.js` | QR code library (MIT) |
+| `js/core/utilities.js` | utilities, item and set helpers |
+| `js/core/options.js` | settings (`O`, saved in localStorage), `gopt()` game options, `applyTheme()` |
+| `js/core/sound-speech.js` | sound effects, iPad voice |
+| `js/core/storage.js` | IndexedDB (`DB`), `cleanSet()`, `SAMPLE` set |
+| `js/core/modal-files.js` | modal, toast, import/export |
+| `js/core/library.js` | library of word sets |
+| `js/core/editor.js` | set editor |
+| `js/core/hub.js` | hub: choose a game + options, `HUB_GROUPS`, `HUB_FEATURED` |
+| `js/core/runner.js` | `Games` registry, `Runner` (shared game shell) |
+| `js/core/end-screens.js` | end screens |
+| `js/core/print.js` | printing |
+| `js/core/pick-options.js` | pickOptions (answer choices) |
+| `js/games/image-quiz.js` | Image quiz |
+| `js/games/anagram.js` | Anagram |
+| `js/games/spelling.js` | Spelling |
+| `js/games/sentence-builder.js` | Sentence builder |
+| `js/games/scene-kit.js` | scene games: `SCENES` (cafe, shop, people), shared scene code, A or some |
+| `js/games/cafe-counter.js` | Cafe counter |
+| `js/games/this-or-that.js` | This one or that one? |
+| `js/games/ch-or-sh.js` | Ch or sh? |
+| `js/games/balloon-pop.js` | Balloon pop |
+| `js/games/grapeseed-grammar-kit.js` | GrapeSEED grammar games: unlocking (`gsFrom`), `robotSay`, `gsBtn` |
+| `js/games/silly-robot.js` | Silly robot (U3) (+ `ROBOT_SVG`) |
+| `js/games/birthday-table.js` | Birthday table (U7) |
+| `js/games/weather-window.js` | Weather window (U7) |
+| `js/games/wheres-the-ant.js` | Where's the ant? (U3) (+ `SCENES.room` pictures) |
+| `js/games/colour-the-classroom.js` | Colour the classroom (U3) |
+| `js/games/chunk-kit.js` | GrapeSEED chunk games kit: `ChunkVoice`, `ckCtl`, `ckHandOver`, `CK_ART` |
+| `js/games/pull-the-carrot.js` | Pull the carrot (U4) |
+| `js/games/lost-property.js` | Lost property (U8) |
+| `js/core/todays-lesson.js` | Today's lesson (mix several sets) |
+| `js/core/team-quiz-helpers.js` | teams (`makeTeams`), `makeQuestion`, `pickItems`, `fitBox`, `art()` |
+| `js/games/spin-the-wheel.js` | Spin the wheel |
+| `js/games/game-show.js` | Game show quiz |
+| `js/games/open-the-box.js` | Open the box |
+| `js/games/tug-of-war.js` | Tug of war |
+| `js/games/jeopardy.js` | Jeopardy board |
+| `js/games/treasure-hunt.js` | Treasure hunt: `TH_ART`, `TH_SNOW`, pirate island, snowy village, clues, karaoke, workout |
+| `js/games/watch-and-memorise.js` | Watch and memorise |
+| `js/games/whats-missing.js` | What's missing? |
+| `js/games/quick-flash.js` | Quick flash |
+| `js/games/presentation-magic.js` | Presentation, Magic cards |
+| `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
+| `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
+| `js/games/memory-pairs.js` | Memory pairs |
+| `js/games/peek-a-boo.js` | Peek-a-boo door |
+| `js/games/mystery-box.js` | Mystery box |
+| `js/games/shadow-match.js` | Shadow match |
+| `js/games/lucky-dip.js` | Lucky dip |
+| `js/games/hide-and-seek.js` | Hide and seek |
+| `js/games/listen-and-tap.js` | Listen and tap |
+| `js/games/sorting.js` | Sorting |
+| `js/games/odd-one-out.js` | Odd one out |
+| `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
+| `js/core/homework.js` | homework links (QR) + pupil practice mode |
+| `js/core/boot.js` | class sets (`ClassSets`: packs), start-up, long labels (`FitLabels`), update check (`Updater`), picture preloader (`PreloadPics`) |
+
+## Pictures in `pics/`
+`game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` · `cafe/` (scenes and customers) ·
+`birthday-table/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
+`speed-race/` · `hide-and-seek/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`,
+`SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
+Add any new picture table to its list.
