@@ -114,7 +114,7 @@ const HW = {
     $('#hw-box').replaceChildren(
       h('div', { class: 'hw-kicker' }, '🏠 Spelling practice'),
       h('h1', { class: 'hw-title' }, set.title),
-      withPic.length ? h('div', { class: 'hw-pics' }, withPic.map(it => pic(it))) : null,
+      withPic.length ? h('div', { class: 'hw-pics' }, withPic.map(it => pic(it))) : '',   // '' not null: replaceChildren would print "null"
       h('p', { class: 'hw-n' }, plural(items.length, 'word')),
       h('div', { class: 'hw-game' }, h('span', { class: 'hw-gi' }, art(g.id, '', g.icon)), h('div', null, h('small', null, 'Today’s game'), h('b', null, g.name))),
       h('button', { class: 'btn primary big hw-go', onclick: () => this.play() }, '▶ Start'),
