@@ -45,7 +45,7 @@ Games.register((() => {
       r.p = 0; r.v = 0; r.running = true; r.stopped = false; place(r, 0, false);
     });
     st.box.classList.add('tapping');
-    st.set(gbtn('Stop', () => { const r = st.reels.find(x => x.running); if (r) stopReel(r); }, true));
+    const stopBtn = gbtn('Stop', () => { const r = st.reels.find(x => x.running); if (r) stopReel(r); }, true); stopBtn.classList.add('ss-stop'); st.set(stopBtn);
   }
   function tapTick(dt) {
     if (!st || !st.busy || c.g.stop !== 'tap') return;

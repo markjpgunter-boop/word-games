@@ -282,23 +282,23 @@ Games.register((() => {
     });
     x.revealed = false;
     if (k === 'choose') {
-      task = 'What is it? Say the letter and the word!';
+      task = 'Letter and word!';
       optBtns = abcd();
       add(body, visual(), h('div', { class: 'jp-opts' }, optBtns));
     } else if (k === 'blur') {
-      task = 'What is it? Look carefully!';
+      task = 'What is it?';
       optBtns = abcd();
       const ph = pic(it, 'pfill jp-pic th-blur');
       add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
       startGate(body, 'blur', () => ph.classList.add('go'));
     } else if (k === 'flash') {
-      task = 'Quick! What did you see?';
+      task = 'What did you see?';
       const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
       const go = () => { ph.classList.remove('th-hide'); c.sfx('place'); st.qT = c.later(() => { if (!x.revealed) ph.classList.add('th-hide'); }, 450); };
       add(body, ph); extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
       startGate(body, 'flash', go);
     } else if (k === 'speed') {
-      task = 'Zoom! What is it?';
+      task = 'What is it?';
       const track = h('div', { class: 'th-track' }), rider = pic(it, 'pfill th-rider');
       track.append(rider); add(body, track);
       let dur = 0.55;
@@ -307,7 +307,7 @@ Games.register((() => {
       st.qStop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
       startGate(body, 'speed', go);
     } else if (k === 'order') {
-      task = 'Watch! Remember the order.';
+      task = 'Remember the order!';
       const n = clamp(+c.g.orderN || 3, 3, 5);
       const seq = shuffle([it, ...pickItems(it, x.cat.pool.length > n ? x.cat.pool : c.pool, n - 1, c.word, true)]).slice(0, n);
       const stage = h('div', { class: 'th-order' }); add(body, stage);
@@ -322,7 +322,7 @@ Games.register((() => {
         step();
       };
       const pickPhase = () => {
-        task = 'What was the order? Say it! Tap them in order.'; head.querySelector('.jp-task').textContent = task;
+        task = 'Say the order!'; head.querySelector('.jp-task').textContent = task;
         stage.innerHTML = ''; let nx = 0;
         const slots = h('div', { class: 'th-oslots' }, seq.map((_, i) => h('div', { class: 'th-oslot' }, i + 1)));
         const cards = h('div', { class: 'th-ocards' }, shuffle(seq.slice()).map(o => {
@@ -339,12 +339,12 @@ Games.register((() => {
       st.qStop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map((o, i) => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); answer.textContent = seq.map(c.word).join(', '); };
       startGate(body, 'order', showSeq);
     } else if (k === 'unscramble') {
-      task = 'Unscramble the word! Write it down.'; body.classList.add('col');
+      task = 'Unscramble it!'; body.classList.add('col');
       const letters = h('div', { class: 'jp-letters' });
       scrambleParts(wordParts(w)).forEach((wd, i) => { if (i) letters.append(h('span', { class: 'sp' })); wd.forEach(ch => letters.append(h('span', { class: ch.fixed ? 'fx' : '' }, ch.ch))); });
       add(body, letters);
-    } else if (k === 'spell') { task = 'Write the word! Check your spelling.'; add(body, visual() || h('div', { class: 'q-clue' }, 'Listen, then write the word.')); }
-    else if (k === 'say') { task = 'What is it? Say the word!'; add(body, visual()); }
+    } else if (k === 'spell') { task = 'Write the word!'; add(body, visual() || h('div', { class: 'q-clue' }, 'Listen and write.')); }
+    else if (k === 'say') { task = 'Say the word!'; add(body, visual()); }
     else { task = 'Read it aloud!'; body.append(h('div', { class: 'q-word' }, w)); }
     const showBtn = h('button', { class: 'g-btn pri', onclick: reveal }, 'Show the answer');
     const who = T ? T.names[T.turn] : null;

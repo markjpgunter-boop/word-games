@@ -9,3 +9,4 @@
 @keyframes sssnap{30%{transform:scale(1.06)}}
 .ss-msg{min-height:1.15em}
 .ss-box.tapping .ss-win{cursor:pointer;border-color:var(--accent)}
+.wc-btns .g-btn.ss-stop{font-family:var(--font-title);font-weight:400;font-size:calc(var(--su)*.8);min-height:calc(var(--su)*1.35);min-width:calc(var(--su)*5);padding:.2em 1.4em}
