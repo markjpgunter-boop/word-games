@@ -105,7 +105,7 @@ Games.register((() => {
       st.slots.forEach(s => { if (s.ch.toLowerCase() === ch) { s.el.textContent = s.ch; s.el.classList.add('in'); } });
       if ([...st.need].every(x => st.got.has(x))) solved();
     } else {
-      b.classList.add('bad'); st.miss++; st.step++; c.sfx('wrong');
+      b.classList.add('bad'); st.miss++; st.step++; c.sfx('bounce');
       placeKid(st.step);
       if (st.step >= st.n) { st.done = true; st.keys.querySelectorAll('button').forEach(k => k.disabled = true); c.later(snap, 520); }
     }
@@ -120,8 +120,9 @@ Games.register((() => {
   /** Last stone: the crocodile snaps … and misses. The child jumps back to the bank. */
   function snap() {
     if (!st) return;
-    st.croc.classList.add('snap'); c.sfx('boom');
-    c.later(() => { placeKid(0); c.sfx('bounce'); }, 380);
+    st.croc.classList.add('snap'); c.sfx('chomp');
+    c.later(() => { placeKid(0); c.sfx('boing'); }, 380);
+    c.later(() => st && c.sfx('yawn'), 1250);
     c.later(() => { st.croc.classList.remove('snap'); st.croc.classList.add('sleep'); }, 1200);
     showAll(); c.record(st.it, false, 'crocodile'); c.say(st.it);
     end();

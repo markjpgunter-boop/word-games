@@ -79,6 +79,24 @@ const Sfx = {
         case 'open': T(392, 0, .1, 'triangle', .18); T(523, .09, .1, 'triangle', .18); T(784, .18, .24, 'triangle', .18); break;
         case 'life': T(880, 0, .08, 'sine', .16); T(1175, .07, .14, 'sine', .16); break;
         case 'pull': T(150, 0, .2, 'sawtooth', .1, 260); break;
+        /* 7 Dec 2026: friendlier sounds for Spinner Snap, Noughts & Crosses and Hungry Crocodile */
+        case 'jackpot': {   // casino-style win: bell arpeggio, a shower of coins, a bright chord
+          [1047, 1319, 1568, 2093].forEach((f, i) => { T(f, i * .07, .18, 'triangle', .2); T(f * 2, i * .07, .08, 'sine', .05); });
+          for (let i = 0; i < 14; i++) { const f = [1568, 2093, 2349, 2637][(i * 3) % 4], t = .32 + i * .055; T(f, t, .12, 'sine', .11); T(f * 1.5, t, .06, 'triangle', .04); }
+          [1047, 1319, 1568].forEach(f => T(f, 1.12, .6, 'triangle', .13)); T(2093, 1.12, .6, 'sine', .07); break;
+        }
+        case 'reelstop': T(170, 0, .08, 'square', .07, 90); T(1250, 0, .04, 'triangle', .1); break;
+        case 'aww': T(440, 0, .2, 'triangle', .14, 392); T(392, .18, .32, 'triangle', .14, 330); break;
+        case 'select': T(740, 0, .07, 'triangle', .14); T(988, .05, .08, 'triangle', .1); break;
+        case 'stamp': T(150, 0, .14, 'sine', .32, 70); T(784, .02, .1, 'triangle', .14); T(1175, .07, .16, 'triangle', .12); break;
+        case 'pass': T(523, 0, .12, 'triangle', .15); T(392, .11, .2, 'triangle', .15); break;
+        case 'fanfare': {   // three in a row
+          [[392, 0, .1], [392, .12, .1], [392, .24, .1], [523, .36, .5], [659, .62, .14], [784, .78, .6]].forEach(([f, t, d]) => { T(f, t, d + .05, 'triangle', .22); T(f * 2, t, d, 'sine', .06); T(f / 2, t, d + .05, 'sawtooth', .03); });
+          break;
+        }
+        case 'chomp': this.noise(.05, .3); T(260, 0, .07, 'square', .1, 100); T(240, .16, .08, 'square', .1, 90); break;
+        case 'boing': T(180, 0, .3, 'sine', .22, 520); T(520, .28, .2, 'sine', .14, 300); break;
+        case 'yawn': T(330, 0, .5, 'sine', .14, 220); T(220, .45, .45, 'sine', .1, 196); break;
         case 'robot': T(880, 0, .07, 'square', .07); T(620, .09, .07, 'square', .07); T(1040, .18, .1, 'square', .07); break;
       }
     } catch (e) { /* ignore audio errors */ }

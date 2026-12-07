@@ -43,20 +43,20 @@ Games.register((() => {
   }
   function pick(i) {
     if (st.over || st.board[i] !== -1) return;
-    st.sel = i; c.sfx('tile');
+    st.sel = i; c.sfx('select');
     st.cells.forEach((b, j) => b.classList.toggle('sel', j === i));
     st.msg.replaceChildren(h('span', { class: 'nc-who', style: '--tc:' + T.cols[T.turn] }, MARK[T.turn]), 'What is it?');
     st.set(gbtn('Wrong', wrong), gbtn('Right', right, true));
   }
   function wrong() {
     if (st.sel < 0) return;
-    c.sfx('wrong'); c.record(st.items[st.sel], false);
+    c.sfx('pass'); c.record(st.items[st.sel], false);
     turn(1 - T.turn);
   }
   function right() {
     if (st.sel < 0) return;
     const i = st.sel, t = T.turn, it = st.items[i], b = st.cells[i];
-    st.board[i] = t; c.record(it, true); c.say(it); c.sfx('correct');
+    st.board[i] = t; c.record(it, true); c.say(it); c.sfx('stamp');
     b.classList.remove('sel'); b.classList.add('taken'); b.disabled = true; b.style.setProperty('--tc', T.cols[t]);
     b.append(h('span', { class: 'nc-mark' }, MARK[t]), h('span', { class: 'nc-word' }, c.word(it)));
     const line = LINES.find(l => l.every(k => st.board[k] === t));
@@ -66,7 +66,7 @@ Games.register((() => {
   }
   function win(t, line) {
     st.over = true; line.forEach(k => st.cells[k].classList.add('line'));
-    c.later(() => c.sfx('win'), 250); T.add(t, 1);
+    c.later(() => c.sfx('fanfare'), 250); T.add(t, 1);
     st.msg.replaceChildren(h('span', { class: 'nc-who', style: '--tc:' + T.cols[t] }, MARK[t]), T.names[t] + ' wins!');
     ends();
   }

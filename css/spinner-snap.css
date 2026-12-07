@@ -8,3 +8,4 @@
 .ss-box.nosnap .ss-win{border-color:#e23d4f}
 @keyframes sssnap{30%{transform:scale(1.06)}}
 .ss-msg{min-height:1.15em}
+.ss-box.tapping .ss-win{cursor:pointer;border-color:var(--accent)}
