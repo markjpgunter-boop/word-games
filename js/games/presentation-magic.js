@@ -9,7 +9,10 @@
    Magic cards = the same deck with surprise cards mixed in. Camera: strike a pose (3-2-1 click).
    Bomb: 5-4-3-2-1 BOOM, everybody down (placed near the end). Extras: freeze, jump, spin, clap,
    and three voice cards (whisper / shout / robot voice) that put a banner on the next word.
-   Magic cards are used once and never come back to the deck. */
+   Rounds (Magic cards, 7 Dec 2026, Mark's rule): the bomb ends the round. The next round deals every
+   word and the magic cards again, with the bomb a little closer to the front each round, until it comes
+   straight after the first card; then it goes back near the end. A round without a bomb ends when the
+   deck runs out. */
 const MAGIC_SVG = {
   camera: '<svg viewBox="0 0 100 100"><rect x="34" y="17" width="24" height="16" rx="4" fill="#2b2d42"/><rect x="10" y="28" width="80" height="54" rx="10" fill="#2b2d42"/><circle cx="50" cy="55" r="19" fill="#8d99ae"/><circle cx="50" cy="55" r="12" fill="#1b1d2e"/><circle cx="45" cy="50" r="4" fill="#fff" opacity=".7"/><rect x="72" y="34" width="10" height="7" rx="2" fill="#ffd23f"/></svg>',
   bomb: '<svg viewBox="0 0 100 100"><path d="M60 30Q66 14 80 15" stroke="#8d6e3a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="49" y="25" width="18" height="13" rx="3" transform="rotate(40 58 31)" fill="#4a4e69"/><circle cx="44" cy="60" r="30" fill="#1b1d2e"/><circle cx="33" cy="49" r="7" fill="#fff" opacity=".3"/><g stroke="#ff8c1a" stroke-width="4" stroke-linecap="round"><path d="M82 15L82 5M82 15L91 9M82 15L93 18M82 15L87 24M82 15L74 7"/></g><circle cx="82" cy="15" r="4" fill="#ffd23f"/></svg>',
@@ -52,15 +55,29 @@ function makeDeckGame(magicMode) {
       for (let k = 0; k < 12 && used.has(at); k++) at = lo + rnd(hi - lo + 1);
       used.add(at); (slots.get(at) || slots.set(at, []).get(at)).push({ m });
     };
-    for (let k = 0; k < (+c.g.camera || 0); k++) put('camera', 1, n - 1);
-    shuffle(MAGIC_EXTRAS.slice()).slice(0, +c.g.extras || 0).forEach(m => put(m, 1, n - 1));
-    if (c.g.bomb === 'end') put('bomb', Math.ceil(n * 0.7), n);
-    else if (c.g.bomb === 'any') put('bomb', 1, n);
+    // the bomb first: round 1 near the end, then a little closer to the front each round, down to
+    // straight after the first card, then back near the end
+    let bombAt = 0;
+    if (c.g.bomb === 'end') {
+      const prev = st.bombAt, lo = Math.ceil(n * 0.7);
+      if (!prev || prev <= 1 || n < 2) bombAt = lo + rnd(n - lo + 1);
+      else { const step = Math.max(1, Math.ceil(n * 0.3)), a = Math.max(1, prev - step); bombAt = a + rnd(prev - a); }
+    } else if (c.g.bomb === 'any') bombAt = 1 + rnd(n);
+    if (bombAt) { bombAt = Math.max(1, Math.min(n, bombAt)); used.add(bombAt); }
+    st.bombAt = bombAt;
+    const before = bombAt ? Math.max(1, bombAt - 1) : n - 1;   // other magic cards come before the bomb
+    for (let k = 0; k < (+c.g.camera || 0); k++) put('camera', 1, before);
+    shuffle(MAGIC_EXTRAS.slice()).slice(0, +c.g.extras || 0).forEach(m => put(m, 1, before));
     const out = [];
-    for (let i = 0; i <= n; i++) { (slots.get(i) || []).forEach(e => out.push(e)); if (i < n) out.push(words[i]); }
+    for (let i = 0; i <= n; i++) {
+      (slots.get(i) || []).forEach(e => out.push(e));
+      if (i === bombAt && bombAt) out.push({ m: 'bomb' });
+      if (i < n) out.push(words[i]);
+    }
     return out;
   }
   function reset() {
+    st.round = 1; st.bombAt = 0;
     st.deck = build(); st.total = st.deck.filter(e => e.it).length;
     st.known = []; st.hist = []; st.again = new Map(); st.voice = null;
   }
@@ -68,7 +85,7 @@ function makeDeckGame(magicMode) {
   /** Counter in the top bar's pill, so the card can use the whole table. */
   function top() {
     const left = st.deck.filter(e => e.it).length;
-    $('#g-progress').textContent = left + ' to go · ' + st.known.length + ' known';
+    $('#g-progress').textContent = magicMode ? 'Round ' + st.round : left + ' to go · ' + st.known.length + ' known';
   }
   function wordCard(e) {
     const it = e.it, p = hasPic(it), mode = p ? c.g.show : 'word';
@@ -117,11 +134,20 @@ function makeDeckGame(magicMode) {
     }
     st.btns.replaceChildren(...list);
   }
+  /** Magic cards: a fresh round (all the words and magic cards again, the bomb moved forward). */
+  function nextRound() {
+    st.round++; st.deck = build(); st.voice = null; c.sfx('open');
+    const lab = h('div', { class: 'pm-round' }, 'Round ' + st.round);
+    st.wrap.append(lab); c.later(() => lab.remove(), 1300);
+  }
   /** Put the top card of the deck on the table (underneath a card that is still flying away). */
   function show(from) {
     st.token++; top();
     const old = st.area.querySelector('.pm-done'); if (old) old.remove();
-    if (!st.deck.length) return finished();
+    if (!st.deck.length) {
+      if (!magicMode) return finished();
+      st.hist = []; nextRound(); top();   // no bomb this round: the next round starts when the deck runs out
+    }
     const e = st.deck[0], card = e.it ? wordCard(e) : magicCard(e);
     controls(!e.it);   // buttons first, so the table has its final height when the card is sized
     st.card = card; st.area.prepend(card);
@@ -219,6 +245,11 @@ function makeDeckGame(magicMode) {
     st.busy = true; c.later(() => { if (st) st.busy = false; }, 200);
     st.deck.shift();
     const card = st.card;
+    if (e.m === 'bomb') {   // the bomb ends the round
+      st.hist.push({ k: 'round', e, voice: st.voice, deck: st.deck, round: st.round, bombAt: st.bombAt });
+      c.sfx('swish'); fly(card, kind === 'again' ? 'l' : 'u', sign || -1, drag);
+      nextRound(); return show();
+    }
     if (e.m) {
       st.hist.push({ k: 'magic', e, voice: st.voice });
       st.voice = MAGIC[e.m].voice ? e.m : st.voice;
@@ -245,6 +276,8 @@ function makeDeckGame(magicMode) {
       const n = (st.again.get(last.e.it.id) || 1) - 1; if (n > 0) st.again.set(last.e.it.id, n); else st.again.delete(last.e.it.id);
     } else if (last.k === 'known') {
       const i = st.known.lastIndexOf(last.e); if (i >= 0) st.known.splice(i, 1);
+    } else if (last.k === 'round') {   // back to the end of the last round (the bomb card)
+      st.deck = last.deck; st.round = last.round; st.bombAt = last.bombAt;
     }
     st.voice = last.voice;
     st.deck.unshift(last.e);
@@ -281,11 +314,11 @@ function makeDeckGame(magicMode) {
   const showOpt = { key: 'show', label: 'Show', choices: [['both', 'Picture + word'], ['pic', 'Picture only'], ['word', 'Word only']], def: 'both' };
   const game = magicMode ? {
     id: 'magic', name: 'Magic cards', icon: '✨', minItems: 2,
-    blurb: 'Flashcards with magic cards hidden in the deck. Camera: strike a pose! Bomb: 5, 4, 3, 2, 1, get down! Plus freeze, jump, whisper and more.',
+    blurb: 'Flashcards with magic cards hidden in the deck. Camera: strike a pose! Bomb: 5, 4, 3, 2, 1, get down! The bomb ends the round and comes a little sooner each round. Plus freeze, jump, whisper and more.',
     options: [
       showOpt,
       { key: 'camera', label: 'Camera cards', choices: [[0, 'Off'], [1, '1'], [2, '2'], [3, '3']], def: 1 },
-      { key: 'bomb', label: 'Bomb card', choices: [['end', 'Near the end'], ['any', 'Anywhere'], ['off', 'Off']], def: 'end' },
+      { key: 'bomb', label: 'Bomb card', choices: [['end', 'Closer each round'], ['any', 'Anywhere'], ['off', 'Off']], def: 'end' },
       { key: 'extras', label: 'New magic cards', choices: [[0, 'Off'], [2, '2'], [4, '4'], [7, 'All 7']], def: 2 },
       { key: 'order', label: 'Order', choices: [['mix', 'Shuffled'], ['set', 'Set order']], def: 'mix' }
     ]
