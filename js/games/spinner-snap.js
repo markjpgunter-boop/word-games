@@ -31,7 +31,12 @@ Games.register((() => {
     return cells.length - 1;
   }
   /* ----- Tap to stop: the spinners keep turning until a child taps each one (or the teacher taps Stop) ----- */
-  const VMAX = 9;   // pictures per second at full speed
+  /* spin speed option: pictures per second at full speed (tap to stop), stop times (by itself) */
+  const SPEEDS = { slow: { v: 5, ms: [2400, 3500] }, normal: { v: 9, ms: [1700, 2600] }, fast: { v: 14, ms: [1200, 1800] } };
+  const spd = () => SPEEDS[c.g.spin] || SPEEDS.normal;
+  /* luck option: how often the spinners match (by itself), or how often the last spinner tapped is nudged onto a match */
+  const LUCK = { normal: 0.3, lucky: 0.5, very: 0.75 };
+  const luck = () => LUCK[c.g.luck] || LUCK.normal;
   function spinTap() {
     if (st.busy) return;
     st.busy = true; st.round++; st.box.classList.remove('snap', 'nosnap');
@@ -51,7 +56,7 @@ Games.register((() => {
     if (!st || !st.busy || c.g.stop !== 'tap') return;
     st.reels.forEach(r => {
       if (!r.running) return;
-      r.v = Math.min(VMAX, r.v + dt * 18); r.p += r.v * dt;
+      r.v = Math.min(spd().v, r.v + dt * 18); r.p += r.v * dt;
       const L = r.order.length; if (r.p >= L * 7) r.p -= L * 4;
       place(r, r.p, false);
       const f = Math.floor(r.p); if (f !== r.last) { r.last = f; if (performance.now() - (st.tickAt || 0) > 60) { st.tickAt = performance.now(); c.sfx('wtick'); } }
@@ -60,9 +65,14 @@ Games.register((() => {
   function stopReel(r) {
     if (!r.running) return;
     r.running = false;
-    const target = Math.floor(r.p) + 2;
-    r.cur = r.cells[target]; place(r, target, true, 700);
-    c.later(() => { c.sfx('reelstop'); r.stopped = true; if (st.reels.every(x => x.stopped)) { st.box.classList.remove('tapping'); stopped(st.reels[0].cur, st.reels[1].cur); } }, 680);
+    let target = Math.floor(r.p) + 2, ms = 700;
+    // the last spinner to stop: lucky options nudge it onto the other spinner's picture
+    const other = st.reels.find(x => x !== r);
+    if (!other.running && c.g.luck && c.g.luck !== 'normal' && Math.random() < luck()) {
+      for (let k = 0; k < r.order.length; k++) if (r.cells[target + k] === other.cur) { ms += k * 90; target += k; break; }
+    }
+    r.cur = r.cells[target]; place(r, target, true, ms);
+    c.later(() => { c.sfx('reelstop'); r.stopped = true; if (st.reels.every(x => x.stopped)) { st.box.classList.remove('tapping'); stopped(st.reels[0].cur, st.reels[1].cur); } }, ms - 20);
     if (st.reels.every(x => !x.running)) st.set();
   }
   function spin() {
@@ -71,9 +81,9 @@ Games.register((() => {
     st.busy = true; st.round++; st.set(); st.box.classList.remove('snap', 'nosnap');
     st.msg.textContent = 'Spinning…';
     const a = st.deck[Math.floor(Math.random() * st.deck.length)];
-    const match = Math.random() < (+c.g.chance || 0.35);
+    const match = Math.random() < luck();
     const b = match ? a : shuffle(st.deck.filter(x => x !== a))[0] || a;
-    const ms = [1700, 2600];
+    const ms = spd().ms;
     st.reels.forEach((r, i) => {
       const end = load(r, i ? b : a);
       place(r, end, true, ms[i]);
@@ -111,8 +121,9 @@ Games.register((() => {
     blurb: 'Two spinners stop (by themselves, or tap to stop them). Same picture? Shout "Snap!" Fastest team gets the point.',
     options: [
       { key: 'stop', label: 'Stop', choices: [['auto', 'By itself'], ['tap', 'Tap to stop']], def: 'auto' },
+      { key: 'spin', label: 'Spin speed', choices: [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], def: 'normal' },
       { key: 'pics', label: 'Pictures', choices: [['4', '4'], ['6', '6'], ['8', '8']], def: '6' },
-      { key: 'chance', label: 'Snaps (by itself)', choices: [['0.25', 'Fewer'], ['0.35', 'Some'], ['0.5', 'More']], def: '0.35' },
+      { key: 'luck', label: 'Luck', choices: [['normal', 'Normal'], ['lucky', 'Lucky'], ['very', 'Very lucky']], def: 'normal' },
       { key: 'goal', label: 'Play to', choices: [['5', '5 points'], ['10', '10 points'], ['0', 'No limit']], def: '5' }
     ],
     init(ctx) {
