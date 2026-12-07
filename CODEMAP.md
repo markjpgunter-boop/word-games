@@ -97,6 +97,10 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/homework.css` | Homework link and pupil start screen |
 | `css/design-pass.css` | Design pass (Dec 2026): fonts, buttons, drawer; overrides the older styles |
 | `css/presentation-magic.css` | Presentation and Magic cards |
+| `css/spotlight.css` | Spotlight |
+| `css/noughts-crosses.css` | Noughts & Crosses |
+| `css/hungry-crocodile.css` | Hungry Crocodile |
+| `css/spinner-snap.css` | Spinner Snap |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -155,6 +159,10 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/listen-and-tap.js` | Listen and tap |
 | `js/games/sorting.js` | Sorting |
 | `js/games/odd-one-out.js` | Odd one out |
+| `js/games/spotlight.js` | Spotlight (uses `bigCard`, `shell`, `gbtn` from peek-a-boo.js) |
+| `js/games/noughts-crosses.js` | Noughts & Crosses (2 teams) |
+| `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file) |
+| `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
 | `js/core/homework.js` | homework links (QR) + pupil practice mode |
 | `js/core/boot.js` | class sets (`ClassSets`: packs), start-up, long labels (`FitLabels`), update check (`Updater`), picture preloader (`PreloadPics`) |
