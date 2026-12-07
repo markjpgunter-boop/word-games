@@ -1,0 +1,9 @@
+/* Blurry picture (js/games/blurry-picture.js) */
+.bp2-box{position:relative;flex:none;overflow:hidden;background:#fff;border-radius:var(--r,12px);box-shadow:0 0 0 calc(var(--su)*.06) var(--ink)}
+.bp2-pic{position:absolute;inset:5%;will-change:filter}
+.bp2-word{position:absolute;left:0;right:0;bottom:0;padding:.1em 0 .15em;background:#fff;text-align:center;font:700 calc(var(--su)*1)/1.1 var(--font-word);color:#1b2a4e;transform:translateY(100%);transition:transform .35s ease-out}
+.bp2-word.on{transform:none}
+.bp2-extra{flex:none;display:flex;gap:calc(var(--su)*.25);justify-content:center}
+.bp2-extra:empty{display:none}
+.bp2-extra .g-btn{font-size:calc(var(--su)*.34);min-height:calc(var(--su)*.75)}
+.bp2-opt.bad{background:#e23d4f;color:#fff;box-shadow:none;opacity:1}
