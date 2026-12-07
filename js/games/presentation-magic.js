@@ -65,10 +65,10 @@ function makeDeckGame(magicMode) {
     st.known = []; st.hist = []; st.again = new Map(); st.voice = null;
   }
   /* ----- drawing ----- */
+  /** Counter in the top bar's pill, so the card can use the whole table. */
   function top() {
     const left = st.deck.filter(e => e.it).length;
-    st.top.replaceChildren(h('span', null, h('b', null, left), ' to go'), h('span', null, h('b', null, st.known.length), ' known'),
-      h('span', { class: 'pm-hint' }, '← again later   ↑↓ got it   → undo'));
+    $('#g-progress').textContent = left + ' to go · ' + st.known.length + ' known';
   }
   function wordCard(e) {
     const it = e.it, p = hasPic(it), mode = p ? c.g.show : 'word';
@@ -97,11 +97,11 @@ function makeDeckGame(magicMode) {
     let fs = parseFloat(getComputedStyle(w).fontSize);
     for (let k = 0; k < 40 && fs > 10 && (w.scrollWidth > w.clientWidth + 1 || w.offsetHeight > maxH); k++) { fs *= 0.92; w.style.fontSize = fs + 'px'; }
   }
-  /** Card size: as big as the table allows (4:3-ish), leaving room for its border and shadow. */
+  /** Card size: the whole table (full screen), leaving just room for its border. */
   function fit(card) {
-    const pad = c.size().su * 0.35, W = st.area.clientWidth - pad * 2, H = st.area.clientHeight - pad * 2.4;
-    const w = Math.max(60, Math.min(W, H * 1.3));
-    card.style.width = Math.floor(w) + 'px'; card.style.height = Math.floor(w / 1.3) + 'px';
+    const pad = c.size().su * 0.1;
+    card.style.width = Math.max(60, Math.floor(st.area.clientWidth - pad * 2)) + 'px';
+    card.style.height = Math.max(60, Math.floor(st.area.clientHeight - pad * 2)) + 'px';
   }
   function layout() {
     if (!st) return;
@@ -298,10 +298,9 @@ function makeDeckGame(magicMode) {
     allItems: true, noTimer: true, noScore: true, listAnswered: true,
     init(ctx) {
       c = ctx; st = { token: 0, busy: false, card: null };
-      st.top = h('div', { class: 'pm-top' });
       st.area = h('div', { class: 'pm-area' });
       st.btns = h('div', { class: 'pm-btns' });
-      st.wrap = h('div', { class: 'pm-wrap' }, st.top, st.area, st.btns);
+      st.wrap = h('div', { class: 'pm-wrap' }, st.area, st.btns);
       c.stage.append(st.wrap);
       c.onResize(layout);
       document.addEventListener('keydown', onKey);
