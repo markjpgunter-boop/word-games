@@ -1,4 +1,11 @@
 'use strict';
+/* Round labels for Treasure hunt's picture questions (startGate): short label + picture. */
+const TH_GATES = {
+  blur: { label: 'Blurry time!', svg: '<svg viewBox="0 0 100 100"><defs><filter id="thgb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect x="10" y="16" width="80" height="68" rx="10" fill="#fff"/><g filter="url(#thgb)"><circle cx="40" cy="52" r="16" fill="#ff8c1a"/><circle cx="60" cy="46" r="13" fill="#2b6fe8"/><rect x="34" y="62" width="34" height="10" rx="5" fill="#159443"/></g></svg>' },
+  flash: { label: 'Flash time!', svg: '<svg viewBox="0 0 100 100"><path d="M58 6L22 56h24L38 94l40-54H54z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>' },
+  speed: { label: 'Zoom time!', svg: '<svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M6 34h26M14 50h22M6 66h26"/></g><rect x="42" y="22" width="52" height="56" rx="10" fill="#ffd23f"/><circle cx="68" cy="50" r="12" fill="#ff8c1a"/></svg>' },
+  order: { label: 'Order time!', svg: '<svg viewBox="0 0 100 100"><g font-family="Lilita One, sans-serif" font-size="22" text-anchor="middle"><rect x="4" y="30" width="28" height="40" rx="6" fill="#fff"/><text x="18" y="58" fill="#1b2a4e">1</text><rect x="36" y="30" width="28" height="40" rx="6" fill="#ffd23f"/><text x="50" y="58" fill="#1b2a4e">2</text><rect x="68" y="30" width="28" height="40" rx="6" fill="#fff"/><text x="82" y="58" fill="#1b2a4e">3</text></g></svg>' }
+};
 const TH_ART = {"island": "pics/treasure-island/island.jpg", "chest": "pics/treasure-island/chest.png", "crown": "pics/treasure-island/crown.png", "gem": "pics/treasure-island/gem.png", "coins": "pics/treasure-island/coins.png", "key": "pics/treasure-island/key.png", "map": "pics/treasure-island/map.png"};
 const TH_LAND = ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000111111000000000", "0000000111111111111111100000", "0000011111111111111111110000", "0000111111111111111111111000", "0000111111101111111111111000", "0000111111110111111111110000", "0000111111111011111111110000", "0000111111111001111111110000", "0001111111111011111111111000", "0011111111111001111111111100", "0011111111111110001111111100", "0001111111111111110111111100", "0000111111111111110111111000", "0000111000111111111011100000", "0000000001101111111100000000", "0000000011001111111000000000", "0000000000001111110000110100", "0000000000011111110001111100", "0000000000011111100000111100", "0000000000011110000000011000", "0000000000000000000000000000", "0000000000000000000000000000"];
 /* Snowy village pictures (Gemini, Dec 2026; source files in Desktop → Word Games → Snowy village) */
@@ -283,13 +290,13 @@ Games.register((() => {
       optBtns = abcd();
       const ph = pic(it, 'pfill jp-pic th-blur');
       add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
-      startGate(body, 'The picture is very blurry. It gets a little clearer. What is it? Choose A, B, C or D!', () => ph.classList.add('go'));
+      startGate(body, 'blur', () => ph.classList.add('go'));
     } else if (k === 'flash') {
       task = 'Quick! What did you see?';
       const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
       const go = () => { ph.classList.remove('th-hide'); c.sfx('place'); st.qT = c.later(() => { if (!x.revealed) ph.classList.add('th-hide'); }, 450); };
       add(body, ph); extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
-      startGate(body, 'The picture will flash very fast. Look carefully!', go);
+      startGate(body, 'flash', go);
     } else if (k === 'speed') {
       task = 'Zoom! What is it?';
       const track = h('div', { class: 'th-track' }), rider = pic(it, 'pfill th-rider');
@@ -298,7 +305,7 @@ Games.register((() => {
       const go = () => { rider.style.animation = 'none'; void rider.offsetWidth; rider.style.top = (10 + rnd(45)) + '%'; rider.style.animation = 'th-zoom ' + dur + 's linear forwards'; dur *= 1.6; c.sfx('pop'); };
       extra.push(h('button', { class: 'g-btn', onclick: go }, '🔁 Again (slower)'));
       st.qStop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
-      startGate(body, 'A picture will zoom past very fast. Watch!', go);
+      startGate(body, 'speed', go);
     } else if (k === 'order') {
       task = 'Watch! Remember the order.';
       const n = clamp(+c.g.orderN || 3, 3, 5);
@@ -330,7 +337,7 @@ Games.register((() => {
       };
       extra.push(h('button', { class: 'g-btn', onclick: () => { if (st.qT) clearTimeout(st.qT); showSeq(); } }, '👀 Watch again'));
       st.qStop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map((o, i) => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); answer.textContent = seq.map(c.word).join(', '); };
-      startGate(body, 'Some pictures will come one by one. Remember the order: 1, 2, 3…', showSeq);
+      startGate(body, 'order', showSeq);
     } else if (k === 'unscramble') {
       task = 'Unscramble the word! Write it down.'; body.classList.add('col');
       const letters = h('div', { class: 'jp-letters' });
@@ -354,11 +361,16 @@ Games.register((() => {
     if (k === 'spell' && !p && !clueT) c.say(it);
   }
   /** A Start button over the question, so the whole class knows what to do before it begins. */
-  function startGate(body, text, go) {
-    const gate = h('div', { class: 'th-gate' }, h('p', null, text),
-      h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, '▶ Start'));
+  /** Before a blur / flash / zoom / order question: a picture and a short round label the kids
+      recognise straight away (Mark, 6 Dec 2026: no instruction sentences read out), then Go! */
+  function startGate(body, kind, go) {
+    const g = TH_GATES[kind];
+    const icon = h('div', { class: 'th-gate-i' }); icon.innerHTML = g.svg;
+    const gate = h('div', { class: 'th-gate' }, icon, h('p', null, g.label),
+      h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
     body.append(gate);
-    Speech.say(text);
+    c.sfx('magic');
+    if (c.canSpeak) Speech.say(g.label);
   }
   function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
   function undo() {
