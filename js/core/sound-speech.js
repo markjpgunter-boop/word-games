@@ -102,6 +102,42 @@ const Sfx = {
     } catch (e) { /* ignore audio errors */ }
   }
 };
+/* ----- Recorded words (ElevenLabs, from 8 Dec 2026) -----
+   voices/words/index.json maps a word or sentence (lower case) to an mp3, e.g.
+   {"cat": "voices/words/lily/cat.mp3"}. Words with a recording are played through Web Audio
+   (iPad-safe, like Treasure hunt's voices); everything else still uses the iPad voice. */
+const WordAudio = {
+  map: {}, bufs: {}, src: null, ready: false,
+  key(t) { return String(t || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''); },
+  load() {
+    fetch('voices/words/index.json?v=' + (typeof BUILD !== 'undefined' ? BUILD : Date.now()), { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : {}).then(m => { this.map = m || {}; this.ready = true; }).catch(() => { this.ready = true; });
+  },
+  has(t) { return !!this.map[this.key(t)]; },
+  get(t) {
+    const f = this.map[this.key(t)]; if (!f || !Sfx.ac) return Promise.reject();
+    if (!this.bufs[f]) this.bufs[f] = fetch(f).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => Sfx.ac.decodeAudioData(b, ok, no)));
+    return this.bufs[f];
+  },
+  /** Decode the recordings for a game's words in the background. */
+  preload(words) { if (!Sfx.ac) return; words.forEach(w => { if (this.has(w)) this.get(w).catch(() => {}); }); },
+  /** Play the recording; false if there is none (then the caller uses the iPad voice). */
+  play(t) {
+    if (!this.has(t)) return false;
+    if (!Sfx.ac || Sfx.ac.state !== 'running') Sfx.unlock();
+    if (!Sfx.ac) return false;
+    this.stop();
+    const my = this.n = (this.n || 0) + 1;
+    this.get(t).then(buf => {
+      if (my !== this.n) return;
+      const s = Sfx.ac.createBufferSource(); s.buffer = buf; s.connect(Sfx.out || Sfx.ac.destination); s.start(0); this.src = s;
+    }).catch(() => { Speech.tts(t); });
+    return true;
+  },
+  stop() { this.n = (this.n || 0) + 1; if (this.src) { try { this.src.stop(); } catch (e) { /* ignore */ } this.src = null; } }
+};
+WordAudio.load();
+
 const Speech = {
   ok: ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window),
   voice(lang) {
@@ -109,6 +145,12 @@ const Speech = {
     return vs.find(v => (v.lang || '').replace('_', '-') === lang) || vs.find(v => (v.lang || '').slice(0, 2) === 'en') || null;
   },
   say(text) {
+    if (O.speak === 'off' || !text) return;
+    if (WordAudio.play(text)) return;   // a real recording of this word
+    this.tts(text);
+  },
+  /** The iPad's own voice. */
+  tts(text) {
     if (!this.ok || O.speak === 'off' || !text) return;
     try {
       if (text === text.toUpperCase()) text = text.toLowerCase();   // stop "CAT" being spelt out
@@ -128,5 +170,5 @@ const Speech = {
       setTimeout(() => { try { ss.resume(); ss.speak(u); } catch (e) { /* ignore */ } }, 160);
     } else ss.speak(u);
   },
-  stop() { try { if (this.ok) speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+  stop() { WordAudio.stop(); try { if (this.ok) speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
 };

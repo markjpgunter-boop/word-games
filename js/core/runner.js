@@ -26,6 +26,7 @@ const Runner = (() => {
     cur = run;
     stage.className = 'stage g-' + game.id; stage.innerHTML = ''; stage.removeAttribute('style');
     run.dim = measure();
+    try { WordAudio.preload(items.map(i => norm(i.word))); } catch (e) { /* ignore */ }
     const ctx = run.ctx = {
       set, items, pool: valid, g: gopt(game), stage, canSpeak: Speech.ok && O.speak !== 'off',
       word: it => caseWord(norm(it.word)),
