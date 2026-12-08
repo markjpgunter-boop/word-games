@@ -1,0 +1,17 @@
+/* Why? Because! (U8) */
+.wb-scene { background: #ffe9b3 url(../pics/guess/town.webp) center / cover; overflow: hidden; }
+.wb-card, .wb-box { position: absolute; top: 50%; width: calc(var(--u) * 32); height: calc(var(--u) * 32); background: #fff; border: calc(var(--u) * .7) solid #1b2a4e; border-radius: 12px; box-shadow: 0 calc(var(--u) * .5) 0 #1b2a4e; transform: translateY(-50%); }
+.wb-card { left: 8%; }
+.wb-box { right: 8%; overflow: hidden; }
+.wb-card img, .wb-reason img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.wb-word { position: absolute; left: 50%; bottom: calc(var(--u) * -2.6); transform: translateX(-50%); font: calc(var(--u) * 2.4) 'Lilita One', sans-serif; background: #1b2a4e; color: #fff; border-radius: 12px; padding: .1em .6em; white-space: nowrap; }
+.wb-reason { position: absolute; inset: 0; }
+.wb-cur { position: absolute; top: 0; bottom: 0; width: 51%; background: #c8102e; transition: transform .9s cubic-bezier(.6,0,.3,1); }
+.wb-cur::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 calc(var(--u) * 1), transparent calc(var(--u) * 1) calc(var(--u) * 3)); }
+.wb-cur.l { left: 0; } .wb-cur.r { right: 0; }
+.wb-q { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: calc(var(--u) * 14) 'Lilita One', sans-serif; color: #ffd400; text-shadow: 0 calc(var(--u) * .5) 0 #1b2a4e; transition: opacity .3s; }
+.wb-box.open .wb-cur.l { transform: translateX(-100%); }
+.wb-box.open .wb-cur.r { transform: translateX(100%); }
+.wb-box.open .wb-q { opacity: 0; }
+.wb-arrow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: calc(var(--u) * 9) 'Lilita One', sans-serif; color: #1b2a4e; text-shadow: 0 0 calc(var(--u) * .6) #fff; }
+.wb-arrow::before { content: '→'; }
