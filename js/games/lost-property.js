@@ -325,8 +325,13 @@ Games.register((() => {
       build();
     },
     start() {
-      K.banner('📦 Lost property! Find each team\'s colour.');
-      ckCtl(K, { okLabel: '▶ Start', ok: () => { ChunkVoice.preload(['u8-gary', 'u8-its', 'u8-theyre', 'u8-i-do', 'u8-we-do', 'u8-gracie', 'u8-here', 'u8-group']); round(); } });
+      // 9 Dec 2026: each team's colour, big, before the first round, so 5-year-olds remember whose is whose
+      // (give each team a card or ribbon in its colour to hold)
+      K.banner('Lost property! Hold up your team colour.');
+      const rib = h('div', { class: 'lp-colours' }, ...K.T.names.map((nm, i) => h('div', { class: 'lp-ribbon', style: '--tc:' + K.T.cols[i] }, h('i', { class: 'lp-rosette' }), h('b', null, nm), h('small', null, LP_TEAM_COL[i]))));
+      K.scene.append(rib);
+      rib.querySelectorAll('.lp-ribbon').forEach((el, i) => el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 450, delay: 150 + i * 180, easing: 'ease-out', fill: 'backwards' }));
+      ckCtl(K, { okLabel: '▶ Start', ok: () => { rib.remove(); ChunkVoice.preload(['u8-gary', 'u8-its', 'u8-theyre', 'u8-i-do', 'u8-we-do', 'u8-gracie', 'u8-here', 'u8-group']); round(); } });
     },
     destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };

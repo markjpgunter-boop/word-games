@@ -64,47 +64,75 @@ Games.register((() => {
     st.round++; c.progress(st.round, st.total); clearMarks();
     if (K.T) K.T.setTurn(st.round === 1 ? 0 : (K.T.turn + 1) % K.T.n);
     const mode = c.g.mode === 'mix' ? (st.round % 2 ? 'where' : 'hide') : c.g.mode;
-    const s = pickSpot(); st.s = s; st.done = false;
+    const s = pickSpot(); st.s = s; st.done = false; st.busy = false;
     if (mode === 'where') where(s); else hide(s);
   }
   /* The ant is there to see: "Where's the ant?" "It's under the table!" */
   function where(s) {
     showAnt(s, true); c.sfx('bounce');
     gSay(c, "Where's the ant?");
-    K.banner(K.who() + 'Where\'s the ant? 🐜');
+    K.banner(K.who() + 'Where\'s the ant?');
     K.ctrl(c.canSpeak && gsBtn('🔊', 'hint', () => gSay(c, "Where's the ant?")),
       gsBtn('💬 Sentence', 'hint', () => bubble(sentence(s))),
       gsBtn('👍 Good!', 'go big', () => { if (st.done) return; st.done = true; K.point(1); c.sfx('correct'); bubble(sentence(s), 'yes'); gSay(c, sentence(s)); K.banner('⭐ ' + sentence(s)); next(); }),
       gsBtn('🔁 Try again', 'hint', () => c.sfx('back')));
   }
-  /* The ant hides: "Is it in the box?" The teacher taps that place. */
+  /* The ant hides: "Is it in the box?" The teacher taps that place.
+     9 Dec 2026: everyone chants "Where's the ant? Where's the ant?" before each guess. After the tap a ✓ or ✗
+     shows on that place and the other team (or everyone) answers "No, it isn't!" / "Yes, it is! It's in the
+     box!"; Mark taps ✓ Said it (a point for them) and then the voice answers (option Answers). */
+  function askBanner() { K.banner('“Where\'s the ant? Where\'s the ant?” ' + (K.T ? K.who() : '') + '“Is it …?”'); }
   function hide(s) {
     if (!st.ant.hidden) { st.ant.classList.add('poof'); c.sfx('pop'); }
     c.later(() => { if (st && st.s === s) hideAnt(); }, 450);
-    K.banner(K.who() + 'The ant is hiding! Ask: “Is it … ?” 🐜');
-    gSay(c, 'Where is the ant? Ask me!');
+    askBanner();
     spots().forEach(sp => {
       const hh = hOf(sp.ant, sp.w) * (sp.clip ? (100 - sp.clip) / 100 : 1), pad = 1.2;
       const z = h('button', { class: 'an-zone', 'aria-label': sp.p + ' ' + sp.t, onclick: e => { e.preventDefault(); guess(sp, z); } });
       Object.assign(z.style, { left: (sp.x - pad) + '%', width: (sp.w + pad * 2) + '%', top: (sp.b - (sp.clip ? hOf(sp.ant, sp.w) : hh) - pad) + '%', height: (hh + pad * 2) + '%' });
       K.scene.append(z); st.zones.push(z);
     });
-    K.ctrl(gsBtn('🏳️ Show', 'hint', () => found(false)));
+    showCtrl();
+  }
+  const showCtrl = () => K.ctrl(gsBtn('Show', 'hint', () => found(false)));
+  /** Who answers: the next team after the one asking, or everyone. */
+  function answerer() {
+    if (!K.T) return { i: -1, html: 'Everyone: ' };
+    const i = ((K.T.turn < 0 ? 0 : K.T.turn) + 1) % K.T.n;
+    return { i, html: '<i style="color:' + K.T.cols[i] + ';background:#fff;border-radius:.3em;padding:0 .3em">' + K.esc(K.T.names[i]) + '</i> ' };
   }
   function guess(sp, z) {
-    if (st.done || z.classList.contains('no')) return;
-    if (sp === st.s) { K.point(1); found(true); return; }
+    if (st.done || st.busy || z.classList.contains('no')) return;
+    const right = sp === st.s;
+    if (c.g.answers === 'voice') {
+      if (right) { K.point(1); found(true); return; }
+      return wrong(sp, z);
+    }
+    st.busy = true;
+    sgSign(z, right); c.sfx(right ? 'select' : 'pass');
+    const who = answerer(), line = right ? 'Yes, it is! ' + sentence(sp) : 'No, it isn\'t!';
+    K.banner(who.html + '“' + line + '”');
+    const after = said => {
+      if (!st || st.done) return;
+      st.busy = false;
+      if (said) { c.sfx('correct'); if (who.i >= 0) K.pointTo(who.i, 1); }
+      if (right) { K.point(1); found(true); } else wrong(sp, z);
+    };
+    K.ctrl(gsBtn('⏭', 'hint', () => after(false)), gsBtn('✓ Said it!', 'go big', () => after(true)));
+  }
+  function wrong(sp, z) {
+    const s = z.querySelector('.sg-sign'); if (s) s.remove();
     z.classList.add('no'); c.sfx('wrong');
     gSay(c, "No, it isn't!"); bubble('Is it ' + sp.p + ' ' + sp.t + '? No, it isn\'t!', 'no');
-    K.next(); K.banner(K.who() + 'Ask again! “Is it … ?”');
+    K.next(); askBanner(); showCtrl();
   }
   function found(won) {
-    if (st.done) return; st.done = true;
+    if (st.done) return; st.done = true; st.busy = false;
     st.zones.forEach(z => z.remove()); st.zones = [];
     const s = st.s; showAnt(s, true); c.sfx(won ? 'correct' : 'open');
     const line = (won ? 'Yes, it is! ' : '') + sentence(s);
     bubble(line, 'yes'); gSay(c, line);
-    K.banner(won ? '⭐ Found it!' + (K.T ? ' +1' : '') : '🐜 Here it is!');
+    K.banner(won ? 'Found it!' + (K.T ? ' +1' : '') : 'Here it is!');
     next();
   }
   function next() { c.later(() => { if (st) K.ctrl(gsBtn(st.round >= st.total ? 'Finish ▶' : 'Next ▶', 'go big', () => round())); }, 700); }
@@ -116,6 +144,7 @@ Games.register((() => {
       { key: 'mode', label: 'Game', choices: [['where', 'Where is it? “It\'s on…”'], ['hide', 'Hide and ask “Is it…?”'], ['mix', 'Mix']], def: 'mix' },
       { key: 'places', label: 'Words', choices: [['onunder', 'on, under'], ['all', 'on, under, in, behind']], def: 'all' },
       { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['2', '2 teams'], ['3', '3 teams'], ['4', '4 teams']], def: 'off' },
+      { key: 'answers', label: 'Answers (hide and ask)', choices: [['class', 'The other team says it first'], ['voice', 'Only the voice']], def: 'class' },
       { key: 'rounds', label: 'Rounds', choices: [['6', '6'], ['10', '10'], ['15', '15']], def: '10' }
     ],
     init(ctx) {

@@ -15,11 +15,19 @@ const GB_SKINS = {
     set: /Guess Who/i,
     ok: it => !!(it.image && it.clue),
     intro: 'Who am I? Try to guess if you can.',
-    async clue(it, say) { await say('narrator', 'Who am I? Try to guess if you can.'); await say('worker', norm(it.clue)); await say('narrator', 'Now who do you think I am?'); },
+    // 9 Dec 2026: everyone chants the song's first lines with the voice, and after the reveal says the worker's line with an action
+    async clue(it, say, ban) {
+      ban('Everyone: “Who am I? Try to guess if you can.”'); await say('narrator', 'Who am I? Try to guess if you can.');
+      ban('“' + K_esc(norm(it.clue)) + '”'); await say('worker', norm(it.clue));
+      ban('Everyone: “Now who do you think I am?”'); await say('narrator', 'Now who do you think I am?');
+    },
     replay: (it, say) => say('worker', norm(it.clue)),
     banner: it => '“' + K_esc(norm(it.clue)) + '”',
     answer: it => 'A ' + norm(it.word).toLowerCase() + '!',
-    async reveal(it, say) { await say('narrator', 'A ' + norm(it.word).toLowerCase() + '!'); }
+    async reveal(it, say, ban) {
+      await say('narrator', 'A ' + norm(it.word).toLowerCase() + '!');
+      ban('Everyone, with an action: “' + K_esc(norm(it.clue)) + '”'); await say('worker', norm(it.clue));
+    }
   },
   soundclue: {
     id: 'soundclue', name: 'Sound clue', icon: '👂', gsFrom: 4, cls: 'gb-u4', end: 'Again, please!',
@@ -69,9 +77,11 @@ function makeGuessBlur(SK) {
     blur(false); steps();
     st.frame.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,1.4,.5,1)' });
     c.sfx('magic');
-    K.banner((K.T ? K.who() + 'It\'s our turn! ' : '') + SK.banner(st.it));
+    const pre = K.T ? K.who() + 'It\'s our turn! ' : '';
+    K.banner(pre + SK.banner(st.it));
     controls(gen);
-    await SK.clue(st.it, say);
+    await SK.clue(st.it, say, t => { if (alive(gen) && !st.lit) K.banner((/^Everyone/.test(t) ? '' : pre) + t); });
+    if (alive(gen) && !st.lit) K.banner(pre + SK.banner(st.it));
   }
   function steps() { [...st.frame.querySelectorAll('.gb-steps i')].forEach((d, i) => d.classList.toggle('on', i >= st.step)); }
   function controls(gen) {
@@ -101,7 +111,7 @@ function makeGuessBlur(SK) {
     if (pts) { K.point(pts); st.frame.append(h('b', { class: 'gb-pts' }, '+' + pts)); }
     c.record(st.it, right, '');
     K.banner('“' + K_esc(SK.answer(st.it)) + '”');
-    await SK.reveal(st.it, say);
+    await SK.reveal(st.it, say, t => { if (alive(gen)) K.banner(t); });
     if (!alive(gen)) return;
     if (right) K.next();
     ckCtl(K, { okLabel: st.r >= st.rounds ? '✓ Finish' : '▶ Next', ok: () => round() });

@@ -32,3 +32,5 @@
 @keyframes rd-flash { from { opacity: .95; } to { opacity: 0; } }
 @keyframes rd-loud { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.2); } }
 .rd-runner.podium { transition: left .6s ease-in-out, top .6s ease-in-out, transform .6s ease-in-out; }
+/* 9 Dec 2026: one star per team prediction, in the team's colour */
+.rd-star.t { color: #fff; border-color: #fff; font-size: calc(var(--u) * 2); top: -1.7em; }

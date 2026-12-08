@@ -139,10 +139,10 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/silly-robot.js` | Silly robot (U3) (+ `ROBOT_SVG`) |
 | `js/games/birthday-table.js` | Birthday table (U7) |
 | `js/games/weather-window.js` | Weather window (U7) |
-| `js/games/wheres-the-ant.js` | Where's the ant? (U3) (+ `SCENES.room` pictures) |
+| `js/games/wheres-the-ant.js` | Where's the ant? (U3) (+ `SCENES.room` pictures); option Answers: the other team answers after a ✓/✗ (`sgSign`) |
 | `js/games/colour-the-classroom.js` | Colour the classroom (U3) |
-| `js/games/chunk-kit.js` | GrapeSEED chunk games kit: `ChunkVoice`, `ckCtl`, `ckHandOver`, `CK_ART` |
-| `js/games/pull-the-carrot.js` | Pull the carrot (U4) |
+| `js/games/chunk-kit.js` | GrapeSEED chunk games kit: `ChunkVoice` (tries the `CK_VOICE_FILES` name, then voices/lines.json, then a word recording, then the iPad voice), `ckCtl`, `ckHandOver`, `CK_ART` |
+| `js/games/pull-the-carrot.js` | Pull the carrot (U4): the story set's pictures cut out (`PC_PICS`, `sgCutout`; `pcUpright` stands the carrot up) on the owl's farm; option Pulling = class taps Pull! / farmer says it |
 | `js/games/lost-property.js` | Lost property (U8) |
 | `js/core/todays-lesson.js` | Today's lesson (mix several sets) |
 | `js/core/team-quiz-helpers.js` | teams (`makeTeams`), `makeQuestion`, `pickItems`, `fitBox`, `art()` |
@@ -172,8 +172,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file) |
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
-| `js/games/secret-guess.js` | Secret guess, U8 silhouette skin (`gsFrom: 8`; shadows made in code by `sgShadow`; loads after chunk-kit.js) |
-| `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes) |
+| `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
+| `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
 | `js/games/why-because.js` | Why? Because! (U8, id `why`; `WB_CARDS` question/answer per word of the Do You Know Why? set; reason pictures pics/why/*.webp; voices `u8-wb-*`) |
 | `js/games/guess-blur.js` | Guess who (U8, id `guesswho`) + Sound clue (U4, id `soundclue`): `makeGuessBlur(SKIN)`, `GB_SKINS`, `GB_STEPS`; voices `u8-gb-*` / `u4-gb-*`; clue lines play from the word recordings via ChunkVoice's WordAudio fallback |
 | `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |

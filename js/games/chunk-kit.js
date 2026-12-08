@@ -43,10 +43,13 @@ const ChunkVoice = (() => {
     return cache[f];
   }
   function stop() { n++; if (src) { try { src.stop(); } catch (e) { /* ignore */ } src = null; } Speech.stop(); }
-  /** Say a line as a character. Resolves when it has finished (or after a safe time, so a game never gets stuck). */
+  /** Say a line as a character. Resolves when it has finished (or after a safe time, so a game never gets stuck).
+      Tries, in order: the CK_VOICE_FILES name, the voices/lines.json name, a word-set recording of the same text,
+      then the iPad voice. (9 Dec 2026: a missing CK_VOICE_FILES file used to skip straight to the iPad voice.) */
   function say(who, text) {
     stop();
-    const my = n, f = CK_VOICE_FILES[who + '|' + text] || CK_VOICE_IDX[who + '|' + text], est = 900 + text.length * 75;
+    const my = n, key = who + '|' + text, est = 900 + text.length * 75;
+    const files = [...new Set([CK_VOICE_FILES[key], CK_VOICE_IDX[key]].filter(Boolean))];
     return new Promise(res => {
       let done = false;
       const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
@@ -62,15 +65,20 @@ const ChunkVoice = (() => {
           Speech.speak(u);
         } catch (e) { fin(); }
       };
-      const wa = !f && typeof WordAudio !== 'undefined' && WordAudio.has(text);   // a word-set recording of the same text
-      if ((f || wa) && O.sound && Sfx.ac) {
-        (f ? load(f) : WordAudio.get(text)).then(buf => {
-          if (my !== n) return fin();
-          const a = Sfx.ac; if (a.state === 'suspended') a.resume();
-          const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
-          s.buffer = buf; s.connect(g); g.connect(Sfx.out || a.destination); s.onended = fin; s.start(); src = s;
-        }).catch(tts);
-      } else tts();
+      const play = buf => {
+        if (my !== n) return fin();
+        const a = Sfx.ac; if (a.state === 'suspended') a.resume();
+        const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
+        s.buffer = buf; s.connect(g); g.connect(Sfx.out || a.destination); s.onended = fin; s.start(); src = s;
+      };
+      const wa = typeof WordAudio !== 'undefined' && WordAudio.has(text);   // a word-set recording of the same text
+      const next = i => {
+        if (my !== n) return fin();
+        if (i < files.length) return load(files[i]).then(play, () => next(i + 1));
+        if (wa) return WordAudio.get(text).then(play, tts);
+        tts();
+      };
+      if ((files.length || wa) && O.sound && Sfx.ac) next(0); else tts();
     });
   }
   /** Load a game's clips at the start, so they play straight away later. */

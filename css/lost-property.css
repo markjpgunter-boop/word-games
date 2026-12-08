@@ -67,3 +67,12 @@
 .sc-shop .awn{position:absolute;top:0;left:0;right:0;height:22%;background:repeating-linear-gradient(90deg,#fff 0 9%,transparent 9% 18%)}
 .sc-shop .sign{position:absolute;top:26%;left:50%;transform:translateX(-50%);font:900 calc(var(--u)*9)/1 var(--font-word);text-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.25)}
 .sc-shop .ex{position:absolute;bottom:6%;left:0;right:0;text-align:center;font:700 calc(var(--u)*2.2)/1.2 var(--font-word);opacity:.95}
+/* 9 Dec 2026: team colours shown big before the first round */
+.lp-colours{left:20%;right:4%;top:16%;height:46%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.5);z-index:8}
+.lp-ribbon{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);background:#fff;border-radius:var(--r,12px);padding:calc(var(--u)*1.2) calc(var(--u)*1.8) calc(var(--u)*1);box-shadow:0 calc(var(--u)*.45) 0 rgba(27,42,78,.35)}
+.lp-rosette{position:relative;display:block;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:radial-gradient(circle,var(--tc) 0 46%,#fff 47% 52%,var(--tc) 53%);box-shadow:0 0 0 calc(var(--u)*.35) rgba(0,0,0,.15)}
+.lp-rosette::before,.lp-rosette::after{content:'';position:absolute;top:78%;width:32%;height:62%;background:var(--tc);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);z-index:-1}
+.lp-rosette::before{left:18%;transform:rotate(14deg)}
+.lp-rosette::after{right:18%;transform:rotate(-14deg)}
+.lp-ribbon b{font:400 calc(var(--u)*2.6)/1 var(--font-title);color:#1b2a4e;margin-top:calc(var(--u)*3.4)}
+.lp-ribbon small{font:700 calc(var(--u)*2.2)/1 var(--font-word);color:var(--tc)}

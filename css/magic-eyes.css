@@ -14,3 +14,13 @@
 @keyframes me-fade { to { opacity: 0; transform: scale(.6); } }
 @keyframes me-puff { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(1.3); opacity: 0; } }
 .me-pic .pfill { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 9 Dec 2026: cards lower and a little smaller, so Bouncy stays clear of the banner at iPad size */
+.me-row { top: 32%; height: 44%; }
+.me-card { max-width: calc(var(--u) * 20); }
+.me-bob { transition: width .4s, height .4s; }
+.me-bob.big { width: calc(var(--u) * 16); height: calc(var(--u) * 16); z-index: 6; }
+/* "I see …!" sentence frame (option Chant) */
+.me-frame { position: absolute; left: 50%; top: 77.5%; transform: translateX(-50%); display: flex; align-items: center; gap: calc(var(--u) * 1); background: #fff; border: calc(var(--u) * .4) solid #1b2a4e; border-radius: 12px; padding: calc(var(--u) * .3) calc(var(--u) * 1.6); box-shadow: 0 calc(var(--u) * .35) 0 #1b2a4e; z-index: 4; }
+.me-frame b { font: calc(var(--u) * 3) 'Lilita One', sans-serif; color: #1b2a4e; white-space: nowrap; }
+.me-eye { display: block; width: calc(var(--u) * 5); }
+.me-eye svg { display: block; width: 100%; }

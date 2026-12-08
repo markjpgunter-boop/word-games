@@ -13,7 +13,7 @@ const BH_HIVE = { x: 26.5, y: 50 };   // the hive's door, % of the scene
 const BH_ANIMALS = { donkey: ['donkey', 'donkeys'], chick: ['chick', 'chicks'], swallow: ['swallow', 'swallows'], mice: ['mouse', 'mice'], butterfly: ['butterfly', 'butterflies'] };
 Object.assign(CK_VOICE_FILES, {
   'narrator|Here is the beehive. Where are the bees?': 'u4-bh-here-is-the-beehive', 'narrator|Buzz, buzz, buzz, buzz, buzz!': 'u4-bh-buzz',
-  'narrator|How many bees do you see?': 'u4-bh-how-many-bees'
+  'narrator|How many bees do you see?': 'u4-narrator-how-many-bees-do-you-see'   // 9 Dec 2026: was a name with no file
 });
 BH_NUM.forEach((n, i) => { CK_VOICE_FILES['narrator|' + n[0].toUpperCase() + n.slice(1)] = 'u4-num-' + (i + 1); });
 

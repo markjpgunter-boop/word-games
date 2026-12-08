@@ -9,7 +9,9 @@
       Mark taps ✓ and the narrator says it, each runner lighting up in turn.
    5. Between races (option): a comparison line-up from Marvin's Friends, one animal at a time:
       "The swallow is small. The butterfly is smaller. The bee is the smallest!"
-   Pictures: the "U8 · Marvin's friends" set (made see-through with sgCutout), Gemini race track. */
+   Pictures: the "U8 · Marvin's friends" set (made see-through with sgCutout), Gemini race track.
+   9 Dec 2026 (grammar games, Batch 1): during the race everyone runs on the spot and cheers "Faster! Faster!",
+   and with teams every team calls a prediction (a star in its colour; a point if it wins). */
 const RD_ART = { track: 'pics/race/track.webp' };
 /* lanes: y = where a runner's feet are (% of the scene); back lane first */
 const RD_LANES = [{ y: 72.5, s: 0.84, x0: 16, x1: 77 }, { y: 80, s: 0.92, x0: 12.5, x1: 79.5 }, { y: 87.5, s: 1, x0: 8.5, x1: 82.5 }];   // x0/x1 = start/finish (the lines are slanted)
@@ -73,13 +75,13 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
       c.later(() => c.sfx('pop'), i * 250);
       return r;
     });
-    st.pred = null;
+    st.pred = null; st.preds = [];
     await ckSleep(900); if (!alive(gen)) return;
     if (K.T) { if (K.T.turn < 0) K.T.setTurn(0); pickTeam(gen, 0); } else predict(gen);
   }
   /** Teams choose runners: "We want the tiger!" */
   function pickTeam(gen, n) {
-    if (n >= Math.min(K.T.n, 3)) return predict(gen);
+    if (n >= Math.min(K.T.n, 3)) return predictTeam(gen, 0);
     const t = (K.T.turn < 0 ? 0 : K.T.turn);
     K.banner(K.whoAt(t) + 'It\'s our turn! “We want the …!” <small>Tap their runner.</small>');
     const free = st.runners.filter(r => r.team < 0);
@@ -97,6 +99,19 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
     const hs = list.map(r => { const f = e => { e.preventDefault(); fn(r); }; r.el.classList.add('tap'); r.el.addEventListener('pointerdown', f); return [r, f]; });
     return () => hs.forEach(([r, f]) => { r.el.classList.remove('tap'); r.el.removeEventListener('pointerdown', f); });
   }
+  /** Teams: every team calls a prediction. "The tiger is first!" (Mark taps it; a star in the team's colour.) */
+  function predictTeam(gen, j) {
+    if (j >= K.T.n) return ready(gen);
+    const t = ((K.T.turn < 0 ? 0 : K.T.turn) + j) % K.T.n;
+    K.banner(K.whoAt(t) + 'Who will win? “The … is first!” <small>Tap the one they say.</small>');
+    const off = arm(st.runners, r => {
+      off(); st.preds.push({ team: t, r }); r.el.classList.add('pred');
+      r.el.append(h('b', { class: 'rd-star t', style: 'background:' + K.T.cols[t] + ';left:' + (60 + st.preds.length * 14) + '%' }, '★'));
+      c.sfx('select');
+      predictTeam(gen, j + 1);
+    });
+    ckCtl(K, { skip: () => { off(); predictTeam(gen, j + 1); }, mid: [gsBtn('Model', 'rd-model', () => ChunkVoice.say('narrator', 'The ' + st.runners[2].name + ' is first.'))] });
+  }
   function predict(gen) {
     K.banner('Who will win? “The … is first!” <small>Tap the one the class says.</small>');
     const off = arm(st.runners, r => {
@@ -110,7 +125,8 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
     if (K.ctl) { K.ctl.remove(); K.ctl = null; }
     st.runners.forEach(r => r.el.classList.add('set'));
     await ChunkVoice.say('narrator', 'Ready, steady, go!'); if (!alive(gen)) return;
-    c.sfx('whistle'); if (K.ban) { K.ban.remove(); K.ban = null; }
+    c.sfx('whistle');
+    K.banner('Everyone, run on the spot! “Faster! Faster!”');
     race(gen);
   }
   function race(gen) {
@@ -165,6 +181,8 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
     // points: the winner's team; the class for a right prediction
     if (K.T && fo[0].team >= 0) { K.pointTo(fo[0].team, 2); }
     if (st.pred && st.pred === fo[0]) { c.sfx('win'); if (!K.T) c.addScore(10); }
+    st.goodTeams = st.preds.filter(p => p.r === fo[0]).map(p => p.team);
+    if (st.goodTeams.length) { c.sfx('win'); st.goodTeams.forEach(t => K.pointTo(t, 1)); }
     const line = fo.map((r, i) => 'The ' + r.name + ' is ' + RD_PLACE[i] + '.');
     K.banner((photo ? '<b>Photo finish!</b> ' : '') + 'Say the order! <small>first · next · last</small>');
     ckCtl(K, { ok: () => say(gen, line), skip: () => say(gen, line), mid: [gsBtn('Model', 'rd-model', () => say(gen, line, true))] });
@@ -182,6 +200,7 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
     }
     if (modelOnly) return;
     if (st.pred) K.banner(st.pred === fo[0] ? '★ Good guess! The ' + fo[0].name + ' is first!' : '“' + line.join(' ') + '”');
+    else if (st.goodTeams && st.goodTeams.length) K.banner('★ Good guess, ' + st.goodTeams.map(t => K.whoAt(t).trim()).join(' ') + '! The ' + fo[0].name + ' is first!');
     const more = st.r < st.rounds, cmp = c.g.compare !== 'off' && more;
     ckCtl(K, { okLabel: more ? (cmp ? '▶ Next' : '▶ Next race') : '✓ Finish', ok: () => cmp ? lineUpCompare() : lineUp() });
   }
