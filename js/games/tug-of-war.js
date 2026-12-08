@@ -58,7 +58,7 @@ Games.register((() => {
     }
   }
   return {
-    id: 'tug', name: 'Tug of war', icon: '🪢', minItems: 3, allItems: true, noScore: true,
+    id: 'tug', teamTricks: false, name: 'Tug of war', icon: '🪢', minItems: 3, allItems: true, noScore: true,
     blurb: 'Two teams, one question, one half of the screen each. Every right answer pulls the rope your way!',
     usable: hasVisual,
     options: [

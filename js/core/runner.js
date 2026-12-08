@@ -39,7 +39,10 @@ const Runner = (() => {
         run.raf = requestAnimationFrame(step);
       },
       addScore(n) { run.score += n; const el = $('#g-score'); el.textContent = '★ ' + run.score; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); },
-      progress(i, n) { $('#g-progress').textContent = i + ' / ' + n; },
+      progress(i, n) {
+        $('#g-progress').textContent = i + ' / ' + n;
+        if (run.teams && run.teams.round && game.teamTricks !== false) { const ev = run.teams.round(i, n); if (ev.double || ev.hide) teamFlash(ev); }
+      },
       record(item, correct, note) { run.results.set(item.id, { correct, note }); },
       sfx: name => Sfx.play(name),
       say: it => Speech.say(norm(it.word)),
@@ -86,6 +89,12 @@ const Runner = (() => {
     clearInterval(run.iv); run.timeouts.forEach(clearTimeout); cancelAnimationFrame(run.raf);
     try { run.game.destroy(); } catch (e) { /* ignore */ }
     stage.innerHTML = ''; Speech.stop();
+  }
+  /** "Double points!" / "Secret scores!" across the middle of the screen for two seconds. */
+  function teamFlash(ev) {
+    const el = h('div', { class: 'tm-flash' }, ev.double && h('b', null, 'Double points!'), ev.hide && h('b', { class: 'sec' }, 'Secret scores!'));
+    stage.append(el); Sfx.play('magic');
+    setTimeout(() => el.remove(), 2300);
   }
   function finish(reason) {
     const run = cur; if (!run) return;

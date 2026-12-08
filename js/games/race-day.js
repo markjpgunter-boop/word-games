@@ -237,7 +237,7 @@ function place(r) { const L = RD_LANES[r.lane]; r.el.style.left = (L.x0 + (L.x1 
     ckCtl(K, { okLabel: '✓ Finish', ok: () => c.finish(), mid: [gsBtn('↺ Again', 'rd-again', () => { st.r = 0; lineUp(); })] });
   }
   return {
-    id: 'race', name: 'Race day', icon: '🏁', minItems: 1, noTimer: true, noScore: true, gsFrom: 8,
+    id: 'race', teamTricks: false, name: 'Race day', icon: '🏁', minItems: 1, noTimer: true, noScore: true, gsFrom: 8,
     blurb: 'Marvin\'s friends race! "The tiger is first. The kangaroo is next. The bear is last." Between races: "The bear is fast. The kangaroo is faster. The tiger is the fastest!"',
     usable: () => true,
     options: [

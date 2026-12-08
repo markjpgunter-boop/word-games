@@ -31,7 +31,7 @@ Games.register((() => {
     }
   }
   return {
-    id: 'pairs', name: 'Memory pairs', icon: '🃏', minItems: 3, allItems: true, noScore: true, listAnswered: true,
+    id: 'pairs', teamTricks: false, name: 'Memory pairs', icon: '🃏', minItems: 3, allItems: true, noScore: true, listAnswered: true,
     usable: hasPic,
     blurb: 'Turn over two cards. Find the pairs! Play as a class or in teams.',
     options: [

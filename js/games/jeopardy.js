@@ -92,7 +92,7 @@ Games.register((() => {
     if (k === 'spell' && !p && !clue) c.say(it);
   }
   return {
-    id: 'jeopardy', name: 'Jeopardy board', icon: '💯', minItems: 5, allItems: true, noScore: true,
+    id: 'jeopardy', teamTricks: false, name: 'Jeopardy board', icon: '💯', minItems: 5, allItems: true, noScore: true,
     blurb: 'Pick a category and a number of points. Bigger numbers are harder questions. Most points wins!',
     options: [{ key: 'cats', label: 'Categories', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' }],
     hubExtra(set, rerender) {

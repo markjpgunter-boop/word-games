@@ -77,3 +77,10 @@
 #confetti i{position:absolute;top:-6%;width:.7rem;height:1.1rem;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(700deg)}}
 @keyframes shrink{to{transform:scaleX(0)}}
+/* Scoreboard tricks (9 Dec 2026): double points near the end, secret scores in the last round(s) */
+.tm-bar.x2 .tm-score::after{content:'×2';display:inline-block;margin-left:.25em;padding:.05em .3em;border-radius:.4em;background:#ffd23f;color:#1b1300;font-size:.42em;vertical-align:.55em}
+.tm-chip.hid .tm-score{border-radius:.25em;background:repeating-linear-gradient(135deg,rgba(255,255,255,.38) 0 .18em,rgba(255,255,255,.08) .18em .36em)}
+.tm-flash{position:absolute;left:50%;top:42%;z-index:60;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.15);pointer-events:none;animation:tmFlash 2.3s ease-in-out forwards}
+.tm-flash b{background:#ffd23f;color:#1b1300;border-radius:calc(var(--su)*.3);padding:.15em .7em;font:400 calc(var(--su)*1.1)/1.15 var(--font-title);box-shadow:0 calc(var(--su)*.1) 0 rgba(0,0,0,.25);white-space:nowrap}
+.tm-flash b.sec{background:#1b2a4e;color:#fff}
+@keyframes tmFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}

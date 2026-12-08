@@ -140,6 +140,8 @@ const Hub = {
       Speech.ok && seg('Speak the word', [['off', 'Off'], ['en-GB', 'British voice'], ['en-US', 'American voice']], O.speak, set1('speak')),
       h('h2', { style: 'margin-top:1rem' }, 'Teams (for team games)'),
       seg('Number of teams', [[2, '2'], [3, '3'], [4, '4']], O.teamCount, set1('teamCount', true)),
+      seg('Double points near the end', [['on', 'On'], ['off', 'Off']], O.teamDouble || 'on', set1('teamDouble')),
+      seg('Secret scores in the last round', [['on', 'On'], ['off', 'Off']], O.teamHide || 'on', set1('teamHide')),
       h('div', { class: 'opt' }, h('span', { class: 'opt-l' }, 'Team names'),
         h('div', { class: 'team-names' }, TEAM_COLS.slice(0, clamp(+O.teamCount || 2, 2, 4)).map((col, i) =>
           h('input', { class: 'inp team-inp', type: 'text', value: O.teamNames[i] || '', placeholder: TEAM_DEFAULT[i], maxlength: '16', autocomplete: 'off', style: '--tc:' + col,

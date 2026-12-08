@@ -117,7 +117,7 @@ Games.register((() => {
   }
 
   return {
-    id: 'snap', name: 'Spinner Snap', icon: '🎰', minItems: 2, noScore: true, noTimer: true, usable: hasPic,
+    id: 'snap', teamTricks: false, name: 'Spinner Snap', icon: '🎰', minItems: 2, noScore: true, noTimer: true, usable: hasPic,
     blurb: 'Two spinners stop (by themselves, or tap to stop them). Same picture? Shout "Snap!" Fastest team gets the point.',
     options: [
       { key: 'stop', label: 'Stop', choices: [['auto', 'By itself'], ['tap', 'Tap to stop']], def: 'auto' },

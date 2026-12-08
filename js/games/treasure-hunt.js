@@ -916,7 +916,7 @@ Games.register((() => {
   }
 
   return {
-    id: 'treasure', name: 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
+    id: 'treasure', teamTricks: false, name: 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
     blurb: 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm) comes closer!',
     options: [
       { key: 'map', label: 'Map', choices: [['island', '🏝️ Pirate island'], ['snow', '❄️ Snowy village']], def: 'island' },

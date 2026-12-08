@@ -44,7 +44,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 
 `Games.register` fields: `id, name, icon, blurb` (hub text) · `minItems` · `usable(item)` · `options: [{key, label,
 choices: [[value, label], …], def, show}]` (optional `show(go)`: the option appears in the hub panel only when it
-returns true, e.g. options for one game mode; the panel redraws when any option changes) · `allItems` · `noTimer` · `noScore` · `listAnswered` · `gsFrom` ·
+returns true, e.g. options for one game mode; the panel redraws when any option changes) · `allItems` · `teamTricks: false` (no double points or secret scores: for games whose score is a board, a race or a rope; the tricks live in `makeTeams().round(i, n)`, called by `ctx.progress`, settings `O.teamDouble` / `O.teamHide`) · `noTimer` · `noScore` · `listAnswered` · `gsFrom` ·
 `hubExtra(set, rerender)` · `init(ctx)` (build the DOM in `ctx.stage`) · `start()` · `destroy()` · `print(p)`
 (optional, returns `{sheet, key, instruction}`).
 

@@ -12,7 +12,8 @@ const rnd = n => Math.floor(Math.random() * n);
 
 /** Team state + scoreboard element.
     T.el            scoreboard DOM (each team: [−] name score [+]) – the game places it
-    T.add(i, pts)   give points (the +/- buttons call this with manual = true)
+    T.add(i, pts)   give points (the +/- buttons call this with manual = true; other points are doubled near the end)
+    T.round(i, n)   scoreboard tricks, called by ctx.progress (double points, secret scores)
     T.setTurn(i) / T.nextTurn()   highlight whose turn it is
     T.awardRow(pts, cb)           row of "Team A +pts ... No points" buttons
     T.onChange(i, pts, manual)    optional hook (Tug of war moves the rope with it)
@@ -31,12 +32,25 @@ function makeTeams(n, opt) {
     const el = h('div', { class: 'tm-chip', style: '--tc:' + T.cols[i] }, btn('−', -1), h('span', { class: 'tm-name' }, nm), score, btn('+', 1));
     chips.push({ el, score }); T.el.append(el);
   });
-  T.render = () => chips.forEach((c, i) => { c.score.textContent = T.scores[i]; c.el.classList.toggle('turn', i === T.turn); });
+  T.mult = 1; T.hidden = false;
+  T.render = () => chips.forEach((c, i) => { c.score.textContent = T.hidden ? '?' : T.scores[i]; c.el.classList.toggle('turn', i === T.turn); c.el.classList.toggle('hid', T.hidden); });
   T.add = (i, pts, manual) => {
+    if (!manual && pts > 0) pts *= T.mult;   // double points near the end (the +/- buttons stay exact)
     T.scores[i] = Math.max(T.min, T.scores[i] + pts); T.render();
     const s = chips[i].score; s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
     if (manual) Sfx.play(pts > 0 ? 'place' : 'back');
     if (T.onChange) T.onChange(i, pts, !!manual);
+  };
+  /** Scoreboard tricks (Settings → Teams, 9 Dec 2026, from Kahoot's Team Tiles): points count double in the last
+      third of the rounds, and the scores turn into "?" for the last round or two, so no team gives up; the
+      results screen shows them. ctx.progress(i, n) calls this; it returns what has just switched on. */
+  T.round = (i, n) => {
+    const dbl = O.teamDouble !== 'off' && n >= 3 && i > n * 2 / 3;
+    const hide = O.teamHide !== 'off' && n >= 4 && i >= (n >= 6 ? n - 1 : n);
+    const ev = { double: dbl && T.mult === 1, hide: hide && !T.hidden };
+    T.mult = dbl ? 2 : 1; T.hidden = hide;
+    T.el.classList.toggle('x2', dbl); T.render();
+    return ev;
   };
   T.setTurn = i => { T.turn = i; T.el.classList.add('turns'); T.render(); };
   T.nextTurn = () => T.setTurn((T.turn + 1) % n);

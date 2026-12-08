@@ -1,10 +1,11 @@
 /* Hungry Crocodile (js/games/hungry-crocodile.js) */
-.hc-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.14);padding:calc(var(--su)*.2)}
-.hc-top-row{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--su)*.5)}
-.hc-hint{flex:none;height:100%;aspect-ratio:1;max-width:38%;background:#fff;border-radius:var(--r,12px);padding:2%;display:flex;align-items:center;justify-content:center}
+.hc-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--su)*.14);padding:calc(var(--su)*.2)}
+.hc-top-row{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--su)*.45)}
+.hc-hint{flex:none;background:#fff;border-radius:var(--r,12px);padding:1.5%;display:flex;align-items:center;justify-content:center}
+.hc-col{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--su)*.22)}
 .hc-hint .pfill{width:100%;height:100%}
 .hc-clue{font-size:calc(var(--su)*.42)}
-.hc-word{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:calc(var(--su)*.1) 0;max-width:60%}
+.hc-word{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:calc(var(--su)*.1) 0;max-width:100%}
 .hc-grp{display:flex;gap:calc(var(--su)*.1)}
 .hc-gap{width:calc(var(--su)*.45)}
 .hc-slot{min-width:calc(var(--su)*.75);height:calc(var(--su)*1.05);border-bottom:calc(var(--su)*.09) solid var(--ink);display:flex;align-items:flex-end;justify-content:center;font:700 calc(var(--su)*.9)/1 var(--font-word);color:var(--ink);padding-bottom:.06em}
@@ -13,7 +14,7 @@
 .hc-slot.in{animation:hcpop .3s}
 .hc-slot.shown{color:#e23d4f}
 @keyframes hcpop{40%{transform:translateY(-18%) scale(1.15)}}
-.hc-river{flex:none;width:100%;max-width:calc(var(--su)*14);border-radius:var(--r,12px);overflow:hidden;line-height:0}
+.hc-river{flex:none;border-radius:var(--r,12px);overflow:hidden;line-height:0}
 .hc-scene{width:100%;height:auto;display:block}
 .hc-kid{transition:transform .38s cubic-bezier(.3,1.2,.5,1)}
 .hc-kid.quick{transition:none}
@@ -31,16 +32,20 @@
 .hc-croc.snap .hc-jaw{animation:hcsnap .6s ease-in-out}
 @keyframes hclunge{40%{transform:translateX(-70px)}100%{transform:none}}
 @keyframes hcsnap{0%{transform:rotate(-30deg)}35%{transform:rotate(-38deg)}55%{transform:rotate(0)}100%{transform:rotate(0)}}
-.hc-keys{flex:none;display:flex;flex-direction:column;gap:calc(var(--su)*.1);align-items:center}
-.hc-row{display:flex;gap:calc(var(--su)*.1)}
-.hc-key{width:calc(var(--su)*.82);height:calc(var(--su)*.82);border:0;border-radius:var(--r,12px);background:var(--panel);color:var(--ink);font:700 calc(var(--su)*.48)/1 var(--font-word);box-shadow:0 var(--press,4px) 0 var(--line)}
+.hc-bottom{flex:none;position:relative;display:flex;justify-content:center;align-items:flex-end}
+.hc-keys{flex:none;display:flex;flex-direction:column;gap:var(--hg,8px);align-items:center}
+.hc-row{display:flex;gap:var(--hg,8px)}
+.hc-key{width:var(--hk,60px);height:var(--hk,60px);padding:0;border:0;border-radius:calc(var(--hk,60px)*.16);background:var(--panel);color:var(--ink);font:700 calc(var(--hk,60px)*.6)/1 var(--font-word);box-shadow:0 var(--press,4px) 0 var(--line);touch-action:manipulation}
+.hc-corner{position:absolute;bottom:0;display:flex;gap:calc(var(--su)*.2);z-index:5}
+.hc-corner.l{left:0}.hc-corner.r{right:0}
+.hc-corner.t{top:calc(var(--su)*.2);right:calc(var(--su)*.2);bottom:auto}
+.hc-corner.t .g-btn{font-size:calc(var(--su)*.32);min-height:calc(var(--su)*.7);opacity:.9}
+.hc-wrap.narrow .hc-corner.l,.hc-wrap.narrow .hc-corner.r{bottom:calc(100% + var(--hg,8px))}
 .hc-key:active{transform:translateY(2px)}
 .hc-key.good{background:#159443;color:#fff;box-shadow:none}
 .hc-key.bad{background:#e23d4f;color:#fff;box-shadow:none}
 .hc-key[disabled]{opacity:.55}
 .hc-key.good[disabled],.hc-key.bad[disabled]{opacity:1}
-.hc-btns{min-height:calc(var(--su)*.95)}
 /* Gemini pictures (8 Dec 2026) */
-.hc-river{max-width:calc(var(--su)*15)}
 .hc-stone.on{filter:brightness(1.15) drop-shadow(0 0 4px #fff)}
 .hc-croc.sleep .hc-body{animation:none}

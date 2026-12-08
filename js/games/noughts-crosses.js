@@ -81,7 +81,7 @@ Games.register((() => {
   }
 
   return {
-    id: 'noughts', name: 'Noughts & Crosses', icon: '⭕', minItems: 3, noScore: true, noTimer: true, usable: hasVisual,
+    id: 'noughts', teamTricks: false, name: 'Noughts & Crosses', icon: '⭕', minItems: 3, noScore: true, noTimer: true, usable: hasVisual,
     blurb: 'Two teams. Pick a square, say the word, get your X or O. Three in a row wins!',
     options: [
       { key: 'show', label: 'Squares', choices: [['pic', 'Pictures'], ['letter', 'First letter + clue']], def: 'pic' }

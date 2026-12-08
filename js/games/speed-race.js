@@ -104,7 +104,7 @@ Games.register((() => {
     } else { st.msg.textContent = w + '!'; setBtns(nextBtn()); }
   }
   return {
-    id: 'speed', name: 'Speed race', icon: '🏎️', minItems: 2, noScore: true, listAnswered: true,
+    id: 'speed', teamTricks: false, name: 'Speed race', icon: '🏎️', minItems: 2, noScore: true, listAnswered: true,
     usable: hasPic,
     blurb: 'A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.',
     options: [
