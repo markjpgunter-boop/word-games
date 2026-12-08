@@ -56,6 +56,8 @@ function sgShadow(it, level) {
 
 
 /* ----- U4 skin: THE OWL ----- an owl with binoculars on a fence. "Can you see a crow?" */
+/* Gemini owl (8 Dec 2026): look = binoculars up, side, no = shaking head, happy */
+const OWL_ART = { look: 'pics/owl/look.webp', side: 'pics/owl/side.webp', no: 'pics/owl/no.webp', happy: 'pics/owl/happy.webp', farm: 'pics/owl/farm.webp' };
 const OWL_LOOK = '<svg viewBox="0 0 100 50" aria-hidden="true"><g stroke="#1b2a4e" stroke-width="4"><rect x="6" y="10" width="36" height="34" rx="14" fill="#3a3f55"/><rect x="58" y="10" width="36" height="34" rx="14" fill="#3a3f55"/><rect x="40" y="18" width="20" height="12" rx="4" fill="#3a3f55"/></g><circle cx="24" cy="27" r="10" fill="#9fd8ff"/><circle cx="76" cy="27" r="10" fill="#9fd8ff"/><circle cx="20" cy="23" r="3" fill="#fff"/><circle cx="72" cy="23" r="3" fill="#fff"/></svg>';
 const owlArticle = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 /** "black crow" from the Yes, I Can! clue, otherwise just the word */
@@ -123,6 +125,14 @@ const SG_SKINS = {
     },
     build(K, st) {
       K.scene.classList.add('sg-scene', 'ow-scene');
+      K.scene.style.backgroundImage = 'url(' + OWL_ART.farm + ')';
+      st.owlImg = h('img', { class: 'ow-img', alt: '', src: OWL_ART.look });
+      st.view = h('div', { class: 'ow-view' }, st.real = h('div', { class: 'ow-real' }));
+      st.owl = h('div', { class: 'ow-owl g' }, st.owlImg);
+      st.stage = K.at(h('div', { class: 'ow-stage' }, st.owl, st.view), 0, 0, 100, 62);
+      K.scene.append(st.stage);
+      st.owlPose = k => { st.owlImg.src = OWL_ART[k]; };
+      return;
       const op = owlPic();
       st.view = h('div', { class: 'ow-view' }, h('div', { class: 'ow-lens l' }), h('div', { class: 'ow-lens r' }), st.real = h('div', { class: 'ow-real' }));
       const bino = h('div', { class: 'ow-bino' }); bino.innerHTML = OWL_LOOK;
@@ -132,7 +142,9 @@ const SG_SKINS = {
       st.stage = K.at(h('div', { class: 'ow-stage' }, h('div', { class: 'ow-fence' }), st.owl, st.view), 0, 0, 100, 62);
       K.scene.append(st.stage);
     },
-    async prepare(st) { st.real.innerHTML = ''; st.real.append(pic(st.secret)); },
+    async prepare(st) { st.real.innerHTML = ''; st.real.append(pic(st.secret)); st.owlPose && st.owlPose('look'); },
+    onNo(st) { if (st.owlPose) { st.owlPose('no'); clearTimeout(st.poseT); st.poseT = setTimeout(() => st && !st.done && st.owlPose && st.owlPose('look'), 2200); } },
+    onYes(st) { if (st.owlPose) { clearTimeout(st.poseT); st.owlPose('happy'); } },
     no: () => [Math.random() < 0.5 ? 'No, I can\'t.' : 'No, I cannot!', 'Look again!'],
     yes: it => 'Yes, I can! I can see ' + owlArticle(owlName(it)) + '!'
   }
@@ -171,7 +183,7 @@ function makeSecretGuess(SK) {
     st.tries++;
     if (it === st.secret) return reveal(true);
     b.classList.add('out'); c.record(it, false); c.sfx('pass');
-    st.stage.classList.remove('wiggle'); void st.stage.offsetWidth; st.stage.classList.add('wiggle');
+    st.stage.classList.remove('wiggle'); void st.stage.offsetWidth; st.stage.classList.add('wiggle'); if (SK.onNo) SK.onNo(st);
     const lines = SK.no(), gen = st.gen;
     K.banner(lines.map(l => '“' + l + '”').join(' '));
     for (const l of lines) { await ChunkVoice.say(SK.who, l); if (!st || st.done || gen !== st.gen) return; }
@@ -180,7 +192,7 @@ function makeSecretGuess(SK) {
   async function reveal(won) {
     if (st.done) return; st.done = true;
     const gen = st.gen, line = SK.yes(st.secret);
-    st.stage.classList.add('open');
+    st.stage.classList.add('open'); if (SK.onYes) SK.onYes(st);
     st.row.querySelectorAll('.sg-card').forEach((b, i) => b.classList.add(st.cards[i] === st.secret ? 'win' : 'out'));
     c.sfx(won ? 'win' : 'open'); c.record(st.secret, won && st.tries <= 1);
     if (won) K.point(Math.max(1, 4 - st.tries));
