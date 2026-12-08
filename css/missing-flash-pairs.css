@@ -55,6 +55,9 @@
 .sr-track.sr-farm{background-size:cover;background-position:center 75%;font-size:calc(var(--su)*.3)}
 .sr-farm .sr-run{z-index:2}
 .sr-ride.sr-trailer{left:2%;top:auto;bottom:18%;width:36%;height:58%}
+.sr-ride.sr-port{left:48%;top:18.5%;bottom:auto;width:30%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 calc(var(--su)*.12) #8a96a8,0 0 0 calc(var(--su)*.2) #1b2a4e}
+.sr-ride.sr-deck{left:6%;top:auto;bottom:29%;width:38%;height:40%}
+.sr-track.sr-space{background-position:center}
 .sr-ride.sr-sled{left:17%;top:auto;bottom:31%;width:52%;height:58%}
 .mp-card{position:relative;width:var(--cs);height:var(--cs);border:0;padding:0;background:transparent;-webkit-perspective:800px;perspective:800px;touch-action:manipulation}
 .mp-in{position:absolute;top:0;left:0;right:0;bottom:0;transition:transform .35s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}

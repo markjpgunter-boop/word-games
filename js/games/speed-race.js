@@ -6,7 +6,11 @@ const SR_THEMES = {
   winter: { bg: "pics/speed-race/winter-bg.webp",
     carrier: "pics/speed-race/winter-carrier.webp" },
   farm: { bg: "pics/speed-race/farm-bg.webp",
-    carrier: "pics/speed-race/farm-carrier.webp" }
+    carrier: "pics/speed-race/farm-carrier.webp", w: 1.9, h: 1.4, ride: 'sr-trailer' },
+  space: { bg: "pics/speed-race/space-bg.webp",
+    carrier: "pics/speed-race/space-carrier.webp", w: 2.2, h: 1.05, ride: 'sr-port', front: true },
+  ocean: { bg: "pics/speed-race/ocean-bg.webp",
+    carrier: "pics/speed-race/ocean-carrier.webp", w: 1.5, h: 1.5, ride: 'sr-deck' }
 };
 
 /* ---------- 12l2. SPEED RACE ---------- */
@@ -20,18 +24,18 @@ Games.register((() => {
   const ptxt = n => n + (n === 1 ? ' point' : ' points');
   const xmas = () => c && c.g.theme === 'xmas';
   const winter = () => c && c.g.theme === 'winter';
-  const farm = () => c && c.g.theme === 'farm';
+  const ride = () => c && SR_THEMES[c.g.theme] && SR_THEMES[c.g.theme].ride ? SR_THEMES[c.g.theme] : null;   // farm, space, ocean
   function layout() {
     if (!st) return; const s = Math.floor(st.track.clientHeight * 0.45);
     if (xmas()) { st.runner.style.width = Math.round(s * 1.6) + 'px'; st.runner.style.height = Math.round(s * 1.35) + 'px'; }   // picture riding in the sleigh
-    else if (farm()) { st.runner.style.width = Math.round(s * 1.9) + 'px'; st.runner.style.height = Math.round(s * 1.4) + 'px'; }   // picture riding in the tractor's trailer
+    else if (ride()) { const R = ride(); st.runner.style.width = Math.round(s * R.w) + 'px'; st.runner.style.height = Math.round(s * R.h) + 'px'; }   // picture in the trailer / rocket window / boat
     else if (winter()) { st.runner.style.width = Math.round(s * 1.5) + 'px'; st.runner.style.height = Math.round(s * 1.3) + 'px'; }   // picture riding on the sledge
     else st.runner.style.width = st.runner.style.height = s + 'px';
   }
   /** What races across: the picture, or the picture in Santa's sleigh. */
   function fillRunner(it) {
     st.runner.innerHTML = '';
-    if (farm()) return st.runner.append(h('div', { class: 'sr-ride sr-trailer' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.farm.carrier, alt: '' }));
+    if (ride()) { const R = ride(), box = h('div', { class: 'sr-ride ' + R.ride }, pic(it, 'pfill sr-pic')), car = h('img', { class: 'sr-carrier', src: R.carrier, alt: '' }); return R.front ? st.runner.append(car, box) : st.runner.append(box, car); }
     if (winter()) return st.runner.append(h('div', { class: 'sr-ride sr-sled' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.winter.carrier, alt: '' }));
     if (!xmas()) return st.runner.append(pic(it, 'pfill sr-pic'));
     st.runner.append(h('div', { class: 'sr-ride' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.xmas.carrier, alt: '' }));
@@ -49,6 +53,7 @@ Games.register((() => {
     const x0 = -sz - 20, x1 = W + 20, span = Math.max(0, H - st.runner.offsetHeight);
     let y = span / 2;
     if (randomY && span > 10) { y = Math.random() * span; for (let k = 0; k < 8 && st.lastY != null && Math.abs(y - st.lastY) < span * 0.28; k++) y = Math.random() * span; }
+    if (c.g.theme === 'ocean' || c.g.theme === 'farm') y = span * (0.55 + (randomY ? Math.random() * 0.45 : 0.3));   // on the water / road
     st.lastY = y;
     st.runner.style.transform = 'translate3d(' + Math.round(x0) + 'px,' + Math.round(y) + 'px,0)';
     st.runner.style.visibility = 'visible'; c.sfx('place');
@@ -108,7 +113,7 @@ Games.register((() => {
       { key: 'choices', label: 'Two words', choices: [['on', 'Show'], ['off', 'Hide']], def: 'on' },
       { key: 'teams', label: 'Teams', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'points', label: 'Points', choices: [['scaled', '3 · 2 · 1'], ['flat', '1 each time']], def: 'scaled' },
-      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas 🎄'], ['winter', 'Winter ⛄'], ['farm', 'Farm']], def: 'plain' },
+      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas 🎄'], ['winter', 'Winter ⛄'], ['farm', 'Farm'], ['space', 'Space'], ['ocean', 'Ocean']], def: 'plain' },
       { key: 'music', label: 'Christmas music', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
     ],
     init(ctx) {
@@ -123,7 +128,7 @@ Games.register((() => {
       st.btns = h('div', { class: 'wc-btns' });
       const wrap = h('div', { class: 'wc-wrap' + (T ? ' in-tm' : '') }, st.msg, st.track, st.choices, st.btns);
       c.stage.append(T ? h('div', { class: 'tm-wrap' }, T.el, wrap) : wrap);
-      if (farm()) { st.track.classList.add('sr-farm'); st.track.style.backgroundImage = 'url(' + SR_THEMES.farm.bg + ')'; }
+      if (ride()) { st.track.classList.add('sr-farm', 'sr-' + c.g.theme); st.track.style.backgroundImage = 'url(' + ride().bg + ')'; }
       if (xmas() || winter()) {
         const th = c.g.theme; st.track.classList.add('sr-' + th); st.track.style.backgroundImage = 'url(' + SR_THEMES[th].bg + ')';
         for (let i = 0; i < 36; i++) { const s = 0.4 + Math.random() * 0.8; st.track.prepend(h('i', { class: 'sr-flake', style: 'left:' + rnd(100) + '%;width:' + s + 'em;height:' + s + 'em;animation-delay:' + (-Math.random() * 7).toFixed(2) + 's;animation-duration:' + (5 + Math.random() * 4).toFixed(2) + 's' })); }
