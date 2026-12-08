@@ -20,7 +20,8 @@ Object.assign(CK_VOICE_FILES, {
 /* How each picture is said in the chant (the word in the set is shorter for some) */
 const SG_PHRASE = { 'father on his tractor': 'watching Father on his tractor' };
 const sgPhrase = it => { const w = norm(it.word); return SG_PHRASE[w.toLowerCase()] || w; };
-const sgIsAction = it => /^[a-z]+ing\b/i.test(sgPhrase(it));
+const SG_NOT_ACTION = ['swimming pool', 'building', 'ceiling', 'king', 'ring', 'string', 'spring', 'wing', 'swing', 'morning', 'evening'];
+const sgIsAction = it => { const p = sgPhrase(it); return /^[a-z]+ing\b/i.test(p) && !SG_NOT_ACTION.includes(p.toLowerCase()); };
 
 /** A shadow-theatre version of a picture: dark shapes on the lamp-lit curtain.
     level: easy = sharp outlines, normal = soft shadow, hard = blurry shadow. Pure JS (no canvas filters: older iPads). */
@@ -59,6 +60,8 @@ function sgShadow(it, level) {
 /* Gemini owl (8 Dec 2026): look = binoculars up, side, no = shaking head, happy */
 const OWL_ART = { look: 'pics/owl/look.webp', side: 'pics/owl/side.webp', no: 'pics/owl/no.webp', happy: 'pics/owl/happy.webp', farm: 'pics/owl/farm.webp' };
 const OWL_LOOK = '<svg viewBox="0 0 100 50" aria-hidden="true"><g stroke="#1b2a4e" stroke-width="4"><rect x="6" y="10" width="36" height="34" rx="14" fill="#3a3f55"/><rect x="58" y="10" width="36" height="34" rx="14" fill="#3a3f55"/><rect x="40" y="18" width="20" height="12" rx="4" fill="#3a3f55"/></g><circle cx="24" cy="27" r="10" fill="#9fd8ff"/><circle cx="76" cy="27" r="10" fill="#9fd8ff"/><circle cx="20" cy="23" r="3" fill="#fff"/><circle cx="72" cy="23" r="3" fill="#fff"/></svg>';
+/* Words the owl can't "see a …" (actions, numbers, mass nouns, plurals): left out of its pool. */
+const OWL_NOT = new Set(['water', 'milk', 'corn', 'hop', 'dance', 'buzz', 'pull', 'push', 'run', 'walk', 'take a step', 'turn around', 'make a line', 'sit down', 'touch the floor', 'stand up tall', 'one', 'two', 'three', 'four', 'five', 'rain', 'sky', 'stop', 'green', 'blocks', 'mice', 'cats', 'owl']);
 const owlArticle = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 /** "black crow" from the Yes, I Can! clue, otherwise just the word */
 const owlName = it => { const cl = norm(it.clue || '').toLowerCase(), w = norm(it.word).toLowerCase(); return cl && cl.split(' ').length <= 3 && cl.endsWith(w) ? cl : norm(it.word); };
@@ -119,7 +122,7 @@ const SG_SKINS = {
     ask: 'Can you see a …?',
     model: ['model', 'Can you see a crow?'],
     pool(c) {
-      let items = c.items.filter(it => it.image && norm(it.word).toLowerCase() !== 'owl' && norm(it.word).split(' ').length <= 3);
+      let items = c.items.filter(it => it.image && !OWL_NOT.has(norm(it.word).toLowerCase()) && norm(it.word).split(' ').length <= 3);
       if (items.length < 3) { const s = (APP.sets || []).find(s => /Yes, I Can/i.test(s.title || '')); if (s) items = validItems(s).filter(it => it.image); }
       return items;
     },
@@ -217,7 +220,7 @@ function makeSecretGuess(SK) {
       { key: 'teams', label: 'Teams take turns', choices: [['off', 'Off (whole class)'], ['2', '2 teams'], ['3', '3 teams']], def: '2' }
     ],
     init(ctx) { c = ctx; K = gKit(c); st = { gen: 0, r: 0, rounds: +c.g.rounds || 6 }; build(); },
-    start() { K.banner(SK.intro); ckCtl(K, { okLabel: '▶ Start', ok: () => round() }); },
+    start() { K.banner(SK.intro); ckCtl(K, { okLabel: '▶ Start', ok: () => { ChunkVoice.preload(SK.who === 'owl' ? 'u4-owl' : 'u8-gorillas'); round(); } }); },
     destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };
 }

@@ -22,6 +22,9 @@ const CK_VOICE_FILES = {
   'horse|Neigh!': 'u4-horse-neigh', 'cow|Moo!': 'u4-cow-moo', 'dog|Woof woof!': 'u4-dog-woof',
   'cat|Meow!': 'u4-cat-meow', 'rabbit|Squeak!': 'u4-rabbit-squeak', 'mouse|Squeak squeak!': 'u4-mouse-squeak'
 };
+/* More recorded lines (ElevenLabs, 8 Dec 2026): voices/lines.json maps 'who|text' -> file name in voices/ */
+const CK_VOICE_IDX = {};
+fetch('voices/lines.json?v=' + (typeof BUILD !== 'undefined' ? BUILD : Date.now()), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(m => Object.assign(CK_VOICE_IDX, m || {})).catch(() => {});
 const CK_ART = {};   // key -> picture URL (Gemini PNGs, when they arrive)
 /** A picture if Mark has made one, else the emoji stand-in. */
 const ckArt = (key, emoji) => CK_ART[key] ? h('img', { src: CK_ART[key], alt: '' }) : h('span', { class: 'ck-emo' }, emoji);
@@ -43,7 +46,7 @@ const ChunkVoice = (() => {
   /** Say a line as a character. Resolves when it has finished (or after a safe time, so a game never gets stuck). */
   function say(who, text) {
     stop();
-    const my = n, f = CK_VOICE_FILES[who + '|' + text], est = 900 + text.length * 75;
+    const my = n, f = CK_VOICE_FILES[who + '|' + text] || CK_VOICE_IDX[who + '|' + text], est = 900 + text.length * 75;
     return new Promise(res => {
       let done = false;
       const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
@@ -70,7 +73,7 @@ const ChunkVoice = (() => {
     });
   }
   /** Load a game's clips at the start, so they play straight away later. */
-  function preload(prefix) { if (!Sfx.ac || !O.sound) return; Object.values(CK_VOICE_FILES).filter(f => f.startsWith(prefix)).forEach(f => load(f).catch(() => {})); }
+  function preload(prefix) { if (!Sfx.ac || !O.sound) return; const ps = [].concat(prefix); [...new Set([...Object.values(CK_VOICE_FILES), ...Object.values(CK_VOICE_IDX)])].filter(f => ps.some(p => f.startsWith(p))).forEach(f => load(f).catch(() => {})); }
   return { say, stop, preload };
 })();
 /** Mark's buttons: ↺ Try again and ⏭ skip at the bottom left, the big ✓ at the bottom right, anything else in the middle.

@@ -326,7 +326,7 @@ Games.register((() => {
     },
     start() {
       K.banner('📦 Lost property! Find each team\'s colour.');
-      ckCtl(K, { okLabel: '▶ Start', ok: () => { ChunkVoice.preload('u8-'); round(); } });
+      ckCtl(K, { okLabel: '▶ Start', ok: () => { ChunkVoice.preload(['u8-gary', 'u8-its', 'u8-theyre', 'u8-i-do', 'u8-we-do', 'u8-gracie', 'u8-here', 'u8-group']); round(); } });
     },
     destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };

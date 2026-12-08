@@ -143,7 +143,7 @@ Games.register((() => {
       { key: 'teams', label: 'Teams take turns', choices: [['off', 'Off (whole class)'], ['2', '2 teams'], ['3', '3 teams']], def: 'off' }
     ],
     init(ctx) { c = ctx; K = gKit(c); st = { gen: 0, r: 0, rounds: +c.g.rounds || 5 }; build(); if (c.g.what !== 'bees') animals(); },
-    start() { chant(); },
+    start() { ChunkVoice.preload(['u4-bh', 'u4-num', 'u4-narrator-how-many']); chant(); },
     destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
   };
 })());

@@ -262,7 +262,7 @@ Games.register((() => {
   }
   function startBtn() {
     K.banner('🥕 Pull the carrot!');
-    ckCtl(K, { okLabel: '▶ Start the story', ok: () => { ChunkVoice.preload('u4-'); intro(); } });
+    ckCtl(K, { okLabel: '▶ Start the story', ok: () => { ChunkVoice.preload(['u4-farmer', 'u4-narrator-did', 'u4-pop', 'u4-model-help', 'u4-horse', 'u4-cow', 'u4-dog', 'u4-cat', 'u4-rabbit', 'u4-mouse']); intro(); } });
   }
   function restart() {
     ChunkVoice.stop();
