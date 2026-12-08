@@ -5,7 +5,7 @@
    "Thank you, my friends!" – "You're welcome!" → "Now we can all eat dinner!"
    Team mode: a rope on each side; each team's chunk adds a helper on its side;
    the first side to reach the number of helpers pulls the carrot out towards them.
-   9 Dec 2026 (grammar games, Batch 1):
+   8 Dec 2026 (grammar games, Batch 1):
    - Pictures: the "U4 · Farmer and the Carrot (story)" set's own Gemini pictures (farmer, carrot, horse,
      cow, dog, cat, rabbit; the mouse from another U4 set), made see-through with sgCutout, about twice
      as big as the old stand-ins, on the owl's Gemini farm (pics/owl/farm.webp). The story's carrot lies

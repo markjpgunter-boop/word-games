@@ -15,5 +15,5 @@
 .an-bub::after{display:none}
 .an-clock{left:84%;top:12%;width:7%;height:12.4%;border-radius:50%;background:#fff;border:calc(var(--u)*.6) solid #4b5a73;z-index:1;
   background-image:linear-gradient(#4b5a73,#4b5a73),linear-gradient(#4b5a73,#4b5a73);background-size:8% 35%,30% 6%;background-position:50% 20%,62% 50%;background-repeat:no-repeat}
-/* 9 Dec 2026: ✓ / ✗ on the place Mark tapped, before the other team answers */
+/* 8 Dec 2026: ✓ / ✗ on the place Mark tapped, before the other team answers */
 .an-zone .sg-sign{position:absolute;left:50%;top:50%;width:calc(var(--u)*6);height:calc(var(--u)*6);margin:calc(var(--u)*-3) 0 0 calc(var(--u)*-3);aspect-ratio:auto}

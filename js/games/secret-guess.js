@@ -4,7 +4,7 @@
    Engine (from the Unit 4/8 brief): pictures in a row, the iPad secretly picks one (not even Mark knows),
    the class asks the unit's question about one picture, Mark taps it, the character answers;
    a wrong picture greys out, the right one gets a big reveal and a full-sentence answer.
-   9 Dec 2026 (grammar games, Batch 1):
+   8 Dec 2026 (grammar games, Batch 1):
    - "The other team answers" (option Answers): after Mark's tap a ✓ or ✗ shows on the picture and the
      other team (or everyone) says the answer, e.g. "No, we aren't. We are not!"; Mark taps ✓ (a point for
      them) and only then does the voice answer. Secret guess: Hard shadow by default.
@@ -14,8 +14,8 @@
      Yes, I can." Sometimes the owl asks about the wrong colour ("a pink crow?"), so the class must look
      (the lesson plan's "change the colour of the animal"). The guessing game now starts with a clue: the
      blurred view and "I can see something… black!"; every wrong guess sharpens the view. Owl lines:
-     Matilda, recorded through the ElevenLabs connector on 9 Dec 2026. */
-/* Recorded lines (names fixed 9 Dec 2026: eleven of these pointed at files that don't exist) */
+     Matilda, recorded through the ElevenLabs connector on 8 Dec 2026. */
+/* Recorded lines (names fixed 8 Dec 2026: eleven of these pointed at files that don't exist) */
 Object.assign(CK_VOICE_FILES, {
   'gorillas|No, we aren\'t. We are not!': 'u8-gorillas-no-we-aren-t-we-are-not', 'gorillas|What are you doing?': 'u8-gorillas-what-are-you-doing',
   'owl|No, I can\'t.': 'u4-owl-no-i-can-t', 'owl|No, I cannot!': 'u4-owl-no-i-cannot', 'owl|Look again!': 'u4-owl-look-again',
@@ -69,7 +69,7 @@ const owlArticle = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 /** "black crow" from the Yes, I Can! clue, otherwise just the word */
 const owlName = it => { const cl = norm(it.clue || '').toLowerCase(), w = norm(it.word).toLowerCase(); return cl && cl.split(' ').length <= 3 && cl.endsWith(w) ? cl : norm(it.word); };
 /* The colour the owl gives as a clue ("I can see something… black!"), by word, as the U4 Gemini pictures show it
-   (checked by eye, 9 Dec 2026). Only used for pictures from the U4 sets. The pigeon picture is grey while the
+   (checked by eye, 8 Dec 2026). Only used for pictures from the U4 sets. The pigeon picture is grey while the
    chant says "brown pigeon", so it gets no spoken colour (the blurred view still shows it). */
 const OWL_COLOUR = { horse: 'brown', cow: 'black and white', pig: 'pink', sheep: 'white', goat: 'white', duck: 'yellow', chicken: 'brown', chick: 'yellow',
   donkey: 'grey', dog: 'brown', cat: 'orange', rabbit: 'white', mouse: 'grey', pony: 'brown', crow: 'black', pigeon: null, swallow: 'blue', ostrich: 'brown',

@@ -78,7 +78,7 @@ Games.register((() => {
       gsBtn('🔁 Try again', 'hint', () => c.sfx('back')));
   }
   /* The ant hides: "Is it in the box?" The teacher taps that place.
-     9 Dec 2026: everyone chants "Where's the ant? Where's the ant?" before each guess. After the tap a ✓ or ✗
+     8 Dec 2026: everyone chants "Where's the ant? Where's the ant?" before each guess. After the tap a ✓ or ✗
      shows on that place and the other team (or everyone) answers "No, it isn't!" / "Yes, it is! It's in the
      box!"; Mark taps ✓ Said it (a point for them) and then the voice answers (option Answers). */
   function askBanner() { K.banner('“Where\'s the ant? Where\'s the ant?” ' + (K.T ? K.who() : '') + '“Is it …?”'); }

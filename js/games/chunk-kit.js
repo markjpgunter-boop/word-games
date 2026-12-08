@@ -45,7 +45,7 @@ const ChunkVoice = (() => {
   function stop() { n++; if (src) { try { src.stop(); } catch (e) { /* ignore */ } src = null; } Speech.stop(); }
   /** Say a line as a character. Resolves when it has finished (or after a safe time, so a game never gets stuck).
       Tries, in order: the CK_VOICE_FILES name, the voices/lines.json name, a word-set recording of the same text,
-      then the iPad voice. (9 Dec 2026: a missing CK_VOICE_FILES file used to skip straight to the iPad voice.) */
+      then the iPad voice. (8 Dec 2026: a missing CK_VOICE_FILES file used to skip straight to the iPad voice.) */
   function say(who, text) {
     stop();
     const my = n, key = who + '|' + text, est = 900 + text.length * 75;

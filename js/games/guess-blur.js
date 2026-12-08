@@ -15,7 +15,7 @@ const GB_SKINS = {
     set: /Guess Who/i,
     ok: it => !!(it.image && it.clue),
     intro: 'Who am I? Try to guess if you can.',
-    // 9 Dec 2026: everyone chants the song's first lines with the voice, and after the reveal says the worker's line with an action
+    // 8 Dec 2026: everyone chants the song's first lines with the voice, and after the reveal says the worker's line with an action
     async clue(it, say, ban) {
       ban('Everyone: “Who am I? Try to guess if you can.”'); await say('narrator', 'Who am I? Try to guess if you can.');
       ban('“' + K_esc(norm(it.clue)) + '”'); await say('worker', norm(it.clue));

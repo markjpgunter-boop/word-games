@@ -4,7 +4,7 @@
    chants them. Mark taps ✓ and one card vanishes with a poof (a random one, or always the first).
    Bouncy still lands on the gaps and looks puzzled: the class says the missing word.
    When every card has gone, Bouncy hops along empty air in sunglasses: "You've got magic eyes!"
-   9 Dec 2026 (grammar games, Batch 1): the banner hides while Bouncy hops (at iPad size he was behind it), the
+   8 Dec 2026 (grammar games, Batch 1): the banner hides while Bouncy hops (at iPad size he was behind it), the
    sunglasses finale happens big in the middle, and option Chant = "I see a …!" turns the cards into a sentence
    frame ("I see a goat! I see a cat!"), one card every two beats. (Carol Read, 500 Activities, 3.2d Magic eyes.) */
 const ME_EYE = '<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M4 30 Q50 -14 96 30 Q50 74 4 30 Z" fill="#fff" stroke="#1b2a4e" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="30" r="17" fill="#2b6fe8"/><circle cx="50" cy="30" r="8" fill="#1b2a4e"/><circle cx="56" cy="24" r="4" fill="#fff"/></svg>';

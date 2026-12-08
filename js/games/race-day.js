@@ -10,7 +10,7 @@
    5. Between races (option): a comparison line-up from Marvin's Friends, one animal at a time:
       "The swallow is small. The butterfly is smaller. The bee is the smallest!"
    Pictures: the "U8 · Marvin's friends" set (made see-through with sgCutout), Gemini race track.
-   9 Dec 2026 (grammar games, Batch 1): during the race everyone runs on the spot and cheers "Faster! Faster!",
+   8 Dec 2026 (grammar games, Batch 1): during the race everyone runs on the spot and cheers "Faster! Faster!",
    and with teams every team calls a prediction (a star in its colour; a point if it wins). */
 const RD_ART = { track: 'pics/race/track.webp' };
 /* lanes: y = where a runner's feet are (% of the scene); back lane first */

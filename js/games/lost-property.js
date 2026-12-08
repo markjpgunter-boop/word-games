@@ -325,7 +325,7 @@ Games.register((() => {
       build();
     },
     start() {
-      // 9 Dec 2026: each team's colour, big, before the first round, so 5-year-olds remember whose is whose
+      // 8 Dec 2026: each team's colour, big, before the first round, so 5-year-olds remember whose is whose
       // (give each team a card or ribbon in its colour to hold)
       K.banner('Lost property! Hold up your team colour.');
       const rib = h('div', { class: 'lp-colours' }, ...K.T.names.map((nm, i) => h('div', { class: 'lp-ribbon', style: '--tc:' + K.T.cols[i] }, h('i', { class: 'lp-rosette' }), h('b', null, nm), h('small', null, LP_TEAM_COL[i]))));
