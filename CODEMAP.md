@@ -108,6 +108,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/race-day.css` | Race day |
 | `css/guess-blur.css` | Guess who + Sound clue |
 | `css/why-because.css` | Why? Because! |
+| `css/magic-eyes.css` | Magic eyes |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -172,6 +173,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
 | `js/games/secret-guess.js` | Secret guess, U8 silhouette skin (`gsFrom: 8`; shadows made in code by `sgShadow`; loads after chunk-kit.js) |
+| `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes) |
 | `js/games/why-because.js` | Why? Because! (U8, id `why`; `WB_CARDS` question/answer per word of the Do You Know Why? set; reason pictures pics/why/*.webp; voices `u8-wb-*`) |
 | `js/games/guess-blur.js` | Guess who (U8, id `guesswho`) + Sound clue (U4, id `soundclue`): `makeGuessBlur(SKIN)`, `GB_SKINS`, `GB_STEPS`; voices `u8-gb-*` / `u4-gb-*`; clue lines play from the word recordings via ChunkVoice's WordAudio fallback |
 | `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |

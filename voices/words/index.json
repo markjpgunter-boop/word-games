@@ -671,7 +671,6 @@
 "i can experiment": "voices/words/lily/i-can-experiment.mp3",
 "secretary": "voices/words/lily/secretary.mp3",
 "acrobat": "voices/words/lily/acrobat.mp3",
-"they're secretarys": "voices/words/lily/they-re-secretarys.mp3",
 "they're acrobats": "voices/words/lily/they-re-acrobats.mp3",
 "builder": "voices/words/lily/builder.mp3",
 "director": "voices/words/lily/director.mp3",
@@ -1018,5 +1017,6 @@
 "they're walking": "voices/words/lily/they-re-walking.mp3",
 "they're building": "voices/words/lily/they-re-building.mp3",
 "read": "voices/words/lily/read.mp3",
-"they're reading": "voices/words/lily/they-re-reading.mp3"
+"they're reading": "voices/words/lily/they-re-reading.mp3",
+"they're secretaries": "voices/words/lily/they-re-secretaries.mp3"
 }
