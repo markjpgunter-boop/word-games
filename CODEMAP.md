@@ -105,6 +105,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/name-picker.css` | Name picker (Treasure hunt) |
 | `css/secret-guess.css` | Secret guess + The owl |
 | `css/beehive-count.css` | Beehive count |
+| `css/race-day.css` | Race day |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -169,6 +170,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
 | `js/games/secret-guess.js` | Secret guess, U8 silhouette skin (`gsFrom: 8`; shadows made in code by `sgShadow`; loads after chunk-kit.js) |
+| `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |
 | `js/games/beehive-count.js` | Beehive count (U4, `gsFrom: 4`; `BH_ART` garden/hive/bees; loads after chunk-kit.js and secret-guess.js, uses `sgCutout`) |
 | `js/games/name-picker.js` | `NamePicker`: who picks the next square (Treasure hunt option); names in `O.pickNames`, ticks in `O.pickDone` |
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |

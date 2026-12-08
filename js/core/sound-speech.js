@@ -98,6 +98,7 @@ const Sfx = {
         case 'chomp': this.noise(.05, .3); T(260, 0, .07, 'square', .1, 100); T(240, .16, .08, 'square', .1, 90); break;
         case 'boing': T(180, 0, .3, 'sine', .22, 520); T(520, .28, .2, 'sine', .14, 300); break;
         case 'yawn': T(330, 0, .5, 'sine', .14, 220); T(220, .45, .45, 'sine', .1, 196); break;
+        case 'whistle': for (let i = 0; i < 9; i++) T(i % 2 ? 2650 : 2950, i * .045, .05, 'sine', .12); T(2800, .42, .35, 'sine', .14, 2700); break;
         case 'robot': T(880, 0, .07, 'square', .07); T(620, .09, .07, 'square', .07); T(1040, .18, .1, 'square', .07); break;
       }
     } catch (e) { /* ignore audio errors */ }
