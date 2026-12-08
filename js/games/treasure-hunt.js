@@ -933,13 +933,16 @@ Games.register((() => {
       { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
       { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
       { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid' },
-      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' }
+      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
+      { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small' },
+      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest' }
     ],
     hubExtra(set, rerender) {
       const n = chosenSets().length, v = (ytId(link('w')) ? 1 : 0) + (ytId(link('k')) ? 1 : 0);
       return h('span', { class: 'th-extra' },
         h('button', { class: 'btn sm', onclick: async () => { await pickSets(); rerender(); } }, '📚 Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'));
+        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'),
+        ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'));
     },
     init(ctx) {
       c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
@@ -970,7 +973,8 @@ Games.register((() => {
         h('div', { class: 'th-box' }, h('b', null, map0.danger.head), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
         st.clueBox, st.freeBtn,
         h('div', { class: 'th-key' }, h('span', { class: 'hot' }, '🔥 Hot', h('small', null, '1 away')), h('span', { class: 'warm' }, '☀️ Warm', h('small', null, '2 away')), h('span', { class: 'cold' }, '❄️ Cold', h('small', null, 'far'))),
-        h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'));
+        h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'),
+        c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el);
       st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);
       st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
