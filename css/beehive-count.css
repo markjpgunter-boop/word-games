@@ -1,0 +1,16 @@
+/* Beehive count (js/games/beehive-count.js) */
+.bh-scene{background-size:cover;background-position:center}
+.bh-hive{position:absolute;left:18.8%;top:29%;width:11.4%;height:30.5%;transform-origin:50% 0;pointer-events:none}
+.bh-hive.shake{animation:bhshake .7s}
+@keyframes bhshake{15%{transform:rotate(4deg)}35%{transform:rotate(-4deg)}55%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+.bh-layer{position:absolute;inset:0;pointer-events:none}
+.bh-bug{position:absolute;width:9%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.bh-bug.animal{width:11%}
+.bh-bug img{width:100%;height:100%;object-fit:contain;display:block}
+.bh-bug.hover img{animation:bhbob 1.2s ease-in-out infinite alternate}
+.bh-bug.frozen img{animation:none}
+@keyframes bhbob{to{transform:translateY(-8%) rotate(-4deg)}}
+.bh-bug.counted img{filter:drop-shadow(0 0 calc(var(--u)*.6) #fff)}
+.bh-num{position:absolute;left:50%;top:-12%;transform:translateX(-50%);min-width:1.4em;padding:.05em .3em;border-radius:999px;background:#ff8c1a;color:#fff;
+  font:400 calc(var(--u)*3.4)/1.1 var(--font-title);text-align:center;box-shadow:0 0 0 calc(var(--u)*.35) #fff;animation:bhpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bhpop{from{transform:translateX(-50%) scale(0)}}

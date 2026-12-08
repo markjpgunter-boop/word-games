@@ -80,6 +80,7 @@ const Sfx = {
         case 'life': T(880, 0, .08, 'sine', .16); T(1175, .07, .14, 'sine', .16); break;
         case 'pull': T(150, 0, .2, 'sawtooth', .1, 260); break;
         /* 7 Dec 2026: friendlier sounds for Spinner Snap, Noughts & Crosses and Hungry Crocodile */
+        case 'bees': { for (let i = 0; i < 8; i++) T(190 + (i % 2) * 24, i * .08, .1, 'sawtooth', .045, 175 + (i % 3) * 20); break; }
         case 'jackpot': {   // casino-style win: bell arpeggio, a shower of coins, a bright chord
           [1047, 1319, 1568, 2093].forEach((f, i) => { T(f, i * .07, .18, 'triangle', .2); T(f * 2, i * .07, .08, 'sine', .05); });
           for (let i = 0; i < 14; i++) { const f = [1568, 2093, 2349, 2637][(i * 3) % 4], t = .32 + i * .055; T(f, t, .12, 'sine', .11); T(f * 1.5, t, .06, 'triangle', .04); }

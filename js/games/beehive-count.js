@@ -1,0 +1,149 @@
+'use strict';
+/* ===== BEEHIVE COUNT (Unit 4, The Beehive song + I See Numbers) — 8 Dec 2026 =====
+   1. A hive in a tree. The class chants "Here is the beehive. Where are the bees?" Mark taps ✓.
+   2. The hive shakes, then 1–5 (or up to 10) bees zoom out with a buzz, fly about and freeze.
+   3. "How many bees do you see?" The class answers "I see four bees!" Mark taps ✓ and the bees
+      count themselves one by one, a number popping up over each. "Yes! Four bees!"
+   4. The bees fly home. Variation: donkeys, chicks, swallows, mice or butterflies from the
+      U4 "I See Numbers" set pop up instead of bees. Gemini garden + bee pictures (8 Dec 2026). */
+const BH_ART = { garden: 'pics/beehive/garden.webp', hive: 'pics/beehive/hive.webp', beeL: 'pics/beehive/bee-l.webp', beeR: 'pics/beehive/bee-r.webp' };
+const BH_NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const BH_HIVE = { x: 26.5, y: 50 };   // the hive's door, % of the scene
+/* the I See Numbers animals: word in the set → [one, many] */
+const BH_ANIMALS = { donkey: ['donkey', 'donkeys'], chick: ['chick', 'chicks'], swallow: ['swallow', 'swallows'], mice: ['mouse', 'mice'], butterfly: ['butterfly', 'butterflies'] };
+Object.assign(CK_VOICE_FILES, {
+  'narrator|Here is the beehive. Where are the bees?': 'u4-bh-here-is-the-beehive', 'narrator|Buzz, buzz, buzz, buzz, buzz!': 'u4-bh-buzz',
+  'narrator|How many bees do you see?': 'u4-bh-how-many-bees'
+});
+BH_NUM.forEach((n, i) => { CK_VOICE_FILES['narrator|' + n[0].toUpperCase() + n.slice(1)] = 'u4-num-' + (i + 1); });
+
+Games.register((() => {
+  let c = null, K = null, st = null;
+  const ucf = s => s[0].toUpperCase() + s.slice(1);
+  /** What to count this round: bees, or one of the I See Numbers animals (if the set is loaded). */
+  function animals() {
+    if (st.animals) return st.animals;
+    const s = (APP.sets || []).find(s => /I See Numbers/i.test(s.title || '')), out = [];
+    if (s) validItems(s).forEach(it => { const w = norm(it.word).toLowerCase(); if (BH_ANIMALS[w] && it.image) out.push({ it, one: BH_ANIMALS[w][0], many: BH_ANIMALS[w][1] }); });
+    out.forEach(a => sgCutout(a.it.image).then(u => { a.src = u; }));
+    return (st.animals = out);
+  }
+  function pickKind() {
+    const mode = c.g.what || 'bees';
+    if (mode === 'bees') return { bee: true, one: 'bee', many: 'bees' };
+    const an = animals().filter(a => a.src);
+    if (!an.length || (mode === 'mix' && Math.random() < 0.5)) return { bee: true, one: 'bee', many: 'bees' };
+    const a = an[Math.floor(Math.random() * an.length)];
+    return { bee: false, one: a.one, many: a.many, src: a.src };
+  }
+  function build() {
+    K.scene.innerHTML = ''; K.ctl = null; K.ban = null;
+    K.scene.classList.add('bh-scene');
+    K.scene.style.backgroundImage = 'url(' + BH_ART.garden + ')';
+    st.hive = h('img', { class: 'bh-hive', src: BH_ART.hive, alt: '' });
+    K.scene.append(st.hive);
+    st.layer = h('div', { class: 'bh-layer' }); K.scene.append(st.layer);
+    ckHandOver(K);
+  }
+  /** Places in the open sky / meadow, no two too close. */
+  function spots(n) {
+    const slots = [];
+    for (let r = 0; r < 3; r++) for (let col = 0; col < 5; col++) slots.push({ x: 44 + col * 11 + (r % 2) * 4, y: 24 + r * 19 });
+    return shuffle(slots).slice(0, n).map(p => ({ x: p.x + (Math.random() * 4 - 2), y: p.y + (Math.random() * 4 - 2) }));
+  }
+  async function chant() {
+    const gen = ++st.gen;
+    if (st.r >= st.rounds) return end();
+    st.layer.innerHTML = '';
+    K.banner('“Here is the beehive. Where are the bees?”');
+    ckCtl(K, { ok: () => out(gen), mid: [gsBtn('Model', 'bh-model', () => ChunkVoice.say('narrator', 'Here is the beehive. Where are the bees?'))] });
+  }
+  async function out(gen) {
+    st.r++; c.progress(st.r, st.rounds);
+    const max = +c.g.max || 5, n = 1 + Math.floor(Math.random() * max), k = st.kind = pickKind();
+    st.n = n;
+    if (K.ban) { K.ban.remove(); K.ban = null; }
+    st.hive.classList.remove('shake'); void st.hive.offsetWidth; st.hive.classList.add('shake');
+    c.sfx('bees');
+    await ckSleep(700); if (!st || gen !== st.gen) return;
+    const ps = spots(n);
+    st.bugs = ps.map((p, i) => {
+      const el = h('div', { class: 'bh-bug' + (k.bee ? ' bee' : ' animal') }, h('img', { src: k.bee ? BH_ART.beeR : k.src, alt: '', draggable: 'false' }));
+      st.layer.append(el);
+      if (k.bee) {
+        Object.assign(el.style, { left: BH_HIVE.x + '%', top: BH_HIVE.y + '%' });
+        const mid = { x: 35 + Math.random() * 55, y: 15 + Math.random() * 55 };
+        const a = el.animate([
+          { left: BH_HIVE.x + '%', top: BH_HIVE.y + '%', transform: 'translate(-50%,-50%) scale(.3)' },
+          { left: mid.x + '%', top: mid.y + '%', transform: 'translate(-50%,-50%) scale(1) rotate(8deg)', offset: 0.55 },
+          { left: p.x + '%', top: p.y + '%', transform: 'translate(-50%,-50%) scale(1)' }
+        ], { duration: 1500 + Math.random() * 700, delay: i * 160, easing: 'ease-in-out', fill: 'forwards' });
+        a.onfinish = () => { Object.assign(el.style, { left: p.x + '%', top: p.y + '%' }); el.classList.add('hover'); };
+        if (i % 3 === 0) c.later(() => c.sfx('bees'), i * 160);
+      } else {
+        Object.assign(el.style, { left: p.x + '%', top: p.y + '%' });
+        el.animate([{ transform: 'translate(-50%,-50%) scale(0)' }, { transform: 'translate(-50%,-50%) scale(1.15)', offset: 0.7 }, { transform: 'translate(-50%,-50%) scale(1)' }],
+          { duration: 450, delay: 300 + i * 220, easing: 'ease-out', fill: 'backwards' });
+        c.later(() => c.sfx('pop'), 300 + i * 220);
+      }
+      return el;
+    });
+    await ckSleep(k.bee ? 2400 + n * 160 : 800 + n * 220); if (!st || gen !== st.gen) return;
+    st.bugs.forEach(b => b.classList.add('frozen'));
+    const q = 'How many ' + k.many + ' do you see?';
+    K.banner('“' + q + '”');
+    ChunkVoice.say('narrator', q);
+    ckCtl(K, { ok: () => count(gen), again: () => ChunkVoice.say('narrator', q), skip: () => count(gen, true) });
+  }
+  async function count(gen, skipped) {
+    const k = st.kind, n = st.n;
+    if (K.ban) { K.ban.remove(); K.ban = null; }
+    for (let i = 0; i < n; i++) {
+      if (!st || gen !== st.gen) return;
+      const b = st.bugs[i]; b.classList.add('counted');
+      b.append(h('b', { class: 'bh-num' }, String(i + 1)));
+      c.sfx('tile');
+      await ChunkVoice.say('narrator', ucf(BH_NUM[i]));
+    }
+    if (!st || gen !== st.gen) return;
+    const line = 'Yes! ' + ucf(BH_NUM[n - 1]) + ' ' + (n === 1 ? k.one : k.many) + '!';
+    K.banner('“' + line + '”'); c.sfx(skipped ? 'open' : 'win');
+    if (!skipped) { K.point(1); }
+    await ChunkVoice.say('narrator', line);
+    if (!st || gen !== st.gen) return;
+    if (!skipped) K.next();
+    ckCtl(K, { okLabel: st.r >= st.rounds ? '✓ Finish' : '▶ Next', ok: () => home(gen) });
+  }
+  async function home(gen) {
+    const k = st.kind;
+    st.bugs.forEach((el, i) => {
+      el.classList.remove('hover', 'frozen'); const num = el.querySelector('.bh-num'); if (num) num.remove();
+      if (k.bee) {
+        el.querySelector('img').src = BH_ART.beeL;
+        el.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { left: BH_HIVE.x + '%', top: BH_HIVE.y + '%', transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }],
+          { duration: 900 + Math.random() * 400, delay: i * 90, easing: 'ease-in', fill: 'forwards' });
+      } else el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }], { duration: 400, delay: i * 60, fill: 'forwards' });
+    });
+    if (k.bee) c.sfx('bees');
+    await ckSleep(k.bee ? 1300 + st.n * 90 : 700); if (!st || gen !== st.gen) return;
+    chant();
+  }
+  function end() {
+    K.banner('Again, please!');
+    ckCtl(K, { okLabel: '✓ Finish', ok: () => c.finish(), mid: [gsBtn('↺ Again', 'bh-again', () => { st.r = 0; chant(); })] });
+  }
+  return {
+    id: 'beehive', name: 'Beehive count', icon: '🐝', minItems: 1, noTimer: true, noScore: true, gsFrom: 4,
+    blurb: '"Here is the beehive. Where are the bees?" The bees fly out. "How many bees do you see?" – "I see four bees!"',
+    usable: () => true,
+    options: [
+      { key: 'max', label: 'How many', choices: [['5', '1 to 5'], ['10', '1 to 10']], def: '5' },
+      { key: 'what', label: 'Count', choices: [['bees', 'Bees'], ['mix', 'Bees and animals'], ['animals', 'I See Numbers animals']], def: 'bees' },
+      { key: 'rounds', label: 'Rounds', choices: [['5', '5'], ['8', '8'], ['10', '10']], def: '5' },
+      { key: 'teams', label: 'Teams take turns', choices: [['off', 'Off (whole class)'], ['2', '2 teams'], ['3', '3 teams']], def: 'off' }
+    ],
+    init(ctx) { c = ctx; K = gKit(c); st = { gen: 0, r: 0, rounds: +c.g.rounds || 5 }; build(); if (c.g.what !== 'bees') animals(); },
+    start() { chant(); },
+    destroy() { ChunkVoice.stop(); if (st) st.gen = -1; c = K = st = null; }
+  };
+})());
