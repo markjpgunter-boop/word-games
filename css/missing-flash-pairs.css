@@ -52,6 +52,9 @@
 .sr-xmas .sr-run{z-index:2}
 .sr-track.sr-winter{background-size:cover;background-position:center 70%;font-size:calc(var(--su)*.3)}
 .sr-winter .sr-run{z-index:2}
+.sr-track.sr-farm{background-size:cover;background-position:center 75%;font-size:calc(var(--su)*.3)}
+.sr-farm .sr-run{z-index:2}
+.sr-ride.sr-trailer{left:2%;top:auto;bottom:18%;width:36%;height:58%}
 .sr-ride.sr-sled{left:17%;top:auto;bottom:31%;width:52%;height:58%}
 .mp-card{position:relative;width:var(--cs);height:var(--cs);border:0;padding:0;background:transparent;-webkit-perspective:800px;perspective:800px;touch-action:manipulation}
 .mp-in{position:absolute;top:0;left:0;right:0;bottom:0;transition:transform .35s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}

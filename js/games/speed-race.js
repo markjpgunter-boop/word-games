@@ -4,7 +4,9 @@ const SR_THEMES = {
   xmas: { bg: "pics/speed-race/xmas-bg.webp",
     carrier: "pics/speed-race/xmas-carrier.webp" },
   winter: { bg: "pics/speed-race/winter-bg.webp",
-    carrier: "pics/speed-race/winter-carrier.webp" }
+    carrier: "pics/speed-race/winter-carrier.webp" },
+  farm: { bg: "pics/speed-race/farm-bg.webp",
+    carrier: "pics/speed-race/farm-carrier.webp" }
 };
 
 /* ---------- 12l2. SPEED RACE ---------- */
@@ -18,15 +20,18 @@ Games.register((() => {
   const ptxt = n => n + (n === 1 ? ' point' : ' points');
   const xmas = () => c && c.g.theme === 'xmas';
   const winter = () => c && c.g.theme === 'winter';
+  const farm = () => c && c.g.theme === 'farm';
   function layout() {
     if (!st) return; const s = Math.floor(st.track.clientHeight * 0.45);
     if (xmas()) { st.runner.style.width = Math.round(s * 1.6) + 'px'; st.runner.style.height = Math.round(s * 1.35) + 'px'; }   // picture riding in the sleigh
+    else if (farm()) { st.runner.style.width = Math.round(s * 1.9) + 'px'; st.runner.style.height = Math.round(s * 1.4) + 'px'; }   // picture riding in the tractor's trailer
     else if (winter()) { st.runner.style.width = Math.round(s * 1.5) + 'px'; st.runner.style.height = Math.round(s * 1.3) + 'px'; }   // picture riding on the sledge
     else st.runner.style.width = st.runner.style.height = s + 'px';
   }
   /** What races across: the picture, or the picture in Santa's sleigh. */
   function fillRunner(it) {
     st.runner.innerHTML = '';
+    if (farm()) return st.runner.append(h('div', { class: 'sr-ride sr-trailer' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.farm.carrier, alt: '' }));
     if (winter()) return st.runner.append(h('div', { class: 'sr-ride sr-sled' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.winter.carrier, alt: '' }));
     if (!xmas()) return st.runner.append(pic(it, 'pfill sr-pic'));
     st.runner.append(h('div', { class: 'sr-ride' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.xmas.carrier, alt: '' }));
@@ -103,7 +108,7 @@ Games.register((() => {
       { key: 'choices', label: 'Two words', choices: [['on', 'Show'], ['off', 'Hide']], def: 'on' },
       { key: 'teams', label: 'Teams', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'points', label: 'Points', choices: [['scaled', '3 · 2 · 1'], ['flat', '1 each time']], def: 'scaled' },
-      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas 🎄'], ['winter', 'Winter ⛄']], def: 'plain' },
+      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas 🎄'], ['winter', 'Winter ⛄'], ['farm', 'Farm']], def: 'plain' },
       { key: 'music', label: 'Christmas music', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
     ],
     init(ctx) {
@@ -118,6 +123,7 @@ Games.register((() => {
       st.btns = h('div', { class: 'wc-btns' });
       const wrap = h('div', { class: 'wc-wrap' + (T ? ' in-tm' : '') }, st.msg, st.track, st.choices, st.btns);
       c.stage.append(T ? h('div', { class: 'tm-wrap' }, T.el, wrap) : wrap);
+      if (farm()) { st.track.classList.add('sr-farm'); st.track.style.backgroundImage = 'url(' + SR_THEMES.farm.bg + ')'; }
       if (xmas() || winter()) {
         const th = c.g.theme; st.track.classList.add('sr-' + th); st.track.style.backgroundImage = 'url(' + SR_THEMES[th].bg + ')';
         for (let i = 0; i < 36; i++) { const s = 0.4 + Math.random() * 0.8; st.track.prepend(h('i', { class: 'sr-flake', style: 'left:' + rnd(100) + '%;width:' + s + 'em;height:' + s + 'em;animation-delay:' + (-Math.random() * 7).toFixed(2) + 's;animation-duration:' + (5 + Math.random() * 4).toFixed(2) + 's' })); }
