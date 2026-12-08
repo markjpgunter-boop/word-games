@@ -1,6 +1,16 @@
 {
  "packs": [
   {
+   "file": "grapeseed-u1.json",
+   "name": "GrapeSEED Unit 1",
+   "version": "2026-12-08a"
+  },
+  {
+   "file": "grapeseed-u2.json",
+   "name": "GrapeSEED Unit 2",
+   "version": "2026-12-08a"
+  },
+  {
    "file": "grapeseed.json",
    "name": "GrapeSEED",
    "version": "2026-11-27f"
@@ -9,6 +19,16 @@
    "file": "grapeseed-u4.json",
    "name": "GrapeSEED Unit 4",
    "version": "2026-12-04a"
+  },
+  {
+   "file": "grapeseed-u5.json",
+   "name": "GrapeSEED Unit 5",
+   "version": "2026-12-08a"
+  },
+  {
+   "file": "grapeseed-u6.json",
+   "name": "GrapeSEED Unit 6",
+   "version": "2026-12-08a"
   },
   {
    "file": "grapeseed-u8.json",
