@@ -1,0 +1,16 @@
+/* Guess who blur (U8) + Sound clue (U4) */
+.gb-scene { background-size: cover; background-position: center; overflow: hidden; }
+.gb-scene.gb-u8 { background-color: #8fd3ff; background-image: url(../pics/guess/town.webp); }
+.gb-scene.gb-u4 { background-color: #9be08a; background-image: url(../pics/owl/farm.webp); }
+.gb-frame { position: absolute; left: 50%; top: 47%; width: calc(var(--u) * 34); height: calc(var(--u) * 34); transform: translate(-50%, -50%); background: #fff; border: calc(var(--u) * .7) solid #1b2a4e; border-radius: 12px; box-shadow: 0 calc(var(--u) * .5) 0 #1b2a4e; }
+.gb-clip { position: absolute; inset: calc(var(--u) * 1.2); overflow: hidden; border-radius: 8px; background: #fff; }
+.gb-clip img { width: 100%; height: 100%; object-fit: contain; }
+.gb-frame.lit { animation: gb-snap .5s ease-out; border-color: #f5b800; box-shadow: 0 calc(var(--u) * .5) 0 #b98a00; }
+.gb-steps { position: absolute; left: 50%; bottom: calc(var(--u) * -3.2); transform: translateX(-50%); display: flex; gap: calc(var(--u) * .7); }
+.gb-steps i { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); border-radius: 50%; background: rgba(27,42,78,.25); border: calc(var(--u) * .25) solid #1b2a4e; }
+.gb-steps i.on { background: #ffd400; }
+.gb-frame.lit .gb-steps { display: none; }
+.gb-pts { position: absolute; right: calc(var(--u) * -3); top: calc(var(--u) * -3); font: calc(var(--u) * 4) 'Lilita One', sans-serif; color: #fff; background: #1ea152; border: calc(var(--u) * .4) solid #1b2a4e; border-radius: 12px; padding: 0 .3em; animation: gb-snap .5s ease-out; }
+@keyframes gb-snap { 0% { transform: translate(-50%, -50%) scale(1.12); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.gb-pts { animation-name: gb-pop; }
+@keyframes gb-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }

@@ -62,8 +62,9 @@ const ChunkVoice = (() => {
           Speech.speak(u);
         } catch (e) { fin(); }
       };
-      if (f && O.sound && Sfx.ac) {
-        load(f).then(buf => {
+      const wa = !f && typeof WordAudio !== 'undefined' && WordAudio.has(text);   // a word-set recording of the same text
+      if ((f || wa) && O.sound && Sfx.ac) {
+        (f ? load(f) : WordAudio.get(text)).then(buf => {
           if (my !== n) return fin();
           const a = Sfx.ac; if (a.state === 'suspended') a.resume();
           const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;

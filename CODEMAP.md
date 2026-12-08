@@ -106,6 +106,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/secret-guess.css` | Secret guess + The owl |
 | `css/beehive-count.css` | Beehive count |
 | `css/race-day.css` | Race day |
+| `css/guess-blur.css` | Guess who + Sound clue |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -170,6 +171,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
 | `js/games/secret-guess.js` | Secret guess, U8 silhouette skin (`gsFrom: 8`; shadows made in code by `sgShadow`; loads after chunk-kit.js) |
+| `js/games/guess-blur.js` | Guess who (U8, id `guesswho`) + Sound clue (U4, id `soundclue`): `makeGuessBlur(SKIN)`, `GB_SKINS`, `GB_STEPS`; voices `u8-gb-*` / `u4-gb-*`; clue lines play from the word recordings via ChunkVoice's WordAudio fallback |
 | `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |
 | `js/games/beehive-count.js` | Beehive count (U4, `gsFrom: 4`; `BH_ART` garden/hive/bees; loads after chunk-kit.js and secret-guess.js, uses `sgCutout`) |
 | `js/games/name-picker.js` | `NamePicker`: who picks the next square (Treasure hunt option); names in `O.pickNames`, ticks in `O.pickDone` |
