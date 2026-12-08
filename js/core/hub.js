@@ -28,7 +28,7 @@ function seg(label, choices, value, onpick) {
 /* Games are shown easiest first, in three groups. A game not listed here goes in the last group. */
 const HUB_GROUPS = [
   ['★ Teach the words', 'Big flashcards to introduce and drill new words. Swipe to sort them.', ['present', 'magic']],
-  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'bday', 'weather', 'lost', 'secret']],
+  ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'owl', 'bday', 'weather', 'lost', 'secret']],
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'hide', 'listen', 'pairs', 'boxes', 'dip', 'wheel', 'snap']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
