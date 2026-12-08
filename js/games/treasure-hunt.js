@@ -1,5 +1,6 @@
 'use strict';
 /* Round labels for Treasure hunt's picture questions (startGate): short label + picture. */
+const TH_GATE_PIC = { blur: 'pics/treasure/gate-blur.webp', flash: 'pics/treasure/gate-flash.webp', speed: 'pics/treasure/gate-speed.webp', order: 'pics/treasure/gate-order.webp' };
 const TH_GATES = {
   blur: { label: 'Blurry time!', svg: '<svg viewBox="0 0 100 100"><defs><filter id="thgb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect x="10" y="16" width="80" height="68" rx="10" fill="#fff"/><g filter="url(#thgb)"><circle cx="40" cy="52" r="16" fill="#ff8c1a"/><circle cx="60" cy="46" r="13" fill="#2b6fe8"/><rect x="34" y="62" width="34" height="10" rx="5" fill="#159443"/></g></svg>' },
   flash: { label: 'Flash time!', svg: '<svg viewBox="0 0 100 100"><path d="M58 6L22 56h24L38 94l40-54H54z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>' },
@@ -365,7 +366,9 @@ Games.register((() => {
       recognise straight away (Mark, 6 Dec 2026: no instruction sentences read out), then Go! */
   function startGate(body, kind, go) {
     const g = TH_GATES[kind];
-    const icon = h('div', { class: 'th-gate-i' }); icon.innerHTML = g.svg;
+    const icon = h('div', { class: 'th-gate-i' });
+    if (TH_GATE_PIC[kind]) { const im = h('img', { src: TH_GATE_PIC[kind], alt: '' }); im.onerror = () => { icon.innerHTML = g.svg; }; icon.append(im); }
+    else icon.innerHTML = g.svg;
     const gate = h('div', { class: 'th-gate' }, icon, h('p', null, g.label),
       h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
     body.append(gate);

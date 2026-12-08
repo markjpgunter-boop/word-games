@@ -197,7 +197,9 @@ const PreloadPics = {
       typeof GAME_ART !== 'undefined' && GAME_ART, typeof TH_ART !== 'undefined' && TH_ART,
       typeof TH_SNOW !== 'undefined' && TH_SNOW, typeof PET_ART !== 'undefined' && PET_ART,
       typeof SCENES !== 'undefined' && SCENES, typeof SR_THEMES !== 'undefined' && SR_THEMES,
-      typeof COLOUR_SCENES !== 'undefined' && COLOUR_SCENES];
+      typeof COLOUR_SCENES !== 'undefined' && COLOUR_SCENES,
+      typeof MAGIC_PIC !== 'undefined' && MAGIC_PIC, typeof HC_ART !== 'undefined' && HC_ART,
+      typeof PICKER_ART !== 'undefined' && PICKER_ART, typeof TH_GATE_PIC !== 'undefined' && TH_GATE_PIC];
     try { tables().forEach(walk); } catch (e) { /* ignore */ }
     let i = 0;
     const next = () => { if (i >= list.length) return; const im = new Image(); im.onload = im.onerror = next; im.src = list[i++]; };

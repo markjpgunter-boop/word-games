@@ -38,6 +38,15 @@ const MAGIC = {
 };
 const MAGIC_EXTRAS = ['freeze', 'jump', 'spin', 'clap', 'whisper', 'shout', 'robot'];
 const svgEl = (s, cls) => { const d = h('div', { class: cls }); d.innerHTML = s; return d; };
+/* Gemini pictures for the magic cards (8 Dec 2026); the SVG drawings above are the fallback */
+const MAGIC_PIC = {};
+['camera', 'bomb', 'boom', 'freeze', 'jump', 'spin', 'clap', 'whisper', 'shout', 'robot'].forEach(k => { MAGIC_PIC[k] = 'pics/magic/' + k + '.webp'; });
+const magicPic = (k, cls) => {
+  if (!MAGIC_PIC[k]) return svgEl(MAGIC_SVG[k], cls);
+  const d = h('div', { class: cls + ' pic' }), im = h('img', { src: MAGIC_PIC[k], alt: '', draggable: 'false' });
+  im.onerror = () => { d.innerHTML = MAGIC_SVG[k] || ''; };
+  d.append(im); return d;
+};
 
 function makeDeckGame(magicMode) {
   let c = null, st = null;
@@ -92,7 +101,7 @@ function makeDeckGame(magicMode) {
     const card = h('div', { class: 'pm-card m-' + mode + (p ? '' : ' nopic') });
     if (st.voice) {
       card.classList.add('has-voice');
-      card.append(h('div', { class: 'pm-voice', style: '--vb:' + MAGIC[st.voice].bg }, svgEl(MAGIC_SVG[st.voice], 'pm-vi'), MAGIC[st.voice].voice));
+      card.append(h('div', { class: 'pm-voice', style: '--vb:' + MAGIC[st.voice].bg }, magicPic(st.voice, 'pm-vi'), MAGIC[st.voice].voice));
     }
     if (p) card.append(pic(it, 'pfill pm-pic'));
     card.append(h('div', { class: 'pm-word' }, c.word(it)));
@@ -102,7 +111,7 @@ function makeDeckGame(magicMode) {
   function magicCard(e) {
     const m = MAGIC[e.m];
     const card = h('div', { class: 'pm-card pm-magic' + (m.count ? ' has-count' : ''), style: '--mg:' + m.bg },
-      svgEl(MAGIC_SVG[e.m], 'pm-mi'), h('div', { class: 'pm-mname' }, m.say), h('div', { class: 'pm-count' }), h('div', { class: 'pm-stamp' }));
+      magicPic(e.m, 'pm-mi'), h('div', { class: 'pm-mname' }, m.say), h('div', { class: 'pm-count' }), h('div', { class: 'pm-stamp' }));
     return card;
   }
   function fitWord(card) {
@@ -178,7 +187,7 @@ function makeDeckGame(magicMode) {
       c.sfx(m.sfx);
       if (m.flash) { const f = h('div', { class: 'pm-flash', style: 'background:' + m.flash }); st.wrap.append(f); c.later(() => f.remove(), 900); }
       if (m.boom) {
-        card.querySelector('.pm-mi').innerHTML = MAGIC_SVG.boom; card.style.setProperty('--mg', '#ff8c1a');
+        card.querySelector('.pm-mi').replaceWith(magicPic('boom', 'pm-mi')); card.style.setProperty('--mg', '#ff8c1a');
         st.area.classList.remove('shake'); void st.area.offsetWidth; st.area.classList.add('shake');
       }
       fit(card);

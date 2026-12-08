@@ -219,3 +219,4 @@
 .th-gate-i{width:calc(var(--su)*2.6);height:calc(var(--su)*2.6);flex:none}
 .th-gate-i svg{display:block;width:100%;height:100%}
 .th-gate p{font:400 calc(var(--su)*1.1)/1.1 var(--font-title)}
+.th-gate-i img{display:block;width:100%;height:100%;object-fit:contain}
