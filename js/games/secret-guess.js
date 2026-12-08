@@ -69,10 +69,10 @@ const owlArticle = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 /** "black crow" from the Yes, I Can! clue, otherwise just the word */
 const owlName = it => { const cl = norm(it.clue || '').toLowerCase(), w = norm(it.word).toLowerCase(); return cl && cl.split(' ').length <= 3 && cl.endsWith(w) ? cl : norm(it.word); };
 /* The colour the owl gives as a clue ("I can see something… black!"), by word, as the U4 Gemini pictures show it
-   (checked by eye, 8 Dec 2026). Only used for pictures from the U4 sets. The pigeon picture is grey while the
-   chant says "brown pigeon", so it gets no spoken colour (the blurred view still shows it). */
+   (checked by eye, 8 Dec 2026). Only used for pictures from the U4 sets. The pigeon was grey while the chant says
+   "brown pigeon"; a brown pigeon from Gemini replaced it in all four U4 sets on 9 Dec 2026 (grammar games Batch 2). */
 const OWL_COLOUR = { horse: 'brown', cow: 'black and white', pig: 'pink', sheep: 'white', goat: 'white', duck: 'yellow', chicken: 'brown', chick: 'yellow',
-  donkey: 'grey', dog: 'brown', cat: 'orange', rabbit: 'white', mouse: 'grey', pony: 'brown', crow: 'black', pigeon: null, swallow: 'blue', ostrich: 'brown',
+  donkey: 'grey', dog: 'brown', cat: 'orange', rabbit: 'white', mouse: 'grey', pony: 'brown', crow: 'black', pigeon: 'brown', swallow: 'blue', ostrich: 'brown',
   frog: 'green', bird: 'blue', bee: 'yellow', spider: 'black', ant: 'brown', ladybug: 'red', dragonfly: 'blue', caterpillar: 'green', grasshopper: 'green',
   beetle: 'black', fly: 'brown', barn: 'red', beehive: 'yellow', carrot: 'orange', egg: 'white', hill: 'green', book: 'green', sun: 'yellow', fish: 'orange', ball: 'red' };
 /* Chant mode: the wrong colour the owl sometimes asks about */

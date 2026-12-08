@@ -94,7 +94,11 @@ const Hub = {
       box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, gameArt(g.id)), h('h2', null, g.name),
           h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
         h('p', { class: 'hub-pan-b' }, why || g.blurb),
-        (g.options || []).length ? (g.options || []).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => { (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v; })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
+        // an option with show(go) appears only when it applies (e.g. a game's "Layers" only in its Pass the parcel mode); picking redraws
+        (g.options || []).length ? (g.options || []).filter(d => !d.show || d.show(go)).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => {
+          (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v;
+          if (g.options.some(x => x.show)) { const top = box.scrollTop; draw(); box.scrollTop = top; }
+        })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
         g.hubExtra && g.hubExtra(set, draw),
         h('div', { class: 'hub-pan-btns' },
           g.print && h('button', { class: 'btn', disabled: !!why, onclick: () => { this.closePanel(); Print.open(g, set); } }, art('print', 'bi'), g.printLabel || 'Print worksheet'),

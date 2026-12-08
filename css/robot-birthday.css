@@ -36,3 +36,44 @@
   background:radial-gradient(circle,#fff 0 22%,transparent 24%) 0 0/calc(var(--u)*3.2) calc(var(--u)*3.2);opacity:.55}
 .bd-bunting{left:0;right:0;top:0;height:10%;pointer-events:none;background-size:auto 100%;background-repeat:repeat-x;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 50'%3E%3Cpath d='M0 4 Q75 14 150 4' stroke='%23555' stroke-width='2' fill='none'/%3E%3Cpath d='M4 5 L24 6 L14 44Z' fill='%23ff5c8a'/%3E%3Cpath d='M54 8 L74 9 L64 47Z' fill='%23ffcf3a'/%3E%3Cpath d='M104 7 L124 6 L114 45Z' fill='%234fb0ff'/%3E%3C/svg%3E")}
+/* ----- Pass the parcel (Birthday table, grammar games Batch 2, 9 Dec 2026) ----- */
+.pp-marvin{left:2%;top:40%;width:20%;height:46%;z-index:3;transform-origin:50% 100%}
+.pp-marvin img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
+.pp-marvin.nod{animation:ppNod .6s ease}
+@keyframes ppNod{30%{transform:rotate(-4deg) translateY(-2%)}65%{transform:rotate(3deg)}}
+.pp-playing .pp-marvin{animation:ppDance .4545s ease-in-out infinite alternate}
+@keyframes ppDance{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4%) rotate(3deg)}}
+.pp-parcel{left:36.5%;top:40%;width:21%;height:44%;z-index:4;transform-origin:50% 100%}
+.pp-layer,.pp-half{position:absolute;inset:0;transform-origin:50% 100%;transform:scale(var(--s,1))}
+.pp-layer img,.pp-half img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none}
+.pp-layer.hid{visibility:hidden}
+.pp-layer.show{animation:ppShow .45s ease-out}
+@keyframes ppShow{from{transform:scale(var(--s,1)) translateY(-5%)}to{transform:scale(var(--s,1))}}
+.pp-playing .pp-parcel{animation:ppWiggle .4545s ease-in-out infinite alternate}
+@keyframes ppWiggle{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-2%)}}
+.pp-half{z-index:30;transition:transform .9s cubic-bezier(.2,.7,.4,1),opacity .9s ease-in}
+.pp-half.l{clip-path:polygon(0 0,52% 0,46% 12%,55% 25%,45% 38%,54% 50%,44% 63%,53% 76%,46% 88%,52% 100%,0 100%)}
+.pp-half.r{clip-path:polygon(52% 0,100% 0,100% 100%,52% 100%,46% 88%,53% 76%,44% 63%,54% 50%,45% 38%,55% 25%,46% 12%)}
+.pp-half.l.fly{transform:translate(-80%,14%) rotate(-34deg) scale(var(--s,1));opacity:0}
+.pp-half.r.fly{transform:translate(80%,18%) rotate(32deg) scale(var(--s,1));opacity:0}
+.pp-bit{position:absolute;left:48%;top:40%;width:calc(var(--u)*1.4);height:calc(var(--u)*1);border-radius:2px;z-index:31;animation:ppBit 1.2s ease-out forwards}
+@keyframes ppBit{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.pp-note{top:42%;width:calc(var(--u)*3);height:calc(var(--u)*3.8);z-index:5;pointer-events:none;animation:ppNote 2.2s ease-out forwards}
+.pp-note svg{width:100%;height:100%;display:block}
+@keyframes ppNote{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-30vh) scale(1.1) rotate(15deg)}}
+.pp-prize{left:37%;top:46%;width:20%;height:35.5%;z-index:20;transform:scale(.25);opacity:0;
+  transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),transform .7s cubic-bezier(.3,1.3,.5,1),opacity .3s,width .6s,height .6s}
+.pp-prize img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.3) rgba(0,0,0,.25))}
+.pp-prize.out{left:68%;top:19%;transform:none;opacity:1}
+.pp-prize.silly.out img{animation:ppSilly .45s .75s ease 3}
+@keyframes ppSilly{50%{transform:rotate(-12deg) scale(1.1)}}
+.pp-prize.shelf{top:11%;width:6.6%;height:11.7%;transform:none;opacity:1}
+.pp-shelf{left:26%;right:1%;top:11%;height:11.7%;display:flex;gap:calc(var(--u)*.8);z-index:6;pointer-events:none}
+.pp-shelf .pp-prize{position:relative;left:auto;top:auto;width:calc(var(--u)*6.6);height:100%;flex:0 0 auto;transition:none;transform:none;opacity:1}
+.pp-label{left:78%;top:57%;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:var(--r,12px);padding:calc(var(--u)*.4) calc(var(--u)*1.6);
+  font:800 calc(var(--u)*3.2)/1.2 var(--font-word);box-shadow:0 4px 0 rgba(0,0,0,.18);z-index:21;white-space:nowrap;animation:ppLab .35s ease-out}
+@keyframes ppLab{from{transform:translateX(-50%) scale(.4);opacity:0}}
+.pp-big{left:66%;top:85%;width:32%;height:58%;z-index:22;transform-origin:50% 100%;transform:translate(-50%,-100%) scale(.2);opacity:0;transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.pp-big.out{transform:translate(-50%,-100%) scale(1);opacity:1}
+.pp-big img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.5) rgba(0,0,0,.25))}
+.sc-bubble.pp-bub{left:15%;top:23%;max-width:34%;z-index:25}

@@ -100,6 +100,15 @@ const Sfx = {
         case 'yawn': T(330, 0, .5, 'sine', .14, 220); T(220, .45, .45, 'sine', .1, 196); break;
         case 'whistle': for (let i = 0; i < 9; i++) T(i % 2 ? 2650 : 2950, i * .045, .05, 'sine', .12); T(2800, .42, .35, 'sine', .14, 2700); break;
         case 'robot': T(880, 0, .07, 'square', .07); T(620, .09, .07, 'square', .07); T(1040, .18, .1, 'square', .07); break;
+        /* 9 Dec 2026 (grammar games Batch 2): paper tearing (Pass the parcel), a soft bell (music stops), rain drops */
+        case 'rip': {
+          const a = this.ac, n = Math.floor(a.sampleRate * .42), buf = a.createBuffer(1, n, a.sampleRate), dd = buf.getChannelData(0);
+          let amp = 0; for (let i = 0; i < n; i++) { if (i % 160 === 0) amp = Math.random() < .55 ? .3 + Math.random() * .7 : .08; dd[i] = (Math.random() * 2 - 1) * amp * Math.pow(1 - i / n, .6); }
+          const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+          f.type = 'highpass'; f.frequency.value = 1400; g.gain.value = .5; src.buffer = buf; src.connect(f); f.connect(g); g.connect(this.out || a.destination); src.start(); break;
+        }
+        case 'ding': T(1568, 0, .7, 'sine', .16); T(3136, 0, .25, 'sine', .04); T(1175, 0, .5, 'triangle', .05); break;
+        case 'drop': T(1400 + Math.random() * 900, 0, .05, 'sine', .07, 500); break;
       }
     } catch (e) { /* ignore audio errors */ }
   }

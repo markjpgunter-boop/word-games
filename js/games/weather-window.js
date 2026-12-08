@@ -1,5 +1,10 @@
 'use strict';
-/* ===== WEATHER WINDOW (Unit 7): "What's it like outside today?" + "Will you …?" ===== */
+/* ===== WEATHER WINDOW (Unit 7): "What's it like outside today?" + "Will you …?" =====
+   Grammar games Batch 2 (9 Dec 2026): everyone asks "What's it like outside today?"; with option "Listen and guess"
+   the weather sound plays behind the closed curtains and each team says what it thinks ("It's rainy!", Mark taps their
+   weather picture); everyone makes the weather (blowing for wind, drumming fingers for rain); the curtains open and the
+   teams that guessed right score. Everyone says "It's rainy!" (then the voice). "Will you wear boots?" (voice) –
+   "Yes, I will!" means doing it: everyone mimes it. Recorded lines: voices/lines.json (narrator, u7-ww-*). */
 /* Pictures for the "Will you …?" questions come from the GrapeSEED word sets (Units 3 and 7).
    ok: true = sensible for that weather, false = silly (the class should shout "No, I won't!"). */
 const WW_WEATHER = {
@@ -42,9 +47,12 @@ function wwSound(kind) {
     else noise(1.8, 400, 1, 0.15);
   } catch (e) { /* ignore */ }
 }
+const WW_ASK = 'What\'s it like outside today?';
 Games.register((() => {
   let c, K, st;
   const KINDS = Object.keys(WW_WEATHER);
+  const alive = gen => st && st.gen === gen;
+  const listen = text => gsBtn('Listen', 'hint', () => ChunkVoice.say('narrator', text));
   function view(kind) {
     const v = st.view; v.className = 'ww-view ww-' + kind; v.innerHTML = '';
     const add = (cls, n, fn) => { for (let i = 0; i < n; i++) { const e = h('i', { class: cls }); fn && fn(e, i); v.append(e); } };
@@ -55,37 +63,93 @@ Games.register((() => {
     if (kind === 'windy') add('ww-leaf', 26, e => e.style.cssText = 'top:' + (10 + rnd(70)) + '%;animation-delay:' + (-Math.random() * 2).toFixed(2) + 's;animation-duration:' + (1.2 + Math.random()).toFixed(2) + 's');
     if (kind === 'windy') add('ww-gust', 9, (e, i) => e.style.cssText = 'top:' + (8 + i * 9) + '%;animation-delay:' + (-i * 0.3) + 's');
   }
-  function clearQ() { ['card', 'qb', 'ab'].forEach(k => { if (st[k]) { st[k].remove(); st[k] = null; } }); }
+  function clearQ() { ['card', 'qb', 'ab', 'say'].forEach(k => { if (st[k]) { st[k].remove(); st[k] = null; } }); }
+  function clearRound() { clearQ(); ['gpanel', 'gchips'].forEach(k => { if (st[k]) { st[k].remove(); st[k] = null; } }); st.win.classList.remove('hint'); }
   function closeCurtains() { st.win.classList.remove('open'); }
+  function bubble(text, cls) { const b = h('div', { class: 'sc-bubble ' + (cls || '') }, text); K.scene.append(b); return b; }
   function round() {
-    if (st.round >= st.total) return c.finish();
-    st.round++; c.progress(st.round, st.total); clearQ(); closeCurtains();
+    if (st.round >= st.total) return end();
+    const gen = ++st.gen;
+    st.round++; c.progress(st.round, st.total); clearRound(); closeCurtains();
     let kind = gPick(st.kinds); if (kind === st.kind && st.kinds.length > 1) kind = gPick(st.kinds.filter(k => k !== kind));
-    st.kind = kind; st.asked = 0;
-    if (K.T) K.T.setTurn(st.round === 1 ? 0 : (K.T.turn + 1) % K.T.n);
-    c.later(() => { if (st && st.kind === kind) view(kind); }, 700);   // change the view while the curtains are closed
-    K.banner(K.who() + 'Ask: “What\'s it like outside today?” 🪟');
-    K.ctrl(c.canSpeak && gsBtn('🔊', 'hint', () => gSay(c, "What's it like outside today?")),
-      gsBtn('🪟 Open the curtains', 'go big', () => open()));
+    st.kind = kind; st.asked = 0; st.preds = {};
+    c.later(() => { if (alive(gen)) view(kind); }, 700);   // change the view while the curtains are closed
+    K.banner('“' + WW_ASK + '”');
+    ckCtl(K, { ok: () => (c.g.clue === 'none' ? open(gen) : clue(gen)), mid: [listen(WW_ASK)] });
   }
-  function open() {
-    if (st.win.classList.contains('open')) return;
+  /** Sound first: the weather plays behind the closed curtains, and each team says what it thinks ("It's rainy!"). */
+  function clue(gen) {
+    if (!alive(gen)) return;
+    if (st.view.className.indexOf('ww-' + st.kind) < 0) view(st.kind);
+    st.win.classList.add('hint');
+    K.banner('Listen!');
+    wwSound(st.kind);
+    const rows = K.T ? K.T.names.map((nm, i) => ({ i, nm, col: K.T.cols[i] })) : [{ i: -1, nm: 'Everyone', col: '#1b2a4e' }];
+    st.gpanel = h('div', { class: 'ww-guess' }, ...rows.map(r => {
+      const btns = st.kinds.map(k => {
+        const it = st.wpics[k];
+        const b = h('button', { class: 'ww-gp', 'aria-label': r.nm + ' ' + k, onpointerdown: e => {
+          e.preventDefault(); if (!alive(gen)) return;
+          st.preds[r.i] = k; btns.forEach(x => x.classList.toggle('on', x === b)); c.sfx('tile');
+        } }, it ? h('img', { src: it.image, alt: k, draggable: 'false' }) : h('span', null, k));
+        return b;
+      });
+      const name = h('span', { class: 'ww-gname' }, r.nm); name.style.background = r.col;
+      return h('div', { class: 'ww-grow' }, name, h('div', { class: 'ww-gpics' }, ...btns));
+    }));
+    K.scene.append(st.gpanel);
+    c.later(() => { if (alive(gen) && st.gpanel) K.banner('“It\'s …!”'); }, 2800);
+    ckCtl(K, { okLabel: '▶ Go', ok: () => makeIt(gen), again: () => wwSound(st.kind) });
+  }
+  /** The guesses move to a row of chips (team colour + weather picture). */
+  function chips() {
+    if (st.gpanel) { st.gpanel.remove(); st.gpanel = null; }
+    const ids = Object.keys(st.preds); if (!ids.length || st.gchips) return;
+    st.gchips = h('div', { class: 'ww-gchips' }, ...ids.map(i => {
+      const t = K.T && +i >= 0, k = st.preds[i], it = st.wpics[k];
+      const chip = h('div', { class: 'ww-gchip', 'data-team': i }, h('span', null, t ? K.T.names[+i] : 'Everyone'), it ? h('img', { src: it.image, alt: k }) : h('b', null, k));
+      chip.style.background = t ? K.T.cols[+i] : '#1b2a4e'; return chip;
+    }));
+    K.scene.append(st.gchips);
+  }
+  /** Before the reveal everyone makes the weather they think it is: blowing for wind, drumming fingers for rain… */
+  function makeIt(gen) {
+    if (!alive(gen)) return;
+    chips();
+    K.banner('Everyone: make the weather!');
+    ckCtl(K, { okLabel: 'Open the curtains', ok: () => open(gen), again: () => wwSound(st.kind) });
+  }
+  function open(gen) {
+    if (!alive(gen) || st.win.classList.contains('open')) return;
+    chips();
+    st.win.classList.remove('hint');
     if (st.view.className.indexOf('ww-' + st.kind) < 0) view(st.kind);
     st.win.classList.add('open'); wwSound(st.kind);
+    let right = 0;
+    if (st.gchips) [...st.gchips.children].forEach(ch => {
+      const i = +ch.dataset.team, ok = st.preds[i] === st.kind;
+      ch.classList.add(ok ? 'right' : 'wrong'); if (ok) { right++; K.pointTo(i, 1); }
+    });
+    if (right) c.later(() => { if (alive(gen)) c.sfx('win'); }, 900);
     const w = WW_WEATHER[st.kind];
-    K.banner(K.who() + 'What\'s it like? ' + w.icon);
-    K.ctrl(gsBtn('💬 Sentence', 'hint', () => { if (st.ab) st.ab.remove(); st.ab = bubble(w.say, 'ww-say'); }),
-      gsBtn('👍 Good!', 'go big', () => { K.point(1); c.sfx('correct'); if (st.ab) st.ab.remove(); st.ab = bubble(w.say, 'ww-say yes'); gSay(c, w.say); c.later(() => willYou(), 700); }),
-      gsBtn('🔁 Try again', 'hint', () => c.sfx('back')));
+    K.banner('Everyone: “It\'s …!”');
+    ckCtl(K, {
+      ok: async () => {
+        if (st.say) st.say.remove();
+        st.say = bubble(w.say, 'ww-say yes'); K.banner('“' + w.say + '”');
+        await ChunkVoice.say('narrator', w.say); if (!alive(gen)) return;
+        c.later(() => { if (alive(gen)) willYou(gen); }, 500);
+      },
+      mid: [gsBtn('Listen', 'hint', () => ChunkVoice.say('narrator', w.say))]
+    });
   }
-  function bubble(text, cls) { const b = h('div', { class: 'sc-bubble ' + (cls || '') }, text); K.scene.append(b); return b; }
-  function willYou() {
-    if (!st) return;
+  /** "Will you make a snowman?" – everyone answers, and "Yes, I will!" means doing it (everyone mimes it). */
+  function willYou(gen) {
+    if (!alive(gen)) return;
     clearQ();
     const n = +c.g.will || 0;
     if (!n || st.asked >= n) return nextBtn();
     st.asked++;
-    if (K.T && st.asked > 1) K.T.nextTurn();
     const w = WW_WEATHER[st.kind], silly = c.g.silly !== 'off';
     let qs = w.qs.filter(q => (silly || q[2]) && st.pics[q[0]]);
     const recent = st.recent || [];
@@ -96,44 +160,53 @@ Games.register((() => {
     const q = sil.length && (!sens.length || Math.random() < 0.38) ? gPick(sil) : gPick(sens);
     st.recent = [q[0], ...recent].slice(0, 4);
     const text = 'Will you ' + q[1] + '?';
-    st.card = K.card(st.pics[q[0]], 74, 74, 22); st.card.classList.add('ww-card'); K.scene.append(st.card);
-    K.banner(K.who() + 'Ask: “Will you …?” 🙋');
-    const reply = (yes, b) => {
-      if (st.done) return; st.done = true;
+    st.card = K.card(st.pics[q[0]], 74, 76, 21); st.card.classList.add('ww-card'); K.scene.append(st.card);
+    K.banner('“' + text + '”');
+    ChunkVoice.say('narrator', text);
+    let replied = false;
+    const reply = async yes => {
+      if (!alive(gen) || replied) return; replied = true;
+      if (K.ctl) { K.ctl.remove(); K.ctl = null; }
+      const line = yes ? 'Yes, I will!' : 'No, I won\'t!';
       if (st.ab) st.ab.remove();
-      const line = yes ? 'Yes, I will!' : "No, I won't!";
-      st.ab = bubble(line, 'ww-ans ' + (yes ? 'yes' : 'no')); gSay(c, line);
-      K.point(1); c.sfx('place');
-      K.banner(K.who() + text);
-      c.later(() => { if (st) K.ctrl(gsBtn(st.asked < (+c.g.will || 0) ? 'Next question ▶' : (st.round >= st.total ? 'Finish ▶' : 'Next weather ▶'), 'go big', () => st.asked < (+c.g.will || 0) ? willYou() : round())); }, 700);
+      st.ab = bubble(line, 'ww-ans ' + (yes ? 'yes' : 'no')); c.sfx(yes ? 'correct' : 'boing');
+      if (!yes) K.shake(st.card);
+      await ChunkVoice.say('narrator', line); if (!alive(gen)) return;
+      if (yes) { K.banner('Let’s ' + q[1] + '!'); st.card.classList.add('mime'); }
+      const more = st.asked < n;
+      ckCtl(K, { okLabel: more ? 'Next question ▶' : (st.round >= st.total ? 'Finish ▶' : 'Next weather ▶'), ok: () => more ? willYou(gen) : round() });
     };
-    st.done = false;
-    K.ctrl(c.canSpeak && gsBtn('🔊', 'hint', () => gSay(c, text)),
-      gsBtn('💬', 'hint', () => { if (st.qb) st.qb.remove(); st.qb = bubble(text, 'ww-q'); }),
-      gsBtn('✅ Yes, I will!', 'yes', b => reply(true, b)), gsBtn("❌ No, I won't!", 'no', b => reply(false, b)));
+    ckCtl(K, { again: () => ChunkVoice.say('narrator', text), mid: [gsBtn('Yes, I will!', 'yes', () => reply(true)), gsBtn('No, I won\'t!', 'no', () => reply(false))] });
   }
-  function nextBtn() { K.ctrl(gsBtn(st.round >= st.total ? 'Finish ▶' : 'Next weather ▶', 'go big', () => round())); }
+  function nextBtn() { ckCtl(K, { okLabel: st.round >= st.total ? 'Finish ▶' : 'Next weather ▶', ok: () => round() }); }
+  function end() {
+    clearRound();
+    K.banner('Say: “Again, please!”');
+    ckCtl(K, { okLabel: '🔁 Again, please!', ok: () => { st.round = 0; round(); }, mid: [gsBtn('Finish ▶', 'go', () => c.finish())] });
+  }
   return {
     id: 'weather', name: 'Weather window', icon: '🪟', minItems: 1, noTimer: true, noScore: true, gsFrom: 7,
-    blurb: 'Ask “What\'s it like outside today?” and open the curtains! Then a picture pops up: “Will you make a snowman?” “Yes, I will!” / “No, I won\'t!”',
+    blurb: 'Ask “What\'s it like outside today?”, listen to the weather behind the curtains and guess: “It\'s rainy!” Make the weather, then open the curtains! “Will you wear boots?” – “Yes, I will!” (and do it).',
     usable: () => true,
     options: [
-      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['2', '2 teams'], ['3', '3 teams'], ['4', '4 teams']], def: 'off' },
+      { key: 'clue', label: 'Before the curtains open', choices: [['sound', 'Listen and guess'], ['none', 'Just open them']], def: 'sound' },
+      TEAM_OPT,
       { key: 'will', label: '“Will you…?” questions', choices: [['0', 'None'], ['1', '1'], ['2', '2'], ['3', '3']], def: '2' },
       { key: 'silly', label: 'Silly questions', choices: [['on', 'Some'], ['off', 'None']], def: 'on' },
       { key: 'kinds', label: 'Weather', choices: [['all', 'All 5'], ['basic', 'Sunny, rainy, snowy']], def: 'all' },
-      { key: 'rounds', label: 'Rounds', choices: [['5', '5'], ['8', '8'], ['12', '12']], def: '8' }
+      { key: 'rounds', label: 'Rounds', choices: [['4', '4'], ['6', '6'], ['8', '8'], ['12', '12']], def: '6' }
     ],
     init(ctx) {
-      c = ctx; K = gKit(c); K.scene.classList.add('ww-scene'); K.ctrlLeft = '52%';
-      st = { round: 0, total: +c.g.rounds || 8, kinds: c.g.kinds === 'basic' ? ['sunny', 'rainy', 'snowy'] : KINDS.slice(), pics: {} };
+      c = ctx; K = gKit(c); K.scene.classList.add('ww-scene');
+      st = { gen: 0, round: 0, total: +c.g.rounds || 6, kinds: c.g.kinds === 'basic' ? ['sunny', 'rainy', 'snowy'] : KINDS.slice(), pics: {}, wpics: {}, preds: {} };
+      st.kinds.forEach(k => { st.wpics[k] = wwPic(k); });   // the U7 weather pictures, for the guesses
       Object.values(WW_WEATHER).forEach(w => w.qs.forEach(q => { if (!(q[0] in st.pics)) st.pics[q[0]] = wwPic(q[0]); }));
       Object.keys(st.pics).forEach(k => { if (!st.pics[k]) delete st.pics[k]; });
       st.view = h('div', { class: 'ww-view' });
       st.win = h('div', { class: 'ww-win' }, st.view, h('i', { class: 'ww-bars' }), h('i', { class: 'ww-cur l' }), h('i', { class: 'ww-cur r' }), h('i', { class: 'ww-sill' }));
       K.at(st.win, 4, 16, 46, 66); K.scene.append(st.win);
     },
-    start() { round(); },
-    destroy() { c = K = st = null; }
+    start() { ChunkVoice.preload(['u7-ww']); round(); },
+    destroy() { ChunkVoice.stop(); if (st) st.gen++; c = K = st = null; }
   };
 })());

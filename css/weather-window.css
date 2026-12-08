@@ -41,5 +41,32 @@
 @keyframes wwBend{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(9deg) translateX(4%)}}
 .ww-say{left:12%;top:4%;font-size:calc(var(--u)*3.4)}
 .ww-q{right:3%;top:9%;max-width:42%;background:#fff8d6}.ww-q::after{border-top-color:#fff8d6}
-.ww-ans{right:3%;top:21%;max-width:42%;font-size:calc(var(--u)*3)}
+.ww-ans{right:3%;top:25%;max-width:42%;font-size:calc(var(--u)*3)}
 .ww-card{animation:popin .4s}
+/* ----- sound first, guesses and miming (grammar games Batch 2, 9 Dec 2026) ----- */
+.ww-win.hint .ww-cur{animation:wwHint 1.3s ease-in-out infinite}
+@keyframes wwHint{50%{filter:brightness(1.18) drop-shadow(0 0 calc(var(--u)*1.2) #ffe27a)}}
+.ww-win.hint .ww-cur.l{transform-origin:left;animation-name:wwHintL}
+.ww-win.hint .ww-cur.r{transform-origin:right;animation-name:wwHintR}
+@keyframes wwHintL{50%{filter:brightness(1.18) drop-shadow(0 0 calc(var(--u)*1.2) #ffe27a);transform:scaleX(.96)}}
+@keyframes wwHintR{50%{filter:brightness(1.18) drop-shadow(0 0 calc(var(--u)*1.2) #ffe27a);transform:scaleX(.96)}}
+.ww-guess{left:53%;top:14%;width:45%;z-index:7;display:flex;flex-direction:column;gap:calc(var(--u)*1);background:rgba(255,255,255,.95);
+  border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1.1) calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.4) calc(var(--u)*1) rgba(0,0,0,.22);animation:popin .25s}
+.ww-grow{display:flex;align-items:center;gap:calc(var(--u)*1)}
+.ww-gname{flex:0 0 auto;min-width:calc(var(--u)*9.5);text-align:center;color:#fff;border-radius:999px;padding:calc(var(--u)*.35) calc(var(--u)*.8);
+  font:400 calc(var(--u)*2.1)/1.15 var(--font-title)}
+.ww-gpics{display:flex;gap:calc(var(--u)*.6)}
+.ww-gp{width:calc(var(--u)*5.9);height:calc(var(--u)*5.9);padding:0;border-radius:calc(var(--u)*1);border:calc(var(--u)*.35) solid #d5dde8;background:#fff;overflow:hidden;
+  cursor:pointer;touch-action:manipulation;transition:transform .15s,border-color .15s}
+.ww-gp img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.ww-gp span{font:700 calc(var(--u)*1.3)/1 var(--font-word)}
+.ww-gp.on{border-color:#ffb703;transform:scale(1.14);box-shadow:0 0 0 calc(var(--u)*.35) #ffb703}
+.ww-gchips{left:53%;right:2%;top:14%;z-index:7;display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8)}
+.ww-gchip{display:flex;align-items:center;gap:calc(var(--u)*.6);color:#fff;border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*.35) calc(var(--u)*.3) calc(var(--u)*1);
+  font:400 calc(var(--u)*1.9)/1.1 var(--font-title);box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.5) rgba(0,0,0,.3);animation:popin .3s;transition:opacity .3s}
+.ww-gchip img,.ww-gchip b{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:50%;background:#fff;object-fit:contain;display:block}
+.ww-gchip.right{animation:wwRight .6s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 0 calc(var(--u)*.45) #ffd400,0 calc(var(--u)*.3) calc(var(--u)*.8) rgba(0,0,0,.35)}
+.ww-gchip.wrong{opacity:.5}
+@keyframes wwRight{40%{transform:scale(1.25)}}
+.ww-card.mime{animation:wwMime .5s ease-in-out 4 alternate}
+@keyframes wwMime{from{transform:rotate(-5deg) scale(1.02)}to{transform:rotate(5deg) scale(1.06)}}

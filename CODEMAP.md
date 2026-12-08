@@ -43,7 +43,8 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 5. Menu picture: file in `pics/game-art/<id>.webp`, entry in `GAME_ART` (`js/core/art.js`).
 
 `Games.register` fields: `id, name, icon, blurb` (hub text) · `minItems` · `usable(item)` · `options: [{key, label,
-choices: [[value, label], …], def}]` · `allItems` · `noTimer` · `noScore` · `listAnswered` · `gsFrom` ·
+choices: [[value, label], …], def, show}]` (optional `show(go)`: the option appears in the hub panel only when it
+returns true, e.g. options for one game mode; the panel redraws when any option changes) · `allItems` · `noTimer` · `noScore` · `listAnswered` · `gsFrom` ·
 `hubExtra(set, rerender)` · `init(ctx)` (build the DOM in `ctx.stage`) · `start()` · `destroy()` · `print(p)`
 (optional, returns `{sheet, key, instruction}`).
 
@@ -137,10 +138,10 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/balloon-pop.js` | Balloon pop |
 | `js/games/grapeseed-grammar-kit.js` | GrapeSEED grammar games: unlocking (`gsFrom`), `robotSay`, `gsBtn` |
 | `js/games/silly-robot.js` | Silly robot (U3) (+ `ROBOT_SVG`) |
-| `js/games/birthday-table.js` | Birthday table (U7) |
-| `js/games/weather-window.js` | Weather window (U7) |
+| `js/games/birthday-table.js` | Birthday table (U7): option Game = Pass the parcel (default; Marvin Monkey, `PP_ART` in `pics/parcel/`, `PartyMusic` Web Audio tune, voices `u7-pp-*`) or the first Birthday table |
+| `js/games/weather-window.js` | Weather window (U7): option "Before the curtains open" = Listen and guess (sound clue + team guesses with the U7 weather pictures) or Just open them; voices `u7-ww-*` |
 | `js/games/wheres-the-ant.js` | Where's the ant? (U3) (+ `SCENES.room` pictures); option Answers: the other team answers after a ✓/✗ (`sgSign`) |
-| `js/games/colour-the-classroom.js` | Colour the classroom (U3) |
+| `js/games/colour-the-classroom.js` | Colour the classroom (U3): option Game = Guess the colour (key behind a curtain, default) / Copy the colours / Our colours; voices `u3-cl-*` |
 | `js/games/chunk-kit.js` | GrapeSEED chunk games kit: `ChunkVoice` (tries the `CK_VOICE_FILES` name, then voices/lines.json, then a word recording, then the iPad voice), `ckCtl`, `ckHandOver`, `CK_ART` |
 | `js/games/pull-the-carrot.js` | Pull the carrot (U4): the story set's pictures cut out (`PC_PICS`, `sgCutout`; `pcUpright` stands the carrot up) on the owl's farm; option Pulling = class taps Pull! / farmer says it |
 | `js/games/lost-property.js` | Lost property (U8) |
@@ -177,7 +178,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/why-because.js` | Why? Because! (U8, id `why`; `WB_CARDS` question/answer per word of the Do You Know Why? set; reason pictures pics/why/*.webp; voices `u8-wb-*`) |
 | `js/games/guess-blur.js` | Guess who (U8, id `guesswho`) + Sound clue (U4, id `soundclue`): `makeGuessBlur(SKIN)`, `GB_SKINS`, `GB_STEPS`; voices `u8-gb-*` / `u4-gb-*`; clue lines play from the word recordings via ChunkVoice's WordAudio fallback |
 | `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |
-| `js/games/beehive-count.js` | Beehive count (U4, `gsFrom: 4`; `BH_ART` garden/hive/bees; loads after chunk-kit.js and secret-guess.js, uses `sgCutout`) |
+| `js/games/beehive-count.js` | Beehive count (U4, `gsFrom: 4`; `BH_ART` garden/hive/bees/sleepy bee; option Rhyme = the whole rhyme with team guesses (default) or First line only; uses `ME_EYE` from magic-eyes.js and `sgCutout`) |
 | `js/games/name-picker.js` | `NamePicker`: who picks the next square (Treasure hunt option); names in `O.pickNames`, ticks in `O.pickDone` |
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
 | `js/core/homework.js` | homework links (QR) + pupil practice mode |
@@ -185,7 +186,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` · `cafe/` (scenes and customers) ·
-`birthday-table/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
+`birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
 `speed-race/` · `hide-and-seek/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
 `PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.

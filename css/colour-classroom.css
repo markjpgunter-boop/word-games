@@ -1,19 +1,26 @@
-/* Colour the classroom */
+/* Colour the classroom (bigger pictures and three games: grammar games Batch 2, 9 Dec 2026) */
 .cl-scene{background:linear-gradient(#eaf4ff,#d9ecff)}
 .cl-pic{background:#fff;border-radius:calc(var(--u)*.8);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.35) #4b5a73,0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.2)}
 .cl-pic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cl-pic.a canvas:first-child{cursor:pointer;touch-action:manipulation}
 .cl-pic canvas+canvas{pointer-events:none;animation:clGlow 1.1s ease-in-out infinite}
 .cl-pic canvas.splash{animation:clSplash .5s}
+.cl-pic canvas.cl-curtain{animation:none;opacity:1;transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.cl-pic canvas.cl-curtain.open{transform:translateY(-102%)}
 @keyframes clGlow{0%,100%{opacity:.25}50%{opacity:.95}}
 @keyframes clSplash{40%{filter:brightness(1.25) saturate(1.3)}}
-.cl-tag{position:absolute;left:calc(var(--u)*.6);top:calc(var(--u)*.4);font-size:calc(var(--u)*2.6);z-index:2;pointer-events:none}
-.cl-pots{left:0;right:0;top:63%;display:flex;justify-content:center;gap:calc(var(--u)*1.4);z-index:6}
-.cl-pot{width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);border-radius:50%;border:calc(var(--u)*.5) solid #fff;background:var(--pc);
-  box-shadow:0 calc(var(--u)*.45) 0 rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;padding:0}
+.cl-pots{left:66.5%;top:47.5%;width:32%;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.2);justify-items:center;z-index:6}
+.m-our .cl-pots{left:73%;top:12%;width:24%;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*1.5) calc(var(--u)*1.2)}
+.cl-pot{position:relative;width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;border:calc(var(--u)*.5) solid #fff;background:var(--pc);
+  box-shadow:0 calc(var(--u)*.45) 0 rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;padding:0;transition:opacity .25s,transform .2s}
+.m-our .cl-pot{width:calc(var(--u)*8.6);height:calc(var(--u)*8.6)}
 .cl-pot:active{transform:translateY(calc(var(--u)*.35));box-shadow:none}
 .cl-pot.bad{animation:shake .4s}
-.cl-bub{left:3%;top:45%;max-width:44%;z-index:7}
+.cl-pot.no{opacity:.4}
+.cl-pot.yes{box-shadow:0 0 0 calc(var(--u)*.5) #ffd400,0 calc(var(--u)*.45) 0 rgba(0,0,0,.28);transform:scale(1.12)}
+.cl-pot.dim{opacity:.28}
+.cl-pot.pick{animation:clPick 1s ease-in-out infinite}
+@keyframes clPick{50%{transform:scale(1.14)}}
 .sc-shop .door{position:absolute;bottom:0;left:35%;right:35%;height:30%;background:rgba(0,0,0,.18);border-radius:calc(var(--u)*.8) calc(var(--u)*.8) 0 0}
 .sc-shop.ok{outline:calc(var(--u)*.7) solid #ffd400}
 .sc-row{left:0;right:0;display:flex;justify-content:center;z-index:6;pointer-events:none}
