@@ -103,6 +103,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/spinner-snap.css` | Spinner Snap |
 | `css/blurry-picture.css` | Blurry picture |
 | `css/name-picker.css` | Name picker (Treasure hunt) |
+| `css/secret-guess.css` | Secret guess |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -166,6 +167,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file) |
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
+| `js/games/secret-guess.js` | Secret guess, U8 silhouette skin (`gsFrom: 8`; shadows made in code by `sgShadow`; loads after chunk-kit.js) |
 | `js/games/name-picker.js` | `NamePicker`: who picks the next square (Treasure hunt option); names in `O.pickNames`, ticks in `O.pickDone` |
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
 | `js/core/homework.js` | homework links (QR) + pupil practice mode |
