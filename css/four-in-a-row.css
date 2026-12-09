@@ -1,0 +1,17 @@
+/* Four in a row (js/games/four-in-a-row.js); the question card reuses .pd-q / .pd-card from peg-drop.css */
+.fr-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+.fr-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.fr-board{position:relative;flex:none;overflow:hidden;border-radius:var(--r,12px)}
+.fr-front{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at center,transparent 0,transparent calc(var(--cell)*.36),#1b2f5c calc(var(--cell)*.37)) 0 0/var(--cell) var(--cell);
+  border-radius:var(--r,12px)}
+.fr-col{position:absolute;top:0;bottom:0;width:var(--cell);border:0;padding:0;background:transparent;z-index:3}
+.fr-board.pick .fr-col:active,.fr-col.sel{background:rgba(255,210,63,.45)}
+.fr-board.pick .fr-col{cursor:pointer}
+.fr-board.pick .fr-col:nth-child(odd){background:rgba(255,255,255,.08)}
+.fr-board{background:#cfe0ff}
+.fr-disc{position:absolute;top:0;width:var(--cell);height:var(--cell);z-index:1;transform:translateY(calc(var(--cell)*-1.2));transition:transform .45s cubic-bezier(.45,0,.6,1.35)}
+.fr-disc::before{content:'';position:absolute;inset:9%;border-radius:50%;background:var(--tc);box-shadow:inset 0 calc(var(--cell)*-.06) 0 rgba(0,0,0,.2)}
+.fr-disc.in{transform:translateY(calc(var(--cell)*var(--row)))}
+.fr-disc.line::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#fff;animation:frPulse .8s ease-in-out infinite alternate}
+@keyframes frPulse{to{inset:30%}}
