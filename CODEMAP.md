@@ -127,6 +127,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/pyramid-climb.css` | Pyramid climb |
 | `css/kingdoms.css` | Kingdoms |
 | `css/tower-stack.css` | Tallest tower |
+| `css/robot-run.css` | Robot run |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -209,6 +210,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/pyramid-climb.js` | Pyramid climb, id `pyramid` (older classes; teams say the answer, bet Maybe +1 / Sure +2 −1 / Totally! +3 −2, then Right/Wrong moves the team's animal (`SL_TOKENS`) up or down an 8-step CSS pyramid on a Gemini desert `PY_ART`; first to the top wins, else the highest; score = steps; options Turns 4/6/8 each, Question; `teamTricks: false`) |
 | `js/games/kingdoms.js` | Kingdoms (teams; a 5×4/6×4/7×5 board of the set's pictures; tap a free square, or another team's square that touches yours, say the word: Right = it's yours; score = your biggest group of joined squares (gold dot); options Board, Turns 5/8/12 each; `teamTricks: false`) |
 | `js/games/tower-stack.js` | Tallest tower, id `tower` (teams each build a tower in their own column; Right = a block with that picture swings above it, Drop! lands it; the overhang breaks off, a near-perfect drop keeps the width, a miss falls; 1 point a block; Gemini building site `TW_ART`, `pics/tower/`; options Turns 4/6/8 each, Swing speed, Question; `teamTricks: false`) |
+| `js/games/robot-run.js` | Robot run, id `robotrun` (TPR, no devices, no teams: four pictures = the four corners of the room; Go! → the iPad says one word, countdown, the robot (Magic cards robot) catches one or every wrong corner, the right corner is Safe; options Rounds, Countdown 3/5/8, Word on screen, Labels, The robot catches) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |

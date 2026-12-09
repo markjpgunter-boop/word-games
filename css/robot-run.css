@@ -1,0 +1,15 @@
+/* Robot run (js/games/robot-run.js) */
+.rr-room{position:relative;flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3%;padding:1.5%;box-sizing:border-box;background:#e9eef5;border-radius:var(--r,12px);overflow:hidden;container-type:size}
+.rr-zone{position:relative;background:#fff;border:.8cqh solid var(--line);border-radius:var(--r,12px);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .3s,border-color .3s,opacity .3s}
+.rr-zone .pfill{width:78%;height:86%}
+.rr-zone span{font:700 8cqh/1 var(--font-word);color:var(--ink)}
+.rr-lab{position:absolute;bottom:4%;left:0;right:0;text-align:center;font:700 5cqh/1 var(--font-word);color:var(--ink)}
+.rr-zone.caught{background:#dde1e6;border-color:#9aa3ad;opacity:.55;animation:rrShake .5s}
+@keyframes rrShake{25%{transform:translateX(-2%)}75%{transform:translateX(2%)}}
+.rr-zone.safe{border-color:#159443;background:#e6f7ea;animation:rrSafe .6s ease-in-out 3 alternate}
+@keyframes rrSafe{to{transform:scale(1.04)}}
+.rr-bot{position:absolute;width:20%;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:3;transition:left .6s ease-in-out,top .6s ease-in-out,transform .4s,opacity .3s;pointer-events:none}
+.rr-bot.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rr-count{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 30cqh/1 var(--font-title);color:#e8862b;-webkit-text-stroke:1.2cqh #fff;paint-order:stroke;z-index:2;pointer-events:none}
+.rr-count.pop{animation:rrPop .9s ease-out}
+@keyframes rrPop{from{transform:translate(-50%,-50%) scale(1.6);opacity:.3}}
