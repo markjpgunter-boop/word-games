@@ -117,6 +117,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/baseball.css` | Baseball |
 | `css/snakes-ladders.css` | Snakes and ladders |
 | `css/bingo.css` | Bingo (caller screen, card check, printed cards in @media print) |
+| `css/snow-dig.css` | Snow dig |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -188,6 +189,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/baseball.js` | Baseball (teams; say the word, choose Single/Double/Triple/Home run with odds; runners per team, a run = 1 point, out = bases cleared; `BB_ART` in pics/baseball/) |
 | `js/games/snakes-ladders.js` | Snakes and ladders (teams; tap the die, say the word, roll; ladders/snakes drawn as SVG and placed at random; star squares = Roll again / Jump 3 / Snake shield, all come back when the last is taken; finishing = 1 point, back to the start, the board shakes and the layout changes; options Turns, Board 24/30/36) |
 | `js/games/bingo.js` | Bingo (no teams; print the cards from the hub: 3×3 or 4×4, pictures / words / both / blank, 8–24 cards, numbered, made from a saved seed in O.game.bingo; the TV calls one word at a time with a called strip; Bingo! asks the card number and shows that card with called squares marked and any line in orange; calling Picture + word / Picture / Listen only) |
+| `js/games/snow-dig.js` | Snow dig (teams are winter animals in the corners of a snowy field; say the word → tap the die → pick one of 8 arrows → walk and clear the snow: presents +1, gold presents +3, holes end the turn, golden hat = an extra roll next turn; trees stop you (roll again), ice blocks bounce you, chimneys move you to another chimney; options Turns, Field Small/Medium/Large, Question, and each extra On/Off; Gemini pictures in `pics/snow-dig/` = `SD_ART`) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
