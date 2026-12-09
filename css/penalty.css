@@ -1,0 +1,26 @@
+/* Penalty shootout (js/games/penalty.js); the question card reuses .pd-q / .pd-card from peg-drop.css */
+.pk-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+.pk-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.pk-field{position:relative;flex:none;background-size:cover;background-position:center;border-radius:var(--r,12px);overflow:hidden}
+.pk-goal{position:absolute;left:24%;right:24%;top:11%;height:45%;border:solid #fff;border-width:1.1vmin 1.1vmin 0 1.1vmin;border-radius:.6vmin .6vmin 0 0;box-shadow:0 .5vmin 0 rgba(0,0,0,.25)}
+.pk-net{position:absolute;inset:0;background-color:rgba(255,255,255,.12);
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 1px,transparent 1px 2.2vmin),repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 2.2vmin)}
+.pk-zones{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.pk-z{border:0;background:transparent;color:transparent;font:400 calc(var(--su)*.9)/1 var(--font-title);pointer-events:none;transition:background .2s,color .2s}
+.pk-goal.pick .pk-z{pointer-events:auto;color:#fff;-webkit-text-stroke:calc(var(--su)*.04) #1b2a4e;cursor:pointer}
+.pk-goal.pick .pk-z:nth-child(odd){background:rgba(255,255,255,.14)}
+.pk-goal.pick .pk-z:active{background:rgba(255,210,63,.5)}
+.pk-z.goal{background:rgba(255,210,63,.55)}
+.pk-z.save{background:rgba(226,61,79,.35)}
+.pk-keeper{position:absolute;left:50%;bottom:43%;height:36%;transform:translateX(-50%);transition:transform .45s cubic-bezier(.2,.8,.3,1),left .45s cubic-bezier(.2,.8,.3,1)}
+.pk-keeper.dl{left:34%;transform:translate(-50%,-12%)}
+.pk-keeper.dr{left:66%;transform:translate(-50%,-12%)}
+.pk-keeper.dc{transform:translate(-50%,-14%)}
+.pk-ball{position:absolute;left:50%;top:81%;width:8%;transform:translate(-50%,-50%);z-index:2;transition:left .55s cubic-bezier(.3,.6,.4,1),top .55s cubic-bezier(.3,.6,.4,1),width .55s}
+.pk-ball.fly{width:4.2%;animation:pkSpin .55s linear}
+.pk-ball.in{animation:pkIn .4s ease-out forwards}
+.pk-ball.saved{animation:pkOut .7s ease-in forwards}
+@keyframes pkSpin{to{rotate:540deg}}
+@keyframes pkIn{to{width:3.6%}}
+@keyframes pkOut{to{top:110%;width:5%;rotate:-360deg}}
+.pk-goal.pick{z-index:3}

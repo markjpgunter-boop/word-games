@@ -1,0 +1,20 @@
+/* Baseball (js/games/baseball.js); the question card reuses .pd-q / .pd-card from peg-drop.css */
+.bb-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+.bb-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.bb-field{position:relative;flex:none;background-size:cover;background-position:center;border-radius:var(--r,12px);overflow:hidden}
+.bb-diamond{position:absolute;left:50%;top:62%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.62) rotate(45deg);background:#d9a06b;border:.6vmin solid #fff;border-radius:.8vmin}
+.bb-base{position:absolute;width:3%;aspect-ratio:1;background:#fff;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 .3vmin 0 rgba(0,0,0,.25)}
+.bb-base.home{border-radius:0 0 30% 30%;transform:translate(-50%,-50%)}
+.bb-run{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-80%) scale(0);transition:left .45s ease-in-out,top .45s ease-in-out,transform .3s;z-index:2}
+.bb-run.on{transform:translate(-50%,-80%) scale(1)}
+.bb-run::before{content:'';position:absolute;left:15%;right:15%;bottom:-6%;height:22%;border-radius:50%;background:var(--tc);opacity:.85}
+.bb-run img{position:relative;width:100%;height:100%;object-fit:contain}
+.bb-batter{position:absolute;left:43%;top:90%;height:30%;transform:translate(-50%,-100%);z-index:3}
+.bb-ball{position:absolute;left:50%;top:52%;width:2.6%;transform:translate(-50%,-50%);opacity:0;z-index:4}
+.bb-ball.hit{opacity:1;animation:bbFly .9s ease-out forwards}
+.bb-ball.h1{--tx:18vmin;--ty:-12vmin}.bb-ball.h2{--tx:-26vmin;--ty:-22vmin}.bb-ball.h3{--tx:32vmin;--ty:-30vmin}.bb-ball.h4{--tx:-6vmin;--ty:-48vmin}
+@keyframes bbFly{0%{top:80%;transform:translate(-50%,-50%) scale(1.3)}100%{top:80%;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.5)}}
+.bb-out{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font:400 calc(var(--su)*1.4)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.06) #e23d4f;z-index:5;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bb-field.out .bb-out{transform:translate(-50%,-50%) scale(1)}
+.wc-btns .bb-hit{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-family:var(--font-title);font-weight:400}
+.wc-btns .bb-hit small{font-size:.7em;opacity:.75}

@@ -199,7 +199,7 @@ const PreloadPics = {
       typeof SCENES !== 'undefined' && SCENES, typeof SR_THEMES !== 'undefined' && SR_THEMES,
       typeof COLOUR_SCENES !== 'undefined' && COLOUR_SCENES,
       typeof MAGIC_PIC !== 'undefined' && MAGIC_PIC, typeof HC_ART !== 'undefined' && HC_ART,
-      typeof PICKER_ART !== 'undefined' && PICKER_ART, typeof TH_GATE_PIC !== 'undefined' && TH_GATE_PIC, typeof OWL_ART !== 'undefined' && OWL_ART, typeof BH_ART !== 'undefined' && BH_ART, typeof RD_ART !== 'undefined' && RD_ART, typeof ME_ART !== 'undefined' && ME_ART, typeof PP_ART !== 'undefined' && PP_ART];
+      typeof PICKER_ART !== 'undefined' && PICKER_ART, typeof TH_GATE_PIC !== 'undefined' && TH_GATE_PIC, typeof OWL_ART !== 'undefined' && OWL_ART, typeof BH_ART !== 'undefined' && BH_ART, typeof RD_ART !== 'undefined' && RD_ART, typeof ME_ART !== 'undefined' && ME_ART, typeof PP_ART !== 'undefined' && PP_ART, typeof PK_ART !== 'undefined' && PK_ART, typeof BB_ART !== 'undefined' && BB_ART];
     try { tables().forEach(walk); } catch (e) { /* ignore */ }
     let i = 0;
     const next = () => { if (i >= list.length) return; const im = new Image(); im.onload = im.onerror = next; im.src = list[i++]; };
