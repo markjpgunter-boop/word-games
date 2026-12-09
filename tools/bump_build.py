@@ -28,8 +28,10 @@ if len(sys.argv) > 1:
     new = sys.argv[1]
 else:
     today = datetime.datetime.now(ZoneInfo('Asia/Tokyo')).strftime('%Y-%m-%d')
-    if old.startswith(today) and len(old) == len(today) + 1 and old[-1].isalpha() and old[-1] != 'z':
-        new = today + chr(ord(old[-1]) + 1)
+    suf = old[len(today):] if old.startswith(today) else ''
+    if suf.isalpha():
+        # a … z, then za … zz, then zza …: always sorts after the last one, never reuses an old ?v= value
+        new = today + (suf[:-1] + chr(ord(suf[-1]) + 1) if suf[-1] != 'z' else suf + 'a')
     else:
         new = today + 'a'
 if new == old:
