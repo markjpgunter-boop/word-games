@@ -1,0 +1,39 @@
+/* Snakes and ladders (js/games/snakes-ladders.js); the question card reuses .pd-q / .pd-card from peg-drop.css */
+.sl-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+.sl-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.sl-area{gap:calc(var(--su)*.6)}
+.sl-board{position:relative;flex:none;border:calc(var(--su)*.08) solid var(--ink);border-radius:var(--r,12px);overflow:hidden;background:#fff}
+.sl-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
+.sl-sq{position:relative;background:#fff6dc;display:flex;align-items:flex-start;justify-content:flex-start;padding:4%}
+.sl-sq.alt{background:#ffe3a6}
+.sl-sq.start{background:#cdeec8}
+.sl-sq.end{background:#ffd23f}
+.sl-sq.end::after{content:'';position:absolute;inset:22%;background:#e8862b;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.sl-sq span{font:400 calc(var(--sq)*.24)/1 var(--font-title);color:#8a7650}
+.sl-star{position:absolute;left:50%;top:55%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);background:#ffd23f;border-radius:50%;box-shadow:0 0 0 calc(var(--sq)*.04) #e8862b}
+.sl-star::after{content:'';position:absolute;inset:18%;background:#fff;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.sl-star.new{animation:slPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slPop{from{transform:translate(-50%,-50%) scale(0)}}
+.sl-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sl-ladder line{stroke:#8a5a2b;stroke-width:.075;stroke-linecap:round}
+.sl-ladder line.rung{stroke-width:.06}
+.sl-snake polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sl-snake .out{stroke:#1b2a4e;stroke-width:.24}
+.sl-snake .body{stroke-width:.16}
+.sl-snake .head{stroke:#1b2a4e;stroke-width:.04}
+.sl-snake .eye{fill:#fff}.sl-snake .pupil{fill:#1b2a4e}
+.sl-tok{position:absolute;width:calc(var(--sq)*.42);aspect-ratio:1;border-radius:50%;background:var(--tc);border:calc(var(--sq)*.05) solid #fff;box-shadow:0 calc(var(--sq)*.04) 0 rgba(0,0,0,.35);transform:translate(-50%,-50%);transition:left .28s ease-in-out,top .28s ease-in-out;z-index:2}
+.sl-tok.turn{z-index:3;animation:slBob 1s ease-in-out infinite alternate}
+.sl-tok.shield{border-color:#ffd23f}
+@keyframes slBob{to{transform:translate(-50%,-62%)}}
+.sl-board.shake{animation:slShake .9s ease-in-out}
+@keyframes slShake{0%,100%{transform:none}15%{transform:translate(-3%,1%) rotate(-2deg)}30%{transform:translate(3%,-1%) rotate(2deg)}45%{transform:translate(-2%,1%) rotate(-1.5deg)}60%{transform:translate(2%,0) rotate(1.5deg)}80%{transform:translate(-1%,0) rotate(-.5deg)}}
+.sl-die{flex:none;position:relative;padding:0;background:#fff;border:calc(var(--su)*.08) solid var(--ink);border-radius:22%;box-shadow:0 var(--press,4px) 0 rgba(0,0,0,.25);cursor:pointer}
+.sl-pips{position:absolute;inset:13%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8%}
+.sl-die i{border-radius:50%}
+.sl-die i.on{background:var(--ink)}
+.sl-die.ready{background:var(--tc);animation:slBob2 .9s ease-in-out infinite alternate}
+.sl-die.ready i.on{background:#fff}
+@keyframes slBob2{to{transform:translateY(-6%) rotate(-4deg)}}
+.sl-die.rolling{animation:slRoll .15s linear infinite}
+@keyframes slRoll{50%{transform:rotate(14deg) scale(1.05)}}
