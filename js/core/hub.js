@@ -29,12 +29,14 @@ function seg(label, choices, value, onpick) {
 const HUB_GROUPS = [
   ['★ Teach the words', 'Big flashcards to introduce and drill new words. Swipe to sort them.', ['present', 'magic']],
   ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'owl', 'beehive', 'soundclue', 'bday', 'weather', 'lost', 'race', 'guesswho', 'why', 'secret']],
-  ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'dip', 'wheel', 'snap', 'spotit', 'bingo', 'claw', 'robotrun']],
-  ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts', 'kingdoms', 'pegdrop', 'marblerace', 'fourrow', 'dotboxes', 'penalty', 'hoops', 'baseball', 'snakes', 'snowdig', 'lava', 'tower', 'storydice']],
+  ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'wheel', 'snap', 'spotit', 'bingo', 'claw']],
+  ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts', 'kingdoms', 'pegdrop', 'marblerace', 'fourrow', 'dotboxes', 'penalty', 'hoops', 'baseball', 'snakes', 'lava', 'tower', 'storydice']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
   ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'pyramid', 'secretcard', 'gameshow', 'jeopardy', 'treasure']],
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
+/* Games kept in the code but left off the menu (Mark, 9 Dec 2026: Lucky dip, Robot run, Snow dig). Remove an id to bring a game back. */
+const HUB_HIDDEN = new Set(['dip', 'robotrun', 'snowdig']);
 /* Games shown big at the top of the menu until the iPad has a play history (then the most-played win). */
 const HUB_FEATURED = ['imagequiz', 'speed', 'balloon', 'anagram'], HUB_FEATURED_N = 4;
 /** A game's own picture, or nothing at all (no emoji stand-ins in the menus). */
@@ -56,7 +58,7 @@ const Hub = {
     const placed = new Set(HUB_GROUPS.flatMap(g => g[2]));
     const forSet = g => gameForSet(g, set);   // some games belong to one book unit, or to GrapeSEED from a unit on
     const groups = HUB_GROUPS.map(([t, sub, ids]) => [t, sub, ids.map(id => Games.get(id)).filter(g => g && forSet(g))]);
-    groups[groups.length - 1][2].push(...Games.list.filter(g => !placed.has(g.id) && forSet(g)));
+    groups[groups.length - 1][2].push(...Games.list.filter(g => !placed.has(g.id) && !HUB_HIDDEN.has(g.id) && forSet(g)));
     // the most-played games for this kind of set go big at the top (until there is a history: HUB_FEATURED)
     const all = groups.flatMap(x => x[2]), plays = O.plays || {};
     const ranked = all.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id]).map(g => g.id);

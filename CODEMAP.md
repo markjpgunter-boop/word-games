@@ -142,7 +142,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/modal-files.js` | modal, toast, import/export |
 | `js/core/library.js` | library of word sets |
 | `js/core/editor.js` | set editor |
-| `js/core/hub.js` | hub: choose a game + options, `HUB_GROUPS`, `HUB_FEATURED` |
+| `js/core/hub.js` | hub: choose a game + options, `HUB_GROUPS`, `HUB_FEATURED`; `HUB_HIDDEN` = games kept in the code but left off the menu (dip, robotrun, snowdig since 9 Dec 2026)) |
 | `js/core/runner.js` | `Games` registry, `Runner` (shared game shell) |
 | `js/core/end-screens.js` | end screens |
 | `js/core/print.js` | printing |
@@ -215,7 +215,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/secret-card.js` | Secret card, id `secretcard` (information gap: "Print secret cards" prints the set's pictures as numbered cards, numbered by a seed made from the set id so they never change; a child describes a card, the teacher taps its number, the class guesses from 6/9/12 pictures; each wrong guess moves the Gemini shark (`SC_ART`, `pics/secret/`) towards the submarine; found = +1 star; options Rounds, Pictures, Shark Slow/Fast, Word on the printed card) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
-| `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
+| `js/games/magic-eyes.js` | Magic eyes (redone 9 Dec 2026: no sound by default, no character; 3–8 cards, the teacher touches a card: it wobbles and spins away into sparkles, leaving a dotted outline; all gone → All said! → confetti, sparkles and a big "Magic eyes!", the cards fly back; options Cards, Words, Chant ("I see a …!" frame, text only), Sound Off/On) |
 | `js/games/why-because.js` | Why? Because! (U8, id `why`; `WB_CARDS` question/answer per word of the Do You Know Why? set; reason pictures pics/why/*.webp; voices `u8-wb-*`) |
 | `js/games/guess-blur.js` | Guess who (U8, id `guesswho`) + Sound clue (U4, id `soundclue`): `makeGuessBlur(SKIN)`, `GB_SKINS`, `GB_STEPS`; voices `u8-gb-*` / `u4-gb-*`; clue lines play from the word recordings via ChunkVoice's WordAudio fallback |
 | `js/games/race-day.js` | Race day (U8, `gsFrom: 8`; Marvin's friends pictures via `sgCutout`; `RD_LANES`, `RD_GROUPS`; voices `u8-rd-*` in voices/lines.json) |
