@@ -1,0 +1,10 @@
+/* Tallest tower (js/games/tower-stack.js) */
+.tw-scene{position:relative;flex:none;background:#bfe3f7 center/cover no-repeat;border-radius:var(--r,12px);overflow:hidden}
+.tw-block{position:absolute;height:7.2%;background:var(--tc);border:3px solid #1b2a4e;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:top .35s cubic-bezier(.5,0,.9,.6)}
+.tw-block .pfill{height:86%;aspect-ratio:1;background:#fff;border-radius:4px}
+.tw-block.base{background:#7a6a55}
+.tw-block.swing{transition:none;z-index:3}
+.tw-block.swing::before{content:'';position:absolute;left:50%;bottom:100%;width:3px;height:200%;background:#5a6275}
+.tw-block.bit{transition:top .8s ease-in,transform .8s ease-in;z-index:1}
+.tw-block.bit.drop{transform:rotate(25deg)}
+.tw-block.gone{transition:top .8s ease-in,transform .8s;transform:rotate(-30deg)}
