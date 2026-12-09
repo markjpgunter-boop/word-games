@@ -186,7 +186,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file) |
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
-| `js/games/peg-drop.js` | Peg drop (teams; from Baamboozle's Plink-oh!: say the word, pick a drop zone, the ball pops pegs +1 / gold +5 and lands in a bucket; buckets move every turn; power-ups Two balls / Big ball / Gold rush; own canvas physics) |
+| `js/games/peg-drop.js` | Peg drop (teams; from Baamboozle's Plink-oh!: say the word, pick a drop zone, the ball pops pegs +1 / gold +5 and lands in a bucket; buckets move every turn; power-ups Two balls / Big ball / Gold rush; own canvas physics); option Look Classic/Winter: Gemini night sky `PD_ART` in `pics/peg-drop/`, snowball pegs, gold baubles, present buckets) |
 | `js/games/spot-it.js` | Spot it (teams; from Baamboozle's Double Vision: two round cards share one picture; option Right card = Words for picture–word matching) |
 | `js/games/four-in-a-row.js` | Four in a row (2 teams; pick a column, say the word, the counter drops; id `fourrow`) |
 | `js/games/penalty.js` | Penalty shootout (teams; say the word, pick goal square 1–6, the keeper dives at random; option Goalkeeper Easy = one square / Normal = one side; `PK_ART` in pics/penalty/) |

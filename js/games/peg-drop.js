@@ -8,6 +8,8 @@
    turn and get bigger in later rounds. Some turns offer a power-up first
    (two balls, big ball, gold rush). Most points after everyone's turns wins.
    Physics: own simple circle-vs-peg code in board units (BW × BH), drawn on a canvas. */
+/* Winter look (9 Dec 2026): Gemini night-sky background, snowball pegs, gold baubles, present buckets */
+const PD_ART = { winter: 'pics/peg-drop/winter.webp' };
 Games.register((() => {
   let c = null, st = null, T = null;
   const BW = 100, BH = 132, ZONES = 7, BUCKET_H = 16, ROWS = 8, PEG_R = 1.35, BALL_R = 2.7, G = 95;
@@ -54,14 +56,25 @@ Games.register((() => {
     if (!st || !st.board || !st.k) return;
     const x = st.ctx2, k = st.k, b = st.board;
     x.setTransform(k, 0, 0, k, 0, 0);
+    const win = st.winter;
     x.fillStyle = '#24407a'; x.fillRect(0, 0, BW, BH);
+    if (win && st.bg && st.bg.complete && st.bg.naturalWidth) {
+      const ir = st.bg.naturalWidth / st.bg.naturalHeight, br = BW / BH;
+      const sw = ir > br ? st.bg.naturalHeight * br : st.bg.naturalWidth, sh = ir > br ? st.bg.naturalHeight : st.bg.naturalWidth / br;
+      x.drawImage(st.bg, (st.bg.naturalWidth - sw) / 2, (st.bg.naturalHeight - sh) / 2, sw, sh, 0, 0, BW, BH);
+    }
     // buckets
     b.buckets.forEach((bk, i) => {
       x.fillStyle = bk.lit > 0 ? '#ffd23f' : BRIGHT[[0, 4, 1, 3, 2][i]];
       x.fillRect(bk.x0 + 0.5, BH - BUCKET_H, bk.x1 - bk.x0 - 1, BUCKET_H);
+      if (win) {   // a present: ribbon down the middle and a bow on top
+        const mx = (bk.x0 + bk.x1) / 2;
+        x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(bk.x0 + 0.5, BH - BUCKET_H + 2.2, bk.x1 - bk.x0 - 1, 1.8);
+        x.beginPath(); x.ellipse(mx - 2, BH - BUCKET_H - 0.6, 2, 1.2, 0, 0, Math.PI * 2); x.ellipse(mx + 2, BH - BUCKET_H - 0.6, 2, 1.2, 0, 0, Math.PI * 2); x.fill();
+      }
       x.fillStyle = '#1b2a4e'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.font = '7px "Lilita One", sans-serif';
-      x.fillText(String(bk.v), (bk.x0 + bk.x1) / 2, BH - BUCKET_H / 2 + 0.5);
+      x.fillText(String(bk.v), (bk.x0 + bk.x1) / 2, BH - BUCKET_H / 2 + (win ? 2 : 0.5));
     });
     x.fillStyle = '#ffffff';
     b.buckets.slice(1).forEach(bk => x.fillRect(bk.x0 - 0.6, BH - BUCKET_H - 4, 1.2, BUCKET_H + 4));
@@ -70,8 +83,12 @@ Games.register((() => {
       if (p.hit && p.pop <= 0) return;
       const r = p.hit ? PEG_R * (1 + (0.25 - p.pop) * 6) : PEG_R * (p.gold ? 1.35 : 1);
       x.globalAlpha = p.hit ? Math.max(0, p.pop / 0.25) : 1;
-      x.fillStyle = p.gold ? '#ffd23f' : '#dfe8ff';
+      x.fillStyle = p.gold ? '#ffd23f' : win ? '#ffffff' : '#dfe8ff';
       x.beginPath(); x.arc(p.x, p.y, r, 0, Math.PI * 2); x.fill();
+      if (win) {
+        x.strokeStyle = p.gold ? '#b8860b' : '#9cc3e6'; x.lineWidth = 0.35; x.stroke();
+        if (p.gold) { x.fillStyle = '#b8860b'; x.fillRect(p.x - 0.5, p.y - r - 0.7, 1, 0.8); }   // a bauble's cap
+      }
       x.globalAlpha = 1;
     });
     // balls
@@ -216,12 +233,15 @@ Games.register((() => {
     options: [
       { key: 'turns', label: 'Turns', choices: [['3', '3 each'], ['5', '5 each'], ['8', '8 each']], def: '5' },
       { key: 'show', label: 'Question', choices: [['pic', 'Picture'], ['both', 'Picture + word'], ['word', 'Word']], def: 'pic' },
-      { key: 'power', label: 'Power-ups', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
+      { key: 'power', label: 'Power-ups', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'look', label: 'Look', choices: [['classic', 'Classic'], ['winter', 'Winter']], def: 'classic' }
     ],
     init(ctx) {
       c = ctx; T = c.teams(0);
       st = { turn: 0, deck: shuffle(c.items.slice()), dropping: false, balls: [], flyers: [] };
       st.total = T.n * (+c.g.turns || 5);
+      st.winter = c.g.look === 'winter';
+      if (st.winter) { st.bg = new Image(); st.bg.onload = () => draw(); st.bg.src = PD_ART.winter; }
       st.msg = h('div', { class: 'mm-msg pd-msg' });
       st.cv = h('canvas', { class: 'pd-cv' }); st.ctx2 = st.cv.getContext('2d');
       st.zones = h('div', { class: 'pd-zones' }, Array.from({ length: ZONES }, (_, z) => h('button', { class: 'pd-z', onclick: () => drop(z) }, String(z + 1))));
