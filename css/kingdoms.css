@@ -1,0 +1,14 @@
+/* Kingdoms (js/games/kingdoms.js) */
+.kg-board{flex:none;display:grid;gap:6px;grid-auto-rows:1fr}
+.kg-cell{position:relative;padding:4%;border:4px solid var(--line);border-radius:var(--r,12px);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font:700 1.1rem/1 var(--font-word);color:var(--ink);transition:background .3s,border-color .3s,opacity .3s}
+.kg-cell .pfill{width:100%;height:100%}
+.kg-cell.own{background:var(--oc);border-color:var(--oc)}
+.kg-cell.own .pfill{opacity:.55}
+.kg-cell.own.crown{border-color:#1b2a4e}
+.kg-cell.own.crown::after{content:'';position:absolute;right:6%;top:6%;width:18%;aspect-ratio:1;border-radius:50%;background:#ffd23f;border:2px solid #1b2a4e}
+.kg-board .kg-cell:not(.can){cursor:default}
+.kg-cell.can{border-color:var(--tc);animation:kgPulse .9s ease-in-out infinite alternate}
+@keyframes kgPulse{to{border-color:var(--line)}}
+.kg-cell.pick{outline:5px solid var(--tc);outline-offset:2px}
+.kg-cell.flip{animation:kgFlip .45s ease-out}
+@keyframes kgFlip{0%{transform:rotateY(90deg)}100%{transform:none}}

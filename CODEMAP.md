@@ -125,6 +125,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/claw-machine.css` | Claw machine |
 | `css/lava-tower.css` | Lava tower |
 | `css/pyramid-climb.css` | Pyramid climb |
+| `css/kingdoms.css` | Kingdoms |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -205,6 +206,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/claw-machine.js` | Claw machine, id `claw` (teams; up to 11 of the set's pictures are prizes in a Gemini claw machine `CW_ART`, `pics/claw/`; the claw swings, Drop! → it grabs the prize below (it can slip), carries it to the chute, the team says the word: Right = keep it +1, Wrong = it goes back; options Turns, Claw speed, Grip; positions in % of the machine: `RAIL`, `CHUTE_X`, `SLOTS`) |
 | `js/games/lava-tower.js` | Lava tower, id `lava` (whole class, no teams: every right answer adds a block with that picture; after every question the lava rises 0.55/0.75/0.9 of a block; keep Bouncy (Magic eyes art) above it to the last question; lost = Bouncy floats on the lava, Try again; Gemini valley `LV_ART`, `pics/lava/`; options Questions 10/15/20, Lava Slow/Normal/Fast, Question) |
 | `js/games/pyramid-climb.js` | Pyramid climb, id `pyramid` (older classes; teams say the answer, bet Maybe +1 / Sure +2 −1 / Totally! +3 −2, then Right/Wrong moves the team's animal (`SL_TOKENS`) up or down an 8-step CSS pyramid on a Gemini desert `PY_ART`; first to the top wins, else the highest; score = steps; options Turns 4/6/8 each, Question; `teamTricks: false`) |
+| `js/games/kingdoms.js` | Kingdoms (teams; a 5×4/6×4/7×5 board of the set's pictures; tap a free square, or another team's square that touches yours, say the word: Right = it's yours; score = your biggest group of joined squares (gold dot); options Board, Turns 5/8/12 each; `teamTricks: false`) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
