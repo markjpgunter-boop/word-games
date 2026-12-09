@@ -1,0 +1,11 @@
+/* Claw machine (js/games/claw-machine.js) */
+.cw-box{position:relative;flex:none;background:#bfe3f7 center/100% 100% no-repeat;border-radius:var(--r,12px);overflow:hidden}
+.cw-prize{position:absolute;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:.45vmin solid var(--pc);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:left .35s ease,top .35s ease-in;z-index:1}
+.cw-prize .pfill{width:78%;height:78%}
+.cw-prize span{font:700 1.6vmin/1 var(--font-word);text-align:center}
+.cw-prize.held{transition:none;z-index:3}
+.cw-prize.chute{transition:top .45s ease-in;z-index:0}
+.cw-prize.gone-hide{opacity:0}
+.cw-cable{position:absolute;width:.5%;margin-left:-.25%;background:#5a6275;z-index:2}
+.cw-hand{position:absolute;width:10%;transform:translate(-50%,-12%);z-index:4;pointer-events:none}
+.cw-claw{width:100%;display:block}
