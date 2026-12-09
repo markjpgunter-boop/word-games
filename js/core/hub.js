@@ -32,7 +32,7 @@ const HUB_GROUPS = [
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'dip', 'wheel', 'snap', 'spotit', 'bingo', 'claw']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts', 'pegdrop', 'marblerace', 'fourrow', 'dotboxes', 'penalty', 'hoops', 'baseball', 'snakes', 'snowdig', 'lava', 'storydice']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
-  ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'gameshow', 'jeopardy', 'treasure']],
+  ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'pyramid', 'gameshow', 'jeopardy', 'treasure']],
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
 /* Games shown big at the top of the menu until the iPad has a play history (then the most-played win). */

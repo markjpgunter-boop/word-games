@@ -1,0 +1,17 @@
+/* Pyramid climb (js/games/pyramid-climb.js) */
+.py-scene{position:relative;flex:none;background:#bfe3f7 center/cover no-repeat;border-radius:var(--r,12px);overflow:hidden;container-type:size}
+.py-row{position:absolute;background:#e9c27a;border:.35cqh solid #9b6b2a;border-bottom:0;box-sizing:border-box}
+.py-row span{position:absolute;left:2%;top:50%;transform:translateY(-50%);font:400 4.2cqh/1 var(--font-title);color:#9b6b2a}
+.py-row.top{background:#ffd23f}
+.py-flag{position:absolute;left:50%;width:.5cqh;height:9%;background:#5a4632}
+.py-flag::after{content:'';position:absolute;left:100%;top:0;width:4cqh;height:3cqh;background:#e23d4f;clip-path:polygon(0 0,100% 50%,0 100%)}
+.py-tok{position:absolute;width:6.5%;aspect-ratio:1;transform:translate(-50%,-96%);transition:left .5s ease,top .5s ease;z-index:2}
+.py-tok::before{content:'';position:absolute;left:14%;right:14%;bottom:-6%;height:18%;border-radius:50%;background:var(--tc);border:.3cqh solid #fff}
+.py-tok img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.py-tok.me{z-index:3}
+.py-tok.me img{animation:pyBob .6s ease-in-out infinite alternate}
+@keyframes pyBob{to{transform:translateY(-8%)}}
+.py-tok.win img{animation:pyWin .45s ease-in-out infinite alternate}
+@keyframes pyWin{to{transform:translateY(-30%) scale(1.15)}}
+.g-btn.py-bet{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.05}
+.g-btn.py-bet small{font-size:.62em;opacity:.75}
