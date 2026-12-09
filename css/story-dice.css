@@ -1,0 +1,23 @@
+/* Story dice (js/games/story-dice.js) */
+.sd-row{display:grid;gap:calc(var(--su)*.5) calc(var(--su)*.7);align-items:start;justify-items:center}
+.sd-slot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.12)}
+.sd-die{border:0;padding:0;background:transparent;perspective:1200px;cursor:pointer}
+.sd-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.2,.75,.25,1.03)}
+.sd-face{position:absolute;inset:0;background:#fff;border:calc(var(--su)*.09) solid var(--ink);border-radius:calc(var(--su)*.35);padding:9%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sd-face .pfill{width:100%;height:100%}
+.sd-face.f0{transform:translateZ(var(--d))}
+.sd-face.f1{transform:rotateY(180deg) translateZ(var(--d))}
+.sd-face.f2{transform:rotateY(90deg) translateZ(var(--d))}
+.sd-face.f3{transform:rotateY(-90deg) translateZ(var(--d))}
+.sd-face.f4{transform:rotateX(90deg) translateZ(var(--d))}
+.sd-face.f5{transform:rotateX(-90deg) translateZ(var(--d))}
+.sd-w{font:700 calc(var(--su)*.6)/1.1 var(--font-word);color:#1b2a4e;text-align:center;overflow-wrap:anywhere}
+.sd-die.land{animation:sdLand .35s ease-out}
+@keyframes sdLand{0%{transform:translateY(-6%)}60%{transform:translateY(2%)}100%{transform:none}}
+.sd-word{min-height:1.2em;font:700 calc(var(--su)*.6)/1.2 var(--font-word);color:var(--ink)}
+.sd-sentence{flex:none;min-height:1.3em;font:400 calc(var(--su)*.75)/1.3 var(--font-title);color:var(--ink);opacity:0;transform:scale(.9);transition:opacity .3s,transform .3s}
+.sd-sentence.on{opacity:1;transform:none}
+.sd-pm{min-width:calc(var(--su)*1.2);font-family:var(--font-title);font-weight:400;font-size:calc(var(--su)*.6)}
+.sd-pm:disabled{opacity:.35}
+.sd-extra{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sd-sel,.sd-frame{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:var(--r,12px);background:var(--panel);color:var(--ink);max-width:100%}

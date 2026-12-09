@@ -112,6 +112,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/magic-eyes.css` | Magic eyes |
 | `css/peg-drop.css` | Peg drop |
 | `css/spot-it.css` | Spot it |
+| `css/story-dice.css` | Story dice |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -177,6 +178,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
 | `js/games/peg-drop.js` | Peg drop (teams; from Baamboozle's Plink-oh!: say the word, pick a drop zone, the ball pops pegs +1 / gold +5 and lands in a bucket; buckets move every turn; power-ups Two balls / Big ball / Gold rush; own canvas physics) |
 | `js/games/spot-it.js` | Spot it (teams; from Baamboozle's Double Vision: two round cards share one picture; option Right card = Words for picture–word matching) |
+| `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
 | `js/games/why-because.js` | Why? Because! (U8, id `why`; `WB_CARDS` question/answer per word of the Do You Know Why? set; reason pictures pics/why/*.webp; voices `u8-wb-*`) |
