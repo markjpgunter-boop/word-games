@@ -93,7 +93,7 @@ Games.register((() => {
     if (!st || !st.wrap) return;
     const { W, H, su } = c.size(), pad = su * 0.2, gap = su * 0.14, g = Math.max(6, Math.round(su * 0.12));
     const rows = st.rows, cols = KEY_ROWS[rows][0].length, narrow = W < H;
-    const K = Math.floor(Math.min(((narrow ? W * 0.96 : W * 0.62) - (cols - 1) * g) / cols, (H * (rows === 4 ? 0.47 : 0.4) - (rows - 1) * g) / rows, su * 1.4));
+    const K = Math.floor(Math.min(((narrow ? W * 0.96 : W * 0.62) - (cols - 1) * g) / cols, (H * (c.g.keyShare || (rows === 4 ? 0.47 : 0.4)) - (rows - 1) * g) / rows, su * 1.4));
     const kh = rows * K + (rows - 1) * g;
     st.wrap.style.setProperty('--hk', K + 'px'); st.wrap.style.setProperty('--hg', g + 'px');
     st.wrap.classList.toggle('narrow', narrow);

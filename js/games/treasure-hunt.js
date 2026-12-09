@@ -23,7 +23,9 @@ const TH_SNOW_LAND = ["0000000000000000000000000111", "0000000000000000000000001
    - Story intro (snowy village): Mr Frost stole Santa's presents.
    - Workout break after 10 or 15 minutes (the teacher's YouTube link, or built-in moves).
    - Karaoke square (snowy village): sing "We Wish You a Merry Christmas" to beat Mr Frost
-     (the microphone measures how loud the class sings). */
+     (the microphone measures how loud the class sings). Since Phase 3 (10 Dec 2026) any song from a list of YouTube
+     karaoke links too, and Captain Grumble on the island (TH_VILLAINS in th-breaks.js).
+   - Game squares (th-minis.js) and breaks every few squares (th-breaks.js): placeGames(), runBreak(), finishOwn(). */
 const TH_MAPS = {
   island: {
     art: () => TH_ART, bg: 'island', land: () => TH_LAND, cls: '',
@@ -74,9 +76,6 @@ const TH_MOVES = [
 const TH_SONG = ['We', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas,', 'we', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas,',
   'we', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas', 'and', 'a', 'hap-', 'py', 'new', 'year!'];   // "-": the word goes on
 const TH_SONG_LINES = [[0, 8], [8, 16], [16, 24], [24, 30]];   // syllable ranges for the four lines on screen
-const TH_FROST = [   // Mr Frost's moods while the class sings: [meter %, picture, what he says]
-  [0, 'laugh', 'Ha ha ha! You can\'t sing!'], [22, 'annoyed', 'Hey! Stop that!'], [45, 'ears', 'Too jolly! My ears!'],
-  [70, 'squirm', 'Nooooo! I can\'t take it!'], [100, 'beaten', 'Oh no! You win!']];
 
 Games.register((() => {
   let c = null, st = null, T = null;
@@ -95,7 +94,17 @@ Games.register((() => {
     const v = +levels()[team]; return [5, 4, 3].includes(v) ? v : (+(c && c.g.level) || 5);
   }
   function setLevel(team, v) { const l = levels().slice(); while (l.length < 4) l.push(+(c && c.g.level) || 5); l[team] = v; cfg().levels = l; saveOpts(); }
+  /** The map's villain (karaoke, rock-paper-scissors) and his voice. */
+  const VIL = () => TH_VILLAINS[st.mapKey];
+  function vsay(text) { if (VIL().who === 'frost') { voice('frost', text); return Promise.resolve(); } stopVoice(); return ChunkVoice.say('pirate', text); }
+  /** Karaoke songs: Mark's list (name + YouTube link), then the built-in Christmas song. */
+  const songs = () => {
+    const l = (cfg().songs || []).map(s => ({ n: norm(s.n) || 'Song', id: ytId(s.u) })).filter(s => s.id);
+    return cfg().songXmas === false ? l : l.concat([{ n: 'We Wish You a Merry Christmas', xmas: true }]);
+  };
   const eikenOn = g => g.eiken === 'mix' || g.eiken === 'only';
+
+  const gamesOn = g => ['few', 'some', 'lots'].includes(g.gsq), breaksOn = g => +g.brk > 0;
 
   /** Question type for one square: a random one of the ticked types that suits this word.
       Star squares (Dec 2026) take a harder type: rank 2 for one star, rank 3 for two or three. */
@@ -175,6 +184,25 @@ Games.register((() => {
     if (!ok) return;
     cfg().wlink = w.value.trim(); cfg().klink = k.value.trim(); saveOpts();
   }
+  /** Karaoke songs (Phase 3): a name and a YouTube karaoke link each; the words come from the video. */
+  async function pickSongs() {
+    const rows = [], list = h('div', { class: 'th-songs' });
+    const row = s => {
+      const n = h('input', { type: 'text', class: 'inp', placeholder: 'Song name', value: s.n || '' }), u = h('input', { type: 'url', class: 'inp', placeholder: 'https://www.youtube.com/watch?v=…', value: s.u || '' });
+      const x = { n, u, el: h('div', { class: 'th-song' }, n, u, h('button', { class: 'btn sm', 'aria-label': 'Remove this song', onclick: () => { x.el.remove(); rows.splice(rows.indexOf(x), 1); } }, 'Remove')) };
+      rows.push(x); list.append(x.el);
+    };
+    (cfg().songs || []).forEach(row); if (!rows.length) row({});
+    const xmas = h('input', { type: 'checkbox', checked: cfg().songXmas !== false });
+    const ok = await modal({ title: 'Karaoke songs', wide: true,
+      body: h('div', null, h('p', null, 'Add karaoke videos with the words on screen. The class picks a song when the karaoke starts.'), list,
+        h('button', { class: 'btn sm', onclick: () => row({}) }, 'Add a song'), h('label', { class: 'chk' }, xmas, 'We Wish You a Merry Christmas (built in)')),
+      buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 1, kind: 'primary' }] });
+    if (!ok) return;
+    const all = rows.map(x => ({ n: x.n.value.trim(), u: x.u.value.trim() })).filter(s => s.u), good = all.filter(s => ytId(s.u));
+    if (good.length < all.length) toast(plural(all.length - good.length, 'link') + ' not saved: not a YouTube link.');
+    cfg().songs = good; cfg().songXmas = xmas.checked; saveOpts();
+  }
   /** The video id from a YouTube link (watch, youtu.be, shorts or embed). */
   function ytId(url) {
     const m = String(url || '').match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
@@ -240,6 +268,15 @@ Games.register((() => {
     const free = shuffle(st.cells.map(x => x.id).filter(id => !st.special[id])), N = st.cells.length;
     [[1, 0.12], [2, 0.08], [3, 0.05]].forEach(([n, f]) => { for (let i = 0; i < Math.max(1, Math.round(N * f)) && free.length; i++) st.stars[free.pop()] = n; });
   }
+  /** Game squares (Phase 3): a gold token on 1 in 10, 6 or 4 squares, never a star, trap or bonus square. */
+  function placeGames() {
+    const f = { few: 0.1, some: 1 / 6, lots: 0.25 }[c.g.gsq]; if (!f) return;
+    const lv = T ? [...new Set(T.names.map((_, i) => levelOf(i)))] : [levelOf(-1)];
+    if (!lv.some(l => ThMini.any(c, l))) return toast('Game squares need a set with at least 5 pictures.');
+    ThMini.prep(c, lv);
+    const free = shuffle(st.cells.map(x => x.id).filter(id => !st.special[id] && !st.stars[id]));
+    for (let i = 0; i < Math.max(1, Math.round(st.cells.length * f)) && free.length; i++) st.games[free.pop()] = true;
+  }
   /** Each team's Eiken grade on its scoreboard chip: tap to change (5 → 4 → 3). */
   function levelBadges() {
     [...T.el.children].forEach((chip, i) => {
@@ -275,6 +312,7 @@ Games.register((() => {
       else {
         el.append(h('span', { class: 'th-lab' }, x.id));
         const n = st.stars[x.id]; if (n) el.append(EikenKit.stars(n, 'th-stars'));
+        if (st.games[x.id]) el.append(h('img', { class: 'th-token', src: TH_BREAK_ART.token, alt: 'Game square', draggable: 'false' }));
       }
     });
     st.colHead.querySelectorAll('[data-col]').forEach(d => d.classList.toggle('hint', st.hintCols.includes(+d.dataset.col)));
@@ -299,8 +337,10 @@ Games.register((() => {
       live: () => !!st && st.open === x,
       timer(fn, ms) { if (st.qT) clearTimeout(st.qT); st.qT = fn ? c.later(fn, ms) : 0; },
       setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
-      gate: (kind, go) => thStartGate(c, body, kind, go)
+      gate: (kind, go) => thStartGate(c, body, kind, go),
+      env: { villain: VIL(), vsay, teams: T, snow: snow(), songs, danger: snow() ? 'The snowstorm' : 'The tide', workout, karaoke: () => villainIntro(x, () => q.finish('skip')) }
     };
+    q.finish = (kind, extra) => { if (q.over) return; q.over = true; finishOwn(x, q, kind, extra || {}); };
     q.reveal = () => {
       if (q.revealed) return; q.revealed = true;
       if (q.stop) { const f = q.stop; q.stop = null; f(); }
@@ -337,6 +377,38 @@ Games.register((() => {
     q.foot.prepend(h('span', { class: 'th-also' }, h('small', null, 'Also right?'),
       others.map(i => { const b = h('button', { class: 'g-btn sm th-also-b', style: '--tc:' + T.cols[i], onclick: () => { if (b.disabled) return; b.disabled = true; b.classList.add('on'); T.add(i, 1); } }, T.names[i] + ' +1'); return b; })));
   }
+  /** The end of a game square or a break (Phase 3). dig = the square is dug; miss = time up: no dig, the danger stays,
+      the turn passes and the square becomes an ordinary question; skip = a break is skipped: the ordinary question. */
+  function finishOwn(x, q, kind, extra) {
+    if (!st) return;
+    if (q.shut) q.shut(); st.open = null;
+    if (kind === 'skip') return open(x);
+    if (st.games[x.id] && kind === 'dig') st.since++;
+    if (kind === 'miss') { snap(); delete st.games[x.id]; st.since++; paint(); if (T) T.nextTurn(); return; }
+    snap();
+    if (extra.back) st.tide = Math.max(0, st.tide - extra.back);
+    if (extra.team && T) T.add(extra.team[0], extra.team[1]);
+    answer_(x, true); st.hist.splice(-1, 1);   // one undo step for the whole square
+    if (extra.toast) toast(extra.toast);
+  }
+  /** A break is due and this is an ordinary square: start one. False if none of the ticked breaks works here. */
+  function runBreak(x) {
+    const q = makeQ(x), ch = ThBreak.pick(q); st.since = 0;
+    if (!ch) return false;
+    st.open = x; c.sfx('open');
+    if (ch.run) ch.run(q); else { ch.build(q); openOwn(x, q, true); }
+    return true;
+  }
+  /** The card for a game square or a break: its own buttons, no Show / Wrong / Right. */
+  function openOwn(x, q, brk) {
+    const leave = () => { if (brk) return q.finish('skip'); q.over = true; q.shut(); st.open = null; };
+    q.head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: leave }, brk ? 'Skip' : 'Back'), h('span', null, x.id),
+      h('div', { class: 'jp-task' }, q.task), T && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, T.names[T.turn]));
+    q.foot = h('div', { class: 'jp-foot' }, q.extra);
+    const over = h('div', { class: 'jp-q th-q ' + (q.cls || '') }, q.head, q.body, q.foot);
+    q.shut = () => { if (st && st.qT) { clearTimeout(st.qT); st.qT = 0; } over.remove(); if (q.close) { const f = q.close; q.close = null; f(); } if (st) st.own = null; };
+    st.own = q; st.area.append(over); if (q.shown) q.shown();
+  }
   function open(x) {
     if (!st || st.open || st.over || st.busy || st.dug[x.id]) return;
     // workout break: the first square opened after the chosen time
@@ -344,10 +416,12 @@ Games.register((() => {
     const wkDue = wk === 'p1' ? nFound >= 1 : wk === 'p2' ? nFound >= 2 : (+wk && performance.now() - st.t0 >= +wk * 60000);
     if (wk && wk !== 'off' && !st.workoutDone && wkDue) { st.workoutDone = true; return workout(() => open(x)); }
     // Mr Frost's karaoke: the first square opened after the first present is found
-    if (snow() && c.g.karaoke === 'on' && !st.frostDone && nFound >= 1) { st.frostDone = true; st.special[x.id] = Object.assign({}, st.special[x.id] || {}, { frostHere: true }); return frostIntro(x); }
+    if (snow() && c.g.karaoke === 'on' && !st.frostDone && nFound >= 1 && songs().length) { st.frostDone = true; st.special[x.id] = Object.assign({}, st.special[x.id] || {}, { frostHere: true }); return villainIntro(x, () => { st.frostDone = false; }); }
     if (st.free) { st.free = false; c.sfx('open'); return answer_(x, true); }   // bonus: dig with no question
+    if (+c.g.brk && st.since >= +c.g.brk && !st.games[x.id] && !st.stars[x.id] && runBreak(x)) return;
     st.open = x; c.sfx('open');
     const q = makeQ(x);
+    if (st.games[x.id]) { const ch = ThMini.pick(q); if (ch) { ch.build(q); return openOwn(x, q); } }
     let k = x.kind;
     if (k === 'eiken') k = (typeof EikenKit !== 'undefined' && EikenKit.typeFor(q, c.g.ekinds)) || x.wkind;   // bank not there: the word's own type
     (TH_CHALLENGES[k] || TH_CHALLENGES.read).build(q);
@@ -360,15 +434,15 @@ Games.register((() => {
       h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
       h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!'));
     const over = h('div', { class: 'jp-q th-q' + (q.cls ? ' ' + q.cls : '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
-    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) answer_(x, ok, q.mapHint); };
+    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) { st.since++; answer_(x, ok, q.mapHint); } };
     st.area.append(over);
     if (q.shown) q.shown();
   }
-  function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, hintRows: st.hintRows, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
+  function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, games: st.games, hintCols: st.hintCols, hintRows: st.hintRows, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
   function undo() {
     if (!st || st.open || st.busy || !st.hist.length) return;
     const s = JSON.parse(st.hist.pop());
-    Object.assign(st, { dug: s.dug, found: s.found, hidden: s.hidden, tide: s.tide, extras: s.extras, special: s.special, wclue: s.wclue, hintCols: s.hintCols, hintRows: s.hintRows || [], free: s.free, lastClue: s.lastClue, over: false });
+    Object.assign(st, { dug: s.dug, found: s.found, hidden: s.hidden, tide: s.tide, extras: s.extras, special: s.special, wclue: s.wclue, games: s.games || {}, hintCols: s.hintCols, hintRows: s.hintRows || [], free: s.free, lastClue: s.lastClue, over: false });
     if (T) { T.scores = s.scores; T.setTurn(s.turn); }
     close(); c.sfx('back'); paint();
   }
@@ -738,19 +812,29 @@ Games.register((() => {
     };
   }
 
-  /* ----- Mr Frost karaoke (snowy village) ----- */
-  function frostIntro(x) {
-    st.open = x; c.sfx('buzz');
-    voice('frost', 'Ha ha! This square is mine! You can\'t dig here! Unless… you sing!');
-    const id = ytId(link('k'));
-    const box = h('div', { class: 'th-msg' }, h('div', { class: 'th-card' },
-      h('h2', null, '🥶 Mr Frost blocks ' + x.id + '!'), h('img', { src: TH_SNOW.laugh || TH_SNOW.frost, alt: '', draggable: 'false' }),
-      h('p', null, 'Sing "We Wish You a Merry Christmas" to beat him! The louder you sing, the more he hates it!'),
-      h('div', { class: 'jp-foot' },
-        h('button', { class: 'g-btn', onclick: () => { box.remove(); st.open = null; st.frostDone = false; } }, '↩ Not now'),
-        id && h('button', { class: 'g-btn', onclick: () => listen(id) }, '🎧 1. Listen first'),
-        h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x); } }, (id ? '🎤 2. ' : '🎤 ') + 'Sing!'))));
+  /* ----- karaoke: Mr Frost (snowy village) or Captain Grumble (island) blocks the square until the class sings ----- */
+  function villainIntro(x, onNo) {
+    const V = VIL(), list = songs(), id = ytId(link('k')); st.open = x; c.sfx('buzz'); vsay(V.intro);
+    const card = h('div', { class: 'th-card' }), box = h('div', { class: 'th-msg' }, card);
+    const no = () => { box.remove(); stopVoice(); ChunkVoice.stop(); st.open = null; onNo(); };
+    const xmas = () => card.replaceChildren(h('h2', null, 'We Wish You a Merry Christmas'), h('img', { src: V.pic('laugh'), alt: '', draggable: 'false' }),
+      h('p', null, 'The louder you sing, the more he hates it!'),
+      h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn', onclick: no }, 'Not now'), id && h('button', { class: 'g-btn', onclick: () => listen(id) }, 'Listen first'),
+        h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x, onNo); } }, 'Sing!')));
+    const pick = s => {
+      if (s.xmas) return xmas();
+      box.remove(); st.kv = ThBreak.video({ area: st.area, villain: V, vsay, song: s, sens: c.g.mic, sfx: c.sfx, no: () => { st.kv = null; st.open = null; onNo(); }, win: soft => { st.kv = null; beaten(x, soft); } });
+    };
+    card.append(h('h2', null, V.name + ' blocks ' + x.id + '!'), h('img', { src: V.pic('laugh'), alt: '', draggable: 'false' }),
+      h('p', null, list.length > 1 ? 'Pick a song and sing to beat him!' : 'Sing "' + (list[0] || { n: '' }).n + '" to beat him!'),
+      h('div', { class: 'jp-foot th-songpick' }, h('button', { class: 'g-btn', onclick: no }, 'Not now'), list.map(s => h('button', { class: 'g-btn pri', onclick: () => pick(s) }, list.length > 1 ? s.n : 'OK'))));
     st.area.append(box);
+  }
+  /** The class sang well: the danger goes back 2 steps and the square is dug (one undo step). soft = "Dig anyway": just the dig. */
+  function beaten(x, soft) {
+    st.open = null; snap(); if (!soft) { st.tide = Math.max(0, st.tide - 2); c.sfx('win'); }
+    answer_(x, true); st.hist.splice(-1, 1);
+    if (!soft) toast(VIL().name + ' ran away! ' + (snow() ? 'The snowstorm' : 'The tide') + ' goes back 2 steps!');
   }
   function listen(id) {
     const box = h('div', { class: 'th-msg th-wk' }, h('div', { class: 'th-card wide' }, h('h2', null, '🎧 Listen!'),
@@ -773,9 +857,9 @@ Games.register((() => {
       o.start(t); lfo.start(t); o.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
     } catch (e) { /* ignore */ }
   }
-  async function karaoke(x) {
-    const a = Sfx.ac;
-    const face = h('img', { class: 'th-frost', src: TH_SNOW.laugh || TH_SNOW.frost, alt: '', draggable: 'false' });
+  async function karaoke(x, onNo) {
+    const a = Sfx.ac, V = VIL(), MOODS = V.moods;
+    const face = h('img', { class: 'th-frost', src: V.pic('laugh'), alt: '', draggable: 'false' });
     const meter = h('i'), sylls = [];
     const lines = TH_SONG_LINES.map(([s, e]) => {
       const d = h('div', { class: 'th-line' }); let wd = null;
@@ -785,13 +869,13 @@ Games.register((() => {
     const say = h('div', { class: 'th-frost-say' }), status = h('div', { class: 'th-k-status' });
     const lyr = h('div', { class: 'th-lyrics' }, lines);
     const foot = h('div', { class: 'jp-foot' });
-    const box = h('div', { class: 'th-kara' }, h('div', { class: 'th-k-left' }, face, say, h('div', { class: 'th-k-meter' }, meter), h('small', null, 'Mr Frost meter')), h('div', { class: 'th-k-right' }, status, lyr, foot));
+    const box = h('div', { class: 'th-kara' }, h('div', { class: 'th-k-left' }, face, say, h('div', { class: 'th-k-meter' }, meter), h('small', null, V.name)), h('div', { class: 'th-k-right' }, status, lyr, foot));
     st.area.append(box);
     let stream = null, an = null, buf = null, power = 0, base = 0, mood = 0, raf = 0, ended = false, timers = [], noMic = false, gain = null;
     const setMood = p => {
-      let m = 0; TH_FROST.forEach(([lim], i) => { if (p >= lim) m = i; });
-      if (m === TH_FROST.length - 1 && !ended) m = TH_FROST.length - 2;
-      if (m !== mood) { mood = m; const [, img, line] = TH_FROST[m]; face.src = TH_SNOW[img] || TH_SNOW.frost; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; if (m > 0) voice('frost', line); else groan(img); }
+      let m = 0; MOODS.forEach(([lim], i) => { if (p >= lim) m = i; });
+      if (m === MOODS.length - 1 && !ended) m = MOODS.length - 2;
+      if (m !== mood) { mood = m; const [, img, line] = MOODS[m]; face.src = V.pic(img); face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob'); say.textContent = line; if (m > 0) vsay(line); else groan(img); }
     };
     let stopAll = () => {
       ended = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
@@ -804,20 +888,17 @@ Games.register((() => {
       lyr.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
       foot.innerHTML = '';
       if (power >= 60) {
-        face.src = TH_SNOW.beaten || TH_SNOW.frost; say.textContent = TH_FROST[4][2]; groan('beaten'); meter.style.width = '100%';
-        voice('frost', 'Oh no! The singing is too jolly! I give up!');
-        status.textContent = '🎉 You beat Mr Frost!';
+        face.src = V.pic('beaten'); say.textContent = MOODS[4][2]; groan('beaten'); meter.style.width = '100%';
+        vsay(V.win);
+        status.textContent = 'You beat ' + V.name + '!';
         foot.append(h('button', { class: 'g-btn pri', onclick: () => {
-          box.remove(); st.open = null;
-          snap(); st.tide = Math.max(0, st.tide - 2); c.sfx('win');
-          answer_(x, true); st.hist.pop();   // one undo step for the whole karaoke square
-          toast('Mr Frost ran away! The snowstorm goes back 2 steps!');
-        } }, '⛏️ Dig the square!'));
+          box.remove(); beaten(x);
+        } }, 'Dig the square!'));
       } else {
-        voice('frost', 'Ha ha! Is that all? I can\'t hear you!');
-        status.textContent = '😈 Mr Frost is still laughing! Sing LOUDER!';
-        foot.append(h('button', { class: 'g-btn', onclick: () => { box.remove(); st.open = null; st.frostDone = false; } }, '↩ Not now'),
-          h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x); } }, '🎤 Sing again!'));
+        vsay(V.lose);
+        status.textContent = V.name + ' is still laughing! Sing louder!';
+        foot.append(h('button', { class: 'g-btn', onclick: () => { box.remove(); st.open = null; onNo(); } }, 'Not now'),
+          h('button', { class: 'g-btn pri', onclick: () => { box.remove(); karaoke(x, onNo); } }, 'Sing again!'));
       }
     };
     // microphone (the iPad asks the first time). On the iPad the microphone gets its own audio context,
@@ -846,9 +927,9 @@ Games.register((() => {
       } catch (e) { clapMode(); }
       if (a && a.state !== 'running') a.resume();
     };
-    const stopMic = () => { try { if (micCtx) micCtx.close(); } catch (e) { /* ignore */ } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignore */ } };
+    const stopMic = () => { try { if (micCtx && micCtx.state !== 'closed') micCtx.close(); } catch (e) { /* ignore */ } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignore */ } };
     const stopAll0 = stopAll; stopAll = () => { stopAll0(); stopMic(); };
-    foot.append(h('button', { class: 'g-btn', onclick: () => { stopAll(); box.remove(); st.open = null; st.frostDone = false; } }, '✕ Stop'));
+    foot.append(h('button', { class: 'g-btn', onclick: () => { stopAll(); box.remove(); st.open = null; onNo(); } }, 'Stop'));
     if (noMic) { clapMode(); begin(); }
     else {
       status.textContent = '🎤 Microphone ready!';
@@ -916,8 +997,8 @@ Games.register((() => {
       lastT = now; raf = requestAnimationFrame(listenLoop);
     };
     at(singT, () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(listenLoop); });
-    voice('frost', 'Ha ha ha! Go on then. Sing!');
-    say.textContent = TH_FROST[0][2];
+    vsay(V.go);
+    say.textContent = MOODS[0][2];
     }
     st.kStop = () => { stopAll(); };
   }
@@ -933,9 +1014,14 @@ Games.register((() => {
       { key: 'eiken', label: 'Eiken questions (grades 5, 4, 3)', choices: [['off', 'Off'], ['mix', 'Mix with the words'], ['only', 'Eiken only']], def: 'off' },
       { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)']], def: ['gap', 'talk', 'order', 'read'], show: g => eikenOn(g) },
       { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenOn(g) && [].concat(g.ekinds).includes('read') },
-      { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) },
+      { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) || breaksOn(g) },
       { key: 'think', label: 'Thinking time, then "3, 2, 1, show!" (Eiken questions)', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => eikenOn(g) || [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') },
       { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
+      { key: 'gsq', label: 'Game squares (60-second games)', choices: [['off', 'Off'], ['few', 'A few (1 in 10)'], ['some', 'Some (1 in 6)'], ['lots', 'Lots (1 in 4)']], def: 'off' },
+      { key: 'gkinds', label: 'Games', multi: true, choices: [['gflash', 'Quick flash'], ['gshadow', 'Shadow match'], ['gmiss', 'What’s missing'], ['gpairs', 'Memory pairs'], ['gpen', 'Penalty shootout'], ['gcroc', 'Hungry Crocodile']], def: ['gflash', 'gshadow', 'gmiss', 'gpairs', 'gpen', 'gcroc'], show: g => gamesOn(g) },
+      { key: 'brk', label: 'Breaks', choices: [['off', 'Off'], ['5', 'Every 5 squares'], ['8', 'Every 8'], ['12', 'Every 12']], def: 'off' },
+      { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g) },
+      { key: 'gwords', label: 'Words for games and breaks', choices: [['set', 'This set'], ['eiken', 'Eiken words (the team’s grade)']], def: 'set', show: g => eikenOn(g) && (gamesOn(g) || breaksOn(g)) },
       { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3' },
       { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3' },
       { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10' },
@@ -955,17 +1041,18 @@ Games.register((() => {
       return h('span', { class: 'th-extra' },
         h('button', { class: 'btn sm', onclick: async () => { await pickSets(); rerender(); } }, '📚 Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')'),
         ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'),
+        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickSongs(); rerender(); } }, 'Karaoke songs (' + songs().length + ')'),
         ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'),
         ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printCards() }, 'Print number cards 1–4'),
-        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team'),
-          ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printReading() }, 'Print Eiken reading')]);
+        (eikenOn(gopt(this)) || breaksOn(gopt(this))) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team')],
+        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printReading() }, 'Print Eiken reading')]);
     },
     init(ctx) {
       c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
       if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 7 column sets first. Using this set for now.');
       const mapKey = c.g.map === 'snow' && typeof TH_SNOW !== 'undefined' ? 'snow' : 'island', map0 = TH_MAPS[mapKey];
       const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
-      st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', hintRows: [], stars: {}, mem: { used: {} }, tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
+      st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', hintRows: [], stars: {}, games: {}, since: 0, own: null, kv: null, mem: { used: {} }, tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
       st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name)));
       st.rowHead = h('div', { class: 'th-rowhead', style: 'grid-template-rows:repeat(' + R + ',minmax(0,1fr))' }, Array.from({ length: R }, (_, r) => h('div', null, r + 1)));
       st.map = h('div', { class: 'th-map', style: 'background-image:url(' + ART(map0.bg) + ');grid-template-columns:repeat(' + C + ',minmax(0,1fr));grid-template-rows:repeat(' + R + ',minmax(0,1fr))' });
@@ -980,11 +1067,13 @@ Games.register((() => {
       active().forEach(hideTreasure);
       hideSpecials();
       placeStars();
+      placeGames();
       st.cells.forEach(x => {   // each square's question type (Eiken squares choose theirs when opened, from the team's grade)
         const n = st.stars[x.id] || 0;
         x.wkind = kindFor(x.item, c.g.kinds, c.canSpeak, n);
         x.kind = c.g.eiken === 'only' || (c.g.eiken === 'mix' && (n > 0 || Math.random() < 0.5)) ? 'eiken' : x.wkind;
       });
+      if (gamesOn(c.g) || breaksOn(c.g)) { ThMini.load(); ChunkVoice.preload('th-'); }
       if (eikenOn(c.g) || [].concat(c.g.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
       st.list = h('div', { class: 'th-list' });
       st.water = h('i'); st.tideTxt = h('small');
@@ -1002,12 +1091,12 @@ Games.register((() => {
       st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
-      if (T && eikenOn(c.g)) levelBadges();
+      if (T && (eikenOn(c.g) || breaksOn(c.g))) levelBadges();
       paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
       if (snow()) preloadVoices();
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
     },
     start() {},
-    destroy() { if (st && st.finStop) st.finStop(); stopVoice(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
+    destroy() { if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
   };
 })());

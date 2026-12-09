@@ -4,6 +4,7 @@
    The shadow is made in a canvas: the white background (only the part joined to
    the edges, so white inside a drawing stays) becomes see-through and the rest black. */
 const shadowCache = new Map();
+const shadowFill = new Map();   // picture -> share of the square that is shadow (near 1 = a photo: a solid black box)
 function shadowOf(it) {
   if (!it.image) return Promise.resolve(null);
   if (shadowCache.has(it.image)) return Promise.resolve(shadowCache.get(it.image));
@@ -23,7 +24,9 @@ function shadowOf(it) {
           const i = q.pop(), a = i % w, b = (i - a) / w;
           if (a > 0) push(i - 1); if (a < w - 1) push(i + 1); if (b > 0) push(i - w); if (b < hh - 1) push(i + w);
         }
-        for (let i = 0; i < w * hh; i++) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = 25; p[i * 4 + 3] = bg[i] ? 0 : 255; }
+        let ink = 0;
+        for (let i = 0; i < w * hh; i++) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = 25; p[i * 4 + 3] = bg[i] ? 0 : 255; if (!bg[i]) ink++; }
+        shadowFill.set(it.image, ink / (w * hh));
         x.putImageData(d, 0, 0);
         const url = cv.toDataURL('image/png'); shadowCache.set(it.image, url); res(url);
       } catch (e) { res(null); }

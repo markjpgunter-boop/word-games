@@ -9,6 +9,7 @@
      rank        1 easy, 2 medium, 3 hard (star squares pick harder ones)
      word        true for challenges made from the set's words (the map gives them a word)
      can(it, env)  can this word be used? env = { speak, pool }
+     game: true  a 60-second game for game squares (th-minis.js) · brk: true  a break (th-breaks.js): own buttons, q.own, q.finish(kind, extra)
      build(q)    fill q.body, set q.task, q.opts (option buttons, b._ok), q.extra (foot buttons) …
    }
    q, made by the map engine for one opened square:
