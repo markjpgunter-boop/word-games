@@ -121,6 +121,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/team-letters.css` | Team letters (balloons, word slots; keys reuse `.hc-key`) |
 | `css/hoops.css` | Shot choice court + Hoops |
 | `css/boxes.css` | Boxes (dots and boxes) |
+| `css/marble-race.css` | Marble race |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -197,6 +198,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/shot-choice.js` | `ShotChoice.court(box, {sfx, odds})` → `{el, choose(colour) → Promise<{pts, pick, made}>, destroy()}`: a basketball court (Gemini `SHOT_ART`, `pics/hoops/`) where the team picks 1/2/3 points (8/5/3 in 10 go in) and shoots. A ready-made "game part" for any game after a right answer (planned for the GrapeSEED grammar games). `RIM` = the rim's centre in % of the court (matches hoop.webp at right 4%, top 18%, height 70%) |
 | `js/games/hoops.js` | Hoops (teams; say the word → Shot choice; options Shots 3/5/8 each, Question, Show the chances) |
 | `js/games/boxes.js` | Boxes, id `dotboxes` (`boxes` is Open the box): dots and boxes in SVG; say the word → draw a line; closing a box wins it (+1, Gemini star boxes +2) and you draw again; ends when every line is drawn or Finish; options Board 3×3/4×3/5×4, Lines per right answer 1/2, Star boxes, Question; `teamTricks: false` |
+| `js/games/marble-race.js` | Marble race (teams; part 1: right answer = a marble, every team gets at least one; part 2: Race! — all marbles roll down a canvas zig-zag run (4 ramps, pegs in the drops, marble–marble bumps, a push for stuck marbles, lost marbles go back to the start); 1st/2nd/3rd home +5/+3/+1 on top of the marble count; options Questions 3/5/8 each, Question; `teamTricks: false`) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
