@@ -1,0 +1,14 @@
+/* Boxes (js/games/boxes.js) */
+.bx-svg{flex:none;background:#fff;border-radius:var(--r,12px);border:3px solid var(--line)}
+.bx-box{fill:transparent;transition:fill .3s}
+.bx-box.own{animation:bxOwn .5s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes bxOwn{from{transform:scale(.3)}}
+.bx-star{pointer-events:none}
+.bx-line{stroke:#e2dccb;stroke-width:6;stroke-dasharray:4 12;stroke-linecap:round}
+.bx-line.on{stroke-width:12;stroke-dasharray:none;animation:bxLine .3s ease-out}
+@keyframes bxLine{from{stroke-width:24}}
+.bx-hit{stroke:transparent;stroke-width:38;stroke-linecap:round;pointer-events:none}
+.bx-svg.pick .bx-hit{pointer-events:stroke;cursor:pointer}
+.bx-svg.pick .bx-line:not(.on){stroke:var(--tc);opacity:.45;animation:bxPulse .9s ease-in-out infinite alternate}
+@keyframes bxPulse{to{opacity:.85}}
+.bx-dot{fill:var(--ink)}
