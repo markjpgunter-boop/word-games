@@ -63,7 +63,7 @@
 .el-bubs .el-bub{font-size:calc(var(--su)*.44);max-width:94%;min-width:calc(var(--su)*1.6);padding:calc(var(--su)*.1) calc(var(--su)*.25)}
 .el-bubs .el-bub.ek-bub .ek-who{display:inline;font-size:.78em;margin:0 .4em 0 0}
 .el-side{min-height:0;display:flex;flex-direction:column;gap:calc(var(--su)*.2)}
-.el-ask{position:relative;background:#fff;color:#1b2a4e;border-radius:var(--r,12px);padding:.35em .55em;min-height:calc(var(--su)*1.7);font:700 calc(var(--su)*.48)/1.25 var(--font-word)}
+.el-ask{position:relative;background:#fff;color:#1b2a4e;border-radius:var(--r,12px);padding:.25em .55em;min-height:calc(var(--su)*1.6);box-sizing:border-box;font:700 calc(var(--su)*.42)/1.22 var(--font-word)}
 .el-ask>b{display:block;font:400 .72em/1.2 var(--font-title);color:#c2410c}
 .el-ask.talking{background:#ffd23f}
 /* Which picture? */
