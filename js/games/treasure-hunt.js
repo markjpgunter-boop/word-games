@@ -1,12 +1,4 @@
 'use strict';
-/* Round labels for Treasure hunt's picture questions (startGate): short label + picture. */
-const TH_GATE_PIC = { blur: 'pics/treasure/gate-blur.webp', flash: 'pics/treasure/gate-flash.webp', speed: 'pics/treasure/gate-speed.webp', order: 'pics/treasure/gate-order.webp' };
-const TH_GATES = {
-  blur: { label: 'Blurry time!', svg: '<svg viewBox="0 0 100 100"><defs><filter id="thgb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect x="10" y="16" width="80" height="68" rx="10" fill="#fff"/><g filter="url(#thgb)"><circle cx="40" cy="52" r="16" fill="#ff8c1a"/><circle cx="60" cy="46" r="13" fill="#2b6fe8"/><rect x="34" y="62" width="34" height="10" rx="5" fill="#159443"/></g></svg>' },
-  flash: { label: 'Flash time!', svg: '<svg viewBox="0 0 100 100"><path d="M58 6L22 56h24L38 94l40-54H54z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>' },
-  speed: { label: 'Zoom time!', svg: '<svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M6 34h26M14 50h22M6 66h26"/></g><rect x="42" y="22" width="52" height="56" rx="10" fill="#ffd23f"/><circle cx="68" cy="50" r="12" fill="#ff8c1a"/></svg>' },
-  order: { label: 'Order time!', svg: '<svg viewBox="0 0 100 100"><g font-family="Lilita One, sans-serif" font-size="22" text-anchor="middle"><rect x="4" y="30" width="28" height="40" rx="6" fill="#fff"/><text x="18" y="58" fill="#1b2a4e">1</text><rect x="36" y="30" width="28" height="40" rx="6" fill="#ffd23f"/><text x="50" y="58" fill="#1b2a4e">2</text><rect x="68" y="30" width="28" height="40" rx="6" fill="#fff"/><text x="82" y="58" fill="#1b2a4e">3</text></g></svg>' }
-};
 const TH_ART = {"island": "pics/treasure-island/island.jpg", "chest": "pics/treasure-island/chest.png", "crown": "pics/treasure-island/crown.png", "gem": "pics/treasure-island/gem.png", "coins": "pics/treasure-island/coins.png", "key": "pics/treasure-island/key.png", "map": "pics/treasure-island/map.png"};
 const TH_LAND = ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000111111000000000", "0000000111111111111111100000", "0000011111111111111111110000", "0000111111111111111111111000", "0000111111101111111111111000", "0000111111110111111111110000", "0000111111111011111111110000", "0000111111111001111111110000", "0001111111111011111111111000", "0011111111111001111111111100", "0011111111111110001111111100", "0001111111111111110111111100", "0000111111111111110111111000", "0000111000111111111011100000", "0000000001101111111100000000", "0000000011001111111000000000", "0000000000001111110000110100", "0000000000011111110001111100", "0000000000011111100000111100", "0000000000011110000000011000", "0000000000000000000000000000", "0000000000000000000000000000"];
 /* Snowy village pictures (Gemini, Dec 2026; source files in Desktop → Word Games → Snowy village) */
@@ -96,18 +88,28 @@ Games.register((() => {
   const M = () => st.map0;            // the chosen map (TH_MAPS entry)
   const ART = k => M().art()[k] || '';
   const snow = () => st && st.mapKey === 'snow';
+  /** Eiken grade (5, 4 or 3) for a team, or for the whole class (team -1). */
+  const levels = () => { const l = cfg().levels; return Array.isArray(l) ? l : []; };
+  function levelOf(team) {
+    if (team < 0 || !T) return +(c && c.g.level) || 5;
+    const v = +levels()[team]; return [5, 4, 3].includes(v) ? v : (+(c && c.g.level) || 5);
+  }
+  function setLevel(team, v) { const l = levels().slice(); while (l.length < 4) l.push(+(c && c.g.level) || 5); l[team] = v; cfg().levels = l; saveOpts(); }
+  const eikenOn = g => g.eiken === 'mix' || g.eiken === 'only';
 
-  /** Question type for one square. */
-  /** Question type for one square: a random one of the ticked types that suits this word. */
-  function kindFor(it, kinds, speak) {
-    const vis = hasVisual(it), pc = hasPic(it), letters = [...norm(it.word)].filter(isLetterCh).length >= 2;
-    const can = [];
-    if (vis) can.push('say', 'choose');
-    if (pc) can.push('flash', 'blur', 'speed', 'order');
-    if (letters) can.push('unscramble');
-    if (letters && (vis || speak)) can.push('spell');
+  /** Question type for one square: a random one of the ticked types that suits this word.
+      Star squares (Dec 2026) take a harder type: rank 2 for one star, rank 3 for two or three. */
+  function kindFor(it, kinds, speak, stars) {
+    const env = { speak, pool: c ? c.pool : [] };
+    const can = Object.values(TH_CHALLENGES).filter(ch => ch.word && ch.can(it, env)).map(ch => ch.id);
     if (!can.length) return 'read';
-    const want = (Array.isArray(kinds) ? kinds : [kinds]).filter(k => can.includes(k));
+    let want = (Array.isArray(kinds) ? kinds : [kinds]).filter(k => can.includes(k));
+    if (stars) {
+      const need = stars >= 2 ? 3 : 2, rk = k => TH_CHALLENGES[k].rank || 1;
+      const hard = want.filter(k => rk(k) >= need), hard2 = can.filter(k => rk(k) >= need);
+      if (hard.length) want = hard; else if (hard2.length) want = hard2;
+      else { const top = Math.max(...can.map(rk)); want = can.filter(k => rk(k) === top); }
+    }
     if (want.length) return want[rnd(want.length)];
     return can.includes('say') ? 'say' : can[0];   // none of the ticked types suits this word
   }
@@ -144,6 +146,19 @@ Games.register((() => {
     cfg().cats = cfg().sets.length >= 2 ? 'sets' : 'auto';
     if (cfg().sets.length === 1) toast('Tick at least 2 sets to use them as columns.');
     saveOpts();
+  }
+  /** Each team's Eiken grade (also changeable in the game by tapping it on the scoreboard). */
+  async function gradesDialog() {
+    const n = clamp(+O.teamCount || 2, 2, 4), def = +(gopt(Games.get('treasure')).level) || 5, cur = levels();
+    const rows = Array.from({ length: n }, (_, i) => {
+      const sel = h('select', { class: 'sel' }, [5, 4, 3].map(v => h('option', { value: v }, v + '級')));
+      sel.value = String([5, 4, 3].includes(+cur[i]) ? +cur[i] : def);
+      return { sel, el: h('label', { class: 'chk' }, h('b', { style: 'min-width:7em;display:inline-block' }, norm((O.teamNames || [])[i]) || TEAM_DEFAULT[i]), sel) };
+    });
+    const ok = await modal({ title: 'Eiken grade for each team', body: h('div', null, h('p', null, 'Each team gets questions from its own grade. You can also tap a team\'s grade on the scoreboard during the game.'), rows.map(r => r.el)),
+      buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 1, kind: 'primary' }] });
+    if (!ok) return;
+    const l = levels().slice(); rows.forEach((r, i) => { l[i] = +r.sel.value; }); cfg().levels = l; saveOpts();
   }
   /** YouTube links for the workout break and the karaoke "listen first" video. */
   async function pickLinks() {
@@ -219,6 +234,21 @@ Games.register((() => {
     }
   }
 
+  /** Star squares (Dec 2026): about a quarter of the squares, never a trap or bonus square. */
+  function placeStars() {
+    if (c.g.stars !== 'on') return;
+    const free = shuffle(st.cells.map(x => x.id).filter(id => !st.special[id])), N = st.cells.length;
+    [[1, 0.12], [2, 0.08], [3, 0.05]].forEach(([n, f]) => { for (let i = 0; i < Math.max(1, Math.round(N * f)) && free.length; i++) st.stars[free.pop()] = n; });
+  }
+  /** Each team's Eiken grade on its scoreboard chip: tap to change (5 → 4 → 3). */
+  function levelBadges() {
+    [...T.el.children].forEach((chip, i) => {
+      const b = h('button', { class: 'th-lvl', 'aria-label': 'Eiken grade for ' + T.names[i], onpointerdown: e => e.stopPropagation(), onclick: () => {
+        const v = { 5: 4, 4: 3, 3: 5 }[levelOf(i)]; setLevel(i, v); b.textContent = v + '級'; c.sfx('select'); toast(T.names[i] + ': Eiken grade ' + v);
+      } }, levelOf(i) + '級');
+      const nm = chip.querySelector('.tm-name'); if (nm) nm.after(b); else chip.append(b);
+    });
+  }
   /* ----- drawing ----- */
   function layout() {
     if (!st) return;
@@ -242,9 +272,13 @@ Games.register((() => {
         el.append(h('span', { class: 'th-lab' }, x.id), mark && h('span', { class: 'th-mark' }, mark),
           k && h('div', { class: 'th-clue' }, h('i', null, k === 'hot' ? '🔥' : k === 'warm' ? '☀️' : '❄️'), k === 'hot' ? 'Hot' : k === 'warm' ? 'Warm' : 'Cold'));
       }
-      else el.append(h('span', { class: 'th-lab' }, x.id));
+      else {
+        el.append(h('span', { class: 'th-lab' }, x.id));
+        const n = st.stars[x.id]; if (n) el.append(EikenKit.stars(n, 'th-stars'));
+      }
     });
     st.colHead.querySelectorAll('[data-col]').forEach(d => d.classList.toggle('hint', st.hintCols.includes(+d.dataset.col)));
+    [...st.rowHead.children].forEach((d, r) => d.classList.toggle('hint', st.hintRows.includes(r)));
     st.list.innerHTML = '';
     active().forEach(t => st.list.append(h('div', { class: 'th-item' + (st.found[t.k] ? ' got' : '') }, h('img', { src: ART(t.k), alt: '', draggable: 'false' }), h('span', null, t.name))));
     const pct = Math.min(st.tide, st.tideMax) / st.tideMax;
@@ -255,7 +289,41 @@ Games.register((() => {
     c.progress(Object.keys(st.found).length, active().length);
   }
 
-  /* ----- one question ----- */
+  /* ----- one question: the map engine opens a square, a challenge (th-challenges.js) fills it ----- */
+  function makeQ(x) {
+    const it = x.item, body = h('div', { class: 'jp-body' }), answer = h('div', { class: 'jp-answer' });
+    const team = T ? T.turn : -1;
+    const q = {
+      c, x, it, w: c.word(it), pool: x.cat.pool.length > 3 ? x.cat.pool : c.pool, body, answer, task: '', opts: [], extra: [], revealed: false,
+      team, level: levelOf(team), stars: st.stars[x.id] || 0, mem: st.mem, eiken: false,
+      live: () => !!st && st.open === x,
+      timer(fn, ms) { if (st.qT) clearTimeout(st.qT); st.qT = fn ? c.later(fn, ms) : 0; },
+      setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
+      gate: (kind, go) => thStartGate(c, body, kind, go)
+    };
+    q.reveal = () => {
+      if (q.revealed) return; q.revealed = true;
+      if (q.stop) { const f = q.stop; q.stop = null; f(); }
+      if (q.onReveal) q.onReveal();
+      else {
+        answer.textContent = q.w; q.opts.forEach(b => b.classList.add(b._ok ? 'good' : 'dim')); c.say(it);
+        body.querySelectorAll('.th-hide').forEach(e => e.classList.remove('th-hide'));
+        body.querySelectorAll('.th-blur').forEach(e => e.classList.add('clear'));
+      }
+      if (q.showBtn) q.showBtn.remove();
+      if (q.eiken && T) alsoRight(q);
+    };
+    q.done = text => { if (text != null) answer.textContent = text; q.revealed = true; if (q.showBtn) q.showBtn.remove(); if (q.eiken && T) alsoRight(q); };
+    return q;
+  }
+  /** Eiken questions with teams: every team shows a number card, so other teams that were right get +1 too. */
+  function alsoRight(q) {
+    if (!q.foot || q.foot.querySelector('.th-also')) return;
+    const others = T.names.map((nm, i) => i).filter(i => i !== q.team);
+    if (!others.length) return;
+    q.foot.prepend(h('span', { class: 'th-also' }, h('small', null, 'Also right?'),
+      others.map(i => { const b = h('button', { class: 'g-btn sm th-also-b', style: '--tc:' + T.cols[i], onclick: () => { if (b.disabled) return; b.disabled = true; b.classList.add('on'); T.add(i, 1); } }, T.names[i] + ' +1'); return b; })));
+  }
   function open(x) {
     if (!st || st.open || st.over || st.busy || st.dug[x.id]) return;
     // workout break: the first square opened after the chosen time
@@ -266,120 +334,28 @@ Games.register((() => {
     if (snow() && c.g.karaoke === 'on' && !st.frostDone && nFound >= 1) { st.frostDone = true; st.special[x.id] = Object.assign({}, st.special[x.id] || {}, { frostHere: true }); return frostIntro(x); }
     if (st.free) { st.free = false; c.sfx('open'); return answer_(x, true); }   // bonus: dig with no question
     st.open = x; c.sfx('open');
-    const it = x.item, w = c.word(it), k = x.kind, p = hasPic(it), clueT = clueText(it);
-    const body = h('div', { class: 'jp-body' }), answer = h('div', { class: 'jp-answer' });
-    const visual = () => p ? pic(it, 'pfill jp-pic') : clueT ? h('div', { class: 'q-clue' }, clueT) : null;
-    let task, optBtns = [], extra = [];
-    const reveal = () => {
-      if (x.revealed) return; x.revealed = true;
-      if (st.qStop) { st.qStop(); st.qStop = null; }
-      answer.textContent = w; optBtns.forEach(b => b.classList.add(b._ok ? 'good' : 'dim')); showBtn.remove(); c.say(it);
-      body.querySelectorAll('.th-hide').forEach(e => e.classList.remove('th-hide'));
-      body.querySelectorAll('.th-blur').forEach(e => e.classList.add('clear'));
-    };
-    const abcd = (cls) => shuffle([it, ...pickItems(it, x.cat.pool.length > 3 ? x.cat.pool : c.pool, 3, c.word)]).map((o, i) => {
-      const b = h('button', { class: 'jp-opt', onclick: () => { if (x.revealed) return; if (b._ok) { c.sfx('correct'); reveal(); } else { b.classList.add('bad'); b.disabled = true; c.sfx('wrong'); } } }, h('span', { class: 'jp-l' }, 'ABCD'[i]), h('span', { class: 'jp-w' }, c.word(o)));
-      b._ok = same(o, it); return b;
-    });
-    x.revealed = false;
-    if (k === 'choose') {
-      task = 'Letter and word!';
-      optBtns = abcd();
-      add(body, visual(), h('div', { class: 'jp-opts' }, optBtns));
-    } else if (k === 'blur') {
-      task = 'What is it?';
-      optBtns = abcd();
-      const ph = pic(it, 'pfill jp-pic th-blur');
-      add(body, ph, h('div', { class: 'jp-opts' }, optBtns));
-      startGate(body, 'blur', () => ph.classList.add('go'));
-    } else if (k === 'flash') {
-      task = 'What did you see?';
-      const ph = pic(it, 'pfill jp-pic th-flashpic th-hide');
-      const go = () => { ph.classList.remove('th-hide'); c.sfx('place'); st.qT = c.later(() => { if (!x.revealed) ph.classList.add('th-hide'); }, 450); };
-      add(body, ph); extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
-      startGate(body, 'flash', go);
-    } else if (k === 'speed') {
-      task = 'What is it?';
-      const track = h('div', { class: 'th-track' }), rider = pic(it, 'pfill th-rider');
-      track.append(rider); add(body, track);
-      let dur = 0.55;
-      const go = () => { rider.style.animation = 'none'; void rider.offsetWidth; rider.style.top = (10 + rnd(45)) + '%'; rider.style.animation = 'th-zoom ' + dur + 's linear forwards'; dur *= 1.6; c.sfx('pop'); };
-      extra.push(h('button', { class: 'g-btn', onclick: go }, '🔁 Again (slower)'));
-      st.qStop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
-      startGate(body, 'speed', go);
-    } else if (k === 'order') {
-      task = 'Remember the order!';
-      const n = clamp(+c.g.orderN || 3, 3, 5);
-      const seq = shuffle([it, ...pickItems(it, x.cat.pool.length > n ? x.cat.pool : c.pool, n - 1, c.word, true)]).slice(0, n);
-      const stage = h('div', { class: 'th-order' }); add(body, stage);
-      const showSeq = () => {
-        stage.innerHTML = ''; let i = 0;
-        const step = () => {
-          if (!st || st.open !== x) return;
-          if (i >= seq.length) return pickPhase();
-          stage.innerHTML = ''; stage.append(h('div', { class: 'th-ocard big' }, h('b', null, i + 1), pic(seq[i], 'pfill'))); c.sfx('place'); c.say(seq[i]); i++;
-          st.qT = c.later(step, 1500);
-        };
-        step();
-      };
-      const pickPhase = () => {
-        task = 'Say the order!'; head.querySelector('.jp-task').textContent = task;
-        stage.innerHTML = ''; let nx = 0;
-        const slots = h('div', { class: 'th-oslots' }, seq.map((_, i) => h('div', { class: 'th-oslot' }, i + 1)));
-        const cards = h('div', { class: 'th-ocards' }, shuffle(seq.slice()).map(o => {
-          const b = h('button', { class: 'th-ocard', onclick: () => {
-            if (b.disabled) return;
-            if (same(o, seq[nx])) { b.disabled = true; b.classList.add('used'); const sl = slots.children[nx]; sl.innerHTML = ''; sl.append(pic(o, 'pfill')); sl.classList.add('ok'); c.say(o); nx++; c.sfx(nx >= seq.length ? 'correct' : 'place'); if (nx >= seq.length) { answer.textContent = '✓ ' + seq.map(c.word).join(', '); x.revealed = true; showBtn.remove(); } }
-            else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); c.sfx('wrong'); }
-          } }, pic(o, 'pfill'));
-          return b;
-        }));
-        stage.append(slots, cards);
-      };
-      extra.push(h('button', { class: 'g-btn', onclick: () => { if (st.qT) clearTimeout(st.qT); showSeq(); } }, '👀 Watch again'));
-      st.qStop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map((o, i) => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); answer.textContent = seq.map(c.word).join(', '); };
-      startGate(body, 'order', showSeq);
-    } else if (k === 'unscramble') {
-      task = 'Unscramble it!'; body.classList.add('col');
-      const letters = h('div', { class: 'jp-letters' });
-      scrambleParts(wordParts(w)).forEach((wd, i) => { if (i) letters.append(h('span', { class: 'sp' })); wd.forEach(ch => letters.append(h('span', { class: ch.fixed ? 'fx' : '' }, ch.ch))); });
-      add(body, letters);
-    } else if (k === 'spell') { task = 'Write the word!'; add(body, visual() || h('div', { class: 'q-clue' }, 'Listen and write.')); }
-    else if (k === 'say') { task = 'Say the word!'; add(body, visual()); }
-    else { task = 'Read it aloud!'; body.append(h('div', { class: 'q-word' }, w)); }
-    const showBtn = h('button', { class: 'g-btn pri', onclick: reveal }, 'Show the answer');
+    const q = makeQ(x);
+    let k = x.kind;
+    if (k === 'eiken') k = (typeof EikenKit !== 'undefined' && EikenKit.typeFor(q, c.g.ekinds)) || x.wkind;   // bank not there: the word's own type
+    (TH_CHALLENGES[k] || TH_CHALLENGES.read).build(q);
+    const showBtn = q.showBtn = h('button', { class: 'g-btn pri', onclick: q.reveal }, 'Show the answer');
     const who = T ? T.names[T.turn] : null;
-    const head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: () => close_(false) }, '↩ Back'), h('span', null, x.id + ' · ' + x.cat.name), h('div', { class: 'jp-task' }, task), who && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, who));
-    const over = h('div', { class: 'jp-q th-q' }, head,
-      body, !optBtns.length && answer,
-      h('div', { class: 'jp-foot' },
-        k === 'spell' && c.canSpeak && h('button', { class: 'g-btn', onclick: () => c.say(it) }, art('sound', 'bi'), 'Listen'),
-        extra, showBtn,
-        h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
-        h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!')));
-    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; st.qStop = null; over.remove(); st.open = null; if (answered) answer_(x, ok); };
+    q.head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: () => close_(false) }, '↩ Back'), h('span', null, x.id + ' · ' + x.cat.name),
+      q.badge, h('div', { class: 'jp-task' }, q.task), who && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, who));
+    q.foot = h('div', { class: 'jp-foot' },
+      q.extra, q.revealed ? null : showBtn,
+      h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
+      h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!'));
+    const over = h('div', { class: 'jp-q th-q' + (q.cls ? ' ' + q.cls : '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
+    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) answer_(x, ok); };
     st.area.append(over);
-    if (k === 'spell' && !p && !clueT) c.say(it);
+    if (q.shown) q.shown();
   }
-  /** A Start button over the question, so the whole class knows what to do before it begins. */
-  /** Before a blur / flash / zoom / order question: a picture and a short round label the kids
-      recognise straight away (Mark, 6 Dec 2026: no instruction sentences read out), then Go! */
-  function startGate(body, kind, go) {
-    const g = TH_GATES[kind];
-    const icon = h('div', { class: 'th-gate-i' });
-    if (TH_GATE_PIC[kind]) { const im = h('img', { src: TH_GATE_PIC[kind], alt: '' }); im.onerror = () => { icon.innerHTML = g.svg; }; icon.append(im); }
-    else icon.innerHTML = g.svg;
-    const gate = h('div', { class: 'th-gate' }, icon, h('p', null, g.label),
-      h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
-    body.append(gate);
-    c.sfx('magic');
-    if (c.canSpeak) Speech.say(g.label);
-  }
-  function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
+  function snap() { st.hist.push(JSON.stringify({ dug: st.dug, found: st.found, hidden: st.hidden, tide: st.tide, extras: st.extras, special: st.special, wclue: st.wclue, hintCols: st.hintCols, hintRows: st.hintRows, free: st.free, lastClue: st.lastClue, scores: T ? T.scores.slice() : null, turn: T ? T.turn : 0 })); if (st.hist.length > 80) st.hist.shift(); }
   function undo() {
     if (!st || st.open || st.busy || !st.hist.length) return;
     const s = JSON.parse(st.hist.pop());
-    Object.assign(st, { dug: s.dug, found: s.found, hidden: s.hidden, tide: s.tide, extras: s.extras, special: s.special, wclue: s.wclue, hintCols: s.hintCols, free: s.free, lastClue: s.lastClue, over: false });
+    Object.assign(st, { dug: s.dug, found: s.found, hidden: s.hidden, tide: s.tide, extras: s.extras, special: s.special, wclue: s.wclue, hintCols: s.hintCols, hintRows: s.hintRows || [], free: s.free, lastClue: s.lastClue, over: false });
     if (T) { T.scores = s.scores; T.setTurn(s.turn); }
     close(); c.sfx('back'); paint();
   }
@@ -401,7 +377,7 @@ Games.register((() => {
     snap();
     if (ok) dig(x, () => afterDig(x));
     else {
-      st.tide++; c.sfx('wrong'); paint();
+      st.tide += (st.stars[x.id] || 0) >= 3 ? 2 : 1; c.sfx('wrong'); paint();
       if (st.tide >= st.tideMax) return c.later(lose, 600);
       if (T) T.nextTurn();
     }
@@ -409,15 +385,21 @@ Games.register((() => {
   function afterDig(x) {
     if (!st) return;
     st.dug[x.id] = true;
-    const t = left().find(t => st.hidden[t.k] === x.id), sp = st.special[x.id];
+    const t = left().find(t => st.hidden[t.k] === x.id), sp = st.special[x.id], ns = st.stars[x.id] || 0;
     if (t) {
-      st.found[t.k] = x.id; c.sfx('win'); if (T) T.add(T.turn, 5);
-      st.lastClue = ''; paint(); flash(x);
+      st.found[t.k] = x.id; c.sfx('win'); if (T) T.add(T.turn, 5 + ns);
+      st.lastClue = ''; const bonus = left().length ? starBonus(ns) : ''; paint(); flash(x);
       if (T) T.nextTurn();
       if (!left().length) return c.later(win, 700);
-      return c.later(() => msg('You found the ' + t.name + '!', ART(t.k), [['Keep digging! ⛏️', 'pri', close]]), 600);
+      return c.later(() => msg('You found the ' + t.name + '!', ART(t.k), [['Keep digging! ⛏️', 'pri', close]], bonus && [EikenKit.starText(ns), ' ', bonus]), 600);
     }
-    if (T) T.add(T.turn, 1);
+    if (T) T.add(T.turn, 1 + ns);
+    if (ns) {
+      const bonus = starBonus(ns); c.sfx('win'); paint(); flash(x);
+      if (T) T.nextTurn();
+      Speech.say(bonus);
+      return msg([EikenKit.starText(ns), ' Star bonus!'], null, [['Great!', 'pri', close]], bonus);
+    }
     if (sp && sp.type && !sp.shown) { sp.shown = true; paint(); flash(x); if (T) T.nextTurn(); return special(sp); }
     c.sfx('correct');
     if (c.g.landmarks === 'on') {
@@ -426,6 +408,17 @@ Games.register((() => {
     }
     paint(); flash(x);
     if (T) T.nextTurn();
+  }
+  /** The reward for a star square (Dec 2026): 1 star = which row a treasure is in, 2 stars = a free dig,
+      3 stars = the danger goes back 2 steps and a free dig. Returns the sentence to show. */
+  function starBonus(n) {
+    if (n >= 3) { st.tide = Math.max(0, st.tide - 2); st.free = true; return (snow() ? 'The snowstorm' : 'The tide') + ' goes back 2 steps, and you get a free dig!'; }
+    if (n === 2) { st.free = true; return 'Free dig! Tap any square, no question.'; }
+    const lt = shuffle(left())[0];
+    if (!lt) return 'Well done!';
+    const row = st.pos[st.hidden[lt.k]][1];
+    if (!st.hintRows.includes(row)) st.hintRows.push(row);
+    return 'The ' + lt.name + ' is in row ' + (row + 1) + '!';
   }
   /** A trap or a bonus was dug up. */
   function special(sp) {
@@ -922,7 +915,12 @@ Games.register((() => {
       { key: 'map', label: 'Map', choices: [['island', '🏝️ Pirate island'], ['snow', '❄️ Snowy village']], def: 'island' },
       { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
       { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' },
-      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
+      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word (Eiken style)'], ['sbridge', 'Rope bridge (Eiken style)']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
+      { key: 'eiken', label: 'Eiken questions (grades 5, 4, 3)', choices: [['off', 'Off'], ['mix', 'Mix with the words'], ['only', 'Eiken only']], def: 'off' },
+      { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge']], def: ['gap', 'talk', 'order'], show: g => eikenOn(g) },
+      { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) },
+      { key: 'think', label: 'Thinking time, then "3, 2, 1, show!" (Eiken questions)', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => eikenOn(g) || [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') },
+      { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
       { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3' },
       { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3' },
       { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10' },
@@ -942,20 +940,22 @@ Games.register((() => {
       return h('span', { class: 'th-extra' },
         h('button', { class: 'btn sm', onclick: async () => { await pickSets(); rerender(); } }, '📚 Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')'),
         ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'));
+        ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'),
+        ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printCards() }, 'Print number cards 1–4'),
+        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team')]);
     },
     init(ctx) {
       c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
       if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 7 column sets first. Using this set for now.');
       const mapKey = c.g.map === 'snow' && typeof TH_SNOW !== 'undefined' ? 'snow' : 'island', map0 = TH_MAPS[mapKey];
       const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
-      st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
+      st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', hintRows: [], stars: {}, mem: { used: {} }, tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
       st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name)));
       st.rowHead = h('div', { class: 'th-rowhead', style: 'grid-template-rows:repeat(' + R + ',minmax(0,1fr))' }, Array.from({ length: R }, (_, r) => h('div', null, r + 1)));
       st.map = h('div', { class: 'th-map', style: 'background-image:url(' + ART(map0.bg) + ');grid-template-columns:repeat(' + C + ',minmax(0,1fr));grid-template-rows:repeat(' + R + ',minmax(0,1fr))' });
       for (let r = 0; r < R; r++) for (let ci = 0; ci < C; ci++) {
         const id = COLS[ci] + (r + 1), cat = cats[ci], item = cat.items[r];
-        const x = { id, cat, item, kind: kindFor(item, c.g.kinds, c.canSpeak) };
+        const x = { id, cat, item };
         x.el = h('button', { class: 'th-cell', 'aria-label': id, onclick: () => open(x) });
         st.cells.push(x); st.pos[id] = [ci, r]; st.map.append(x.el);
       }
@@ -963,6 +963,13 @@ Games.register((() => {
       if (st.land.length < 6) st.land = st.cells.map(x => x.id);
       active().forEach(hideTreasure);
       hideSpecials();
+      placeStars();
+      st.cells.forEach(x => {   // each square's question type (Eiken squares choose theirs when opened, from the team's grade)
+        const n = st.stars[x.id] || 0;
+        x.wkind = kindFor(x.item, c.g.kinds, c.canSpeak, n);
+        x.kind = c.g.eiken === 'only' || (c.g.eiken === 'mix' && (n > 0 || Math.random() < 0.5)) ? 'eiken' : x.wkind;
+      });
+      if (eikenOn(c.g) || [].concat(c.g.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
       st.list = h('div', { class: 'th-list' });
       st.water = h('i'); st.tideTxt = h('small');
       st.clueTxt = h('div', { class: 'th-cluetxt' });
@@ -979,6 +986,7 @@ Games.register((() => {
       st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
+      if (T && eikenOn(c.g)) levelBadges();
       paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
       if (snow()) preloadVoices();
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });

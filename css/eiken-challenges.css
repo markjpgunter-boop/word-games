@@ -1,0 +1,133 @@
+/* ---------- EIKEN CHALLENGES in Treasure hunt (Dec 2026): Missing word, Talk bubbles, Rope bridge,
+   countdown, star squares, team grades, number cards (js/games/eiken-kit.js) ---------- */
+.ek-card .jp-body.ek-body{flex-direction:column;align-items:stretch;justify-content:center;gap:calc(var(--su)*.22*var(--k,1));min-height:0}
+.ek-badge{display:inline-flex;align-items:center;gap:.3em;flex:none}
+.ek-badge b{background:#fff;color:#1b2a4e;border-radius:.5em;padding:.02em .45em;font:400 .95em/1.2 var(--font-title)}
+.ek-badge.up b{background:#ffd23f}
+.ek-stars{display:inline-flex;gap:.06em;vertical-align:-.1em}
+.ek-badge .ek-stars i{width:1.25em;height:1.25em}
+.ek-stars.big i{width:.9em;height:.9em}
+.ek-stars i,.th-stars i{display:block;width:.95em;height:.95em}
+.ek-stars svg,.th-stars svg{display:block;width:100%;height:100%;fill:#ffd23f;stroke:#7a5200;stroke-width:1.6;stroke-linejoin:round}
+/* numbers 1–4 (the number cards) */
+.ek-n{flex:none;display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:#1b2a4e;color:#fff;font:400 .9em/1 var(--font-title)}
+.ek-n.sm{width:1.3em;height:1.3em;font-size:.85em}
+/* sentence with a gap */
+.ek-sent{background:#fff;color:#1b2a4e;border-radius:calc(var(--su)*.3);padding:calc(var(--su)*.25) calc(var(--su)*.45);font:700 calc(var(--su)*.72*var(--k,1))/1.4 var(--font-word);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--su)*.08)}
+.ek-sent.two{font-size:calc(var(--su)*.64*var(--k,1))}
+.ek-who{font:400 .8em/1 var(--font-title);color:#2b6fe8;margin-right:.35em}
+.ek-gap{display:inline-block;min-width:3.4em;text-align:center;margin:0 .2em;padding:0 .35em;border:calc(var(--su)*.06) dashed #2f6fed;border-radius:calc(var(--su)*.15);background:#eef3ff;color:#8a96b8;line-height:1.25}
+.ek-gap.filled{background:#ffd23f;border-style:solid;border-color:#d9a400;color:#1b2a4e;animation:ek-pop .45s ease}
+.ek-gtop{display:flex;gap:calc(var(--su)*.3);align-items:stretch;min-height:0}
+.ek-gtop .ek-gpic{flex:0 0 auto;width:calc(var(--su)*3.2*var(--k,1));height:calc(var(--su)*3.2*var(--k,1));background:#fff;border-radius:calc(var(--su)*.3);padding:calc(var(--su)*.1)}
+.ek-gtop .ek-sent{flex:1;min-width:0}
+/* the four answers: stones (Missing word), sentences (Talk bubbles), number pairs (Rope bridge) */
+.ek-stones,.ek-says,.ek-pairs{position:relative;display:grid;gap:calc(var(--su)*.22)}
+.ek-stones{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ek-stones.two,.ek-says{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ek-pairs{grid-template-columns:repeat(4,minmax(0,1fr));flex:1}
+.ek-opt{position:relative;border:0;border-radius:calc(var(--su)*.28);background:#dfe3ea;color:#1b2a4e;display:flex;align-items:center;gap:.45em;padding:.3em .55em;text-align:left;font:700 calc(var(--su)*.58*var(--k,1))/1.15 var(--font-word);min-height:calc(var(--su)*1.35*var(--k,1));box-shadow:0 calc(var(--su)*.1) 0 #8c95a3;overflow-wrap:break-word;hyphens:none;cursor:pointer}
+.ek-opt:active{transform:translateY(calc(var(--su)*.06));box-shadow:0 calc(var(--su)*.04) 0 #8c95a3}
+.ek-stone{background:none;border:calc(var(--su)*.3) solid transparent;border-image:url(../pics/eiken/stone.webp) 70 fill / calc(var(--su)*.3) stretch;box-shadow:none;min-height:calc(var(--su)*1.6*var(--k,1));padding:0 .2em;justify-content:center}
+.ek-stone:active{transform:translateY(calc(var(--su)*.06));box-shadow:none}
+.ek-stone.good{box-shadow:0 0 0 calc(var(--su)*.1) #ffd23f;background:none}
+.ek-stone .ek-t{flex:0 1 auto}
+.ek-say{font-size:calc(var(--su)*.48*var(--k,1));min-height:calc(var(--su)*1*var(--k,1));background:#fff;padding:.2em .5em}
+.ek-pairb{justify-content:center;gap:.5em;font:400 calc(var(--su)*.5*var(--k,1))/1 var(--font-title);min-height:calc(var(--su)*1.1*var(--k,1));padding:.25em .35em}
+.ek-pair{display:inline-flex;align-items:center;gap:.12em;font-size:1.2em}
+.ek-pairb .ek-t{flex:none}
+.ek-pair .ek-n.sm{background:#fff;color:#1b2a4e;box-shadow:inset 0 0 0 calc(var(--su)*.05) #1b2a4e}
+.ek-opt .ek-t{flex:1;min-width:0}
+.ek-stone .ek-t,.ek-plank .ek-t,.ek-fix{overflow-wrap:normal}
+.ek-stone .ek-n{width:1.25em;height:1.25em}
+.ek-stone{gap:.3em}
+.ek-opt.good{background:#ffd23f;color:#1b2a4e;box-shadow:0 0 0 calc(var(--su)*.09) #fff,0 calc(var(--su)*.1) 0 #d9a400;animation:ek-bounce .6s ease;z-index:1}
+.ek-opt.good .ek-n{background:#16a34a}
+.ek-opt.crumble{visibility:hidden}
+.ek-opt.ek-piece{visibility:visible;pointer-events:none;z-index:3;animation:ek-fall-l 1s ease-in forwards}
+.ek-opt.ek-piece.l{clip-path:polygon(0 0,53% 0,45% 32%,57% 60%,46% 100%,0 100%)}
+.ek-opt.ek-piece.r{clip-path:polygon(53% 0,100% 0,100% 100%,46% 100%,57% 60%,45% 32%);animation-name:ek-fall-r}
+@keyframes ek-fall-l{0%{transform:none}18%{transform:translate(-3%,-4%) rotate(-4deg)}100%{transform:translate(-22%,170%) rotate(-28deg);opacity:0}}
+@keyframes ek-fall-r{0%{transform:none}18%{transform:translate(3%,-4%) rotate(4deg)}100%{transform:translate(22%,170%) rotate(30deg);opacity:0}}
+@keyframes ek-bounce{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes ek-pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* Talk bubbles */
+.ek-talk{flex:1 1 auto;min-height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:calc(var(--su)*.2)}
+.ek-person{align-self:end}
+.ek-person img{display:block;height:calc(var(--su)*3.1*var(--k,1));width:auto;max-width:calc(var(--su)*2.9*var(--k,1));object-fit:contain;object-position:bottom}
+.ek-person.r img{transform:scaleX(-1)}
+.ek-person.none{width:calc(var(--su)*.2)}
+.ek-bubs{align-self:center;display:flex;flex-direction:column;gap:calc(var(--su)*.2);padding-bottom:calc(var(--su)*.2)}
+.ek-bub{position:relative;max-width:88%;background:#fff;color:#1b2a4e;border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.16) calc(var(--su)*.34);font:700 calc(var(--su)*.54*var(--k,1))/1.25 var(--font-word);transition:background .2s}
+.ek-bub .ek-line{display:block}
+.ek-bub .ek-who{display:block;font-size:.62em;margin-bottom:.1em}
+.ek-bub.l{align-self:flex-start;border-bottom-left-radius:calc(var(--su)*.06)}
+.ek-bub.r{align-self:flex-end;background:#e6f6ea;border-bottom-right-radius:calc(var(--su)*.06)}
+.ek-bub.r .ek-who{color:#15803d}
+.ek-bub.talking{background:#ffd23f}
+/* Rope bridge */
+.ek-ja{align-self:center;max-width:100%;background:#fff;color:#1b2a4e;border-radius:calc(var(--su)*.25);padding:calc(var(--su)*.1) calc(var(--su)*.4);font:700 calc(var(--su)*.58*var(--k,1))/1.35 var(--font-ui)}
+.ek-hintpic{align-self:center;width:calc(var(--su)*2.3*var(--k,1));height:calc(var(--su)*2.3*var(--k,1));background:#fff;border-radius:calc(var(--su)*.25);padding:calc(var(--su)*.08)}
+.ek-hintpic .pic{width:100%;height:100%}
+.ek-scene{position:relative;flex:1 1 auto;min-height:calc(var(--su)*2.5*var(--k,1));display:flex;align-items:center;border-radius:calc(var(--su)*.3);overflow:hidden;background:#8fd3f4 center/cover no-repeat}
+.ek-scene.pic{background-size:100% 100%}
+.ek-scene.pic .ek-scene.pic .ek-span{align-self:stretch;justify-content:flex-start}
+.ek-scene.pic .ek-span::before{content:"";flex:0 0 24%}
+.ek-scene.pic .ek-walker{top:2%;bottom:auto;left:4%}
+.ek-scene.pic .ek-walker.go{left:calc(96% - var(--su)*1.5)}
+.ek-fix{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;max-width:24%;border:calc(var(--su)*.14) solid transparent;border-image:url(../pics/eiken/sign.webp) 40 fill / calc(var(--su)*.14) stretch;color:#1b2a4e;padding:0 .3em;font:700 calc(var(--su)*.48*var(--k,1))/1.1 var(--font-word);text-align:center}
+.ek-fix.mark{padding:0 .15em;min-width:calc(var(--su)*.8)}
+.ek-span{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--su)*.2)}
+.ek-rope{display:block;height:calc(var(--su)*.09);background:#6b4a2b;border-radius:99px}
+.ek-deck{display:flex;gap:calc(var(--su)*.1);padding:calc(var(--su)*.12) 0 calc(var(--su)*.5)}
+.ek-slot{position:relative;flex:1 1 0;min-width:0;height:calc(var(--su)*1.2*var(--k,1));border:calc(var(--su)*.06) dashed #fff;border-radius:calc(var(--su)*.15);background:rgba(27,42,78,.35);display:flex}
+.ek-slot small{position:absolute;left:50%;bottom:calc(var(--su)*-.5);transform:translateX(-50%);background:#1b2a4e;color:#fff;border-radius:99px;padding:.05em .5em;font:400 calc(var(--su)*.3)/1.2 var(--font-title);white-space:nowrap}
+.ek-slot.ask small{background:#ffd23f;color:#1b2a4e}
+.ek-slot.on{border-color:transparent;background:none;flex:1 1 auto}
+.ek-plank{border:calc(var(--su)*.2) solid transparent;border-image:url(../pics/eiken/plank.webp) 60 fill / calc(var(--su)*.2) stretch;background:none;color:#2a1606;display:flex;align-items:center;justify-content:center;gap:.3em;padding:0 .3em;font:700 calc(var(--su)*.52*var(--k,1))/1.1 var(--font-word);min-height:calc(var(--su)*1.05*var(--k,1));cursor:pointer}
+.ek-plank:active{transform:translateY(calc(var(--su)*.05))}
+.ek-plank .ek-t{white-space:nowrap}
+.ek-plank.in{width:100%;min-height:0;animation:ek-pop .35s ease;cursor:default;font-size:calc(var(--su)*.44);padding:0 .1em;gap:.15em}
+.ek-plank.in .ek-t{white-space:normal;line-height:1.05;text-align:center;overflow-wrap:break-word;min-width:0}
+.ek-plank.in{position:relative}
+.ek-plank.in .ek-n{position:absolute;left:-.35em;top:-.55em;width:1.3em;height:1.3em;font-size:.7em}
+.ek-plank.used{opacity:.22;cursor:default}
+.ek-plank.shake{animation:shake .45s}
+.ek-planks{display:flex;flex-wrap:wrap;gap:calc(var(--su)*.2);justify-content:center}
+.ek-walker{position:absolute;z-index:2;left:calc(var(--su)*.4);bottom:calc(var(--su)*.15);width:calc(var(--su)*1.5);height:calc(var(--su)*1.5);opacity:0;transition:left 2.6s linear,opacity .3s}
+.ek-walker img{width:100%;height:100%;object-fit:contain}
+.ek-scene.done .ek-walker{opacity:1}
+.ek-scene.done .ek-walker.off{opacity:0;transition:opacity .5s}
+.ek-walker.go{left:calc(100% - var(--su)*1.9)}
+.ek-walker.go img{animation:ek-hop .33s ease-in-out infinite alternate}
+@keyframes ek-hop{from{transform:translateY(0)}to{transform:translateY(-14%)}}
+.ek-ask{display:flex;align-items:center;gap:calc(var(--su)*.25)}
+.ek-ask>b{flex:none;color:#fff;font:400 calc(var(--su)*.55*var(--k,1))/1.15 var(--font-title)}
+.ek-ask>b small{display:block;font:700 .62em/1.3 var(--font-ui);color:#dbe6ff}
+/* countdown and thinking time */
+.ek-count{position:absolute;top:0;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(10,30,80,.82);border-radius:inherit}
+.ek-count b{font:400 calc(var(--su)*4.2)/1 var(--font-title);color:#fff}
+.ek-count b.go{color:#ffd23f;font-size:calc(var(--su)*3)}
+.ek-count b.pop{animation:ek-pop .45s ease}
+.ek-think{flex:none;height:calc(var(--su)*.18);border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.ek-think i{display:block;height:100%;width:100%;background:#ffd23f}
+.ek-cd{background:#ffd23f;color:#1b2a4e}
+/* teams: other teams that were right */
+.th-also{display:inline-flex;align-items:center;flex-wrap:wrap;gap:calc(var(--su)*.1);margin-right:calc(var(--su)*.15)}
+.th-also small{color:#fff;font:700 calc(var(--su)*.3)/1 var(--font-ui)}
+.jp-foot .th-also-b{background:var(--tc);color:#fff;font-size:calc(var(--su)*.3)}
+.th-also-b.on{opacity:.45}
+/* map: star squares, row clue, each team's grade */
+.th-stars{position:absolute;left:0;right:0;bottom:.12em;display:flex;justify-content:center;gap:.04em;font-size:calc(min(var(--su)*.42,var(--cw,99px)*.2));pointer-events:none}
+.th-stars{left:50%;right:auto;transform:translateX(-50%);background:rgba(27,42,78,.82);border-radius:99px;padding:.12em .28em}
+.th-rowhead div.hint{background:#ffd23f;border-radius:calc(var(--su)*.15);box-shadow:0 0 0 calc(var(--su)*.05) #f59e0b;animation:th-flash 1.2s ease 2}
+.th-lvl{flex:none;border:0;background:#fff;color:var(--tc);border-radius:99px;padding:.08em .5em;margin:0 .3em;font:400 .62em/1.2 var(--font-title);box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}
+.th-lvl:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* printed number cards: one set of 1–4 per A4 page, in the team's colour */
+#print-root .ek-pcards{display:none}
+@media print{
+  #print-root .ek-pcards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;height:262mm;box-sizing:border-box}
+  .ek-pcard{border:5mm solid var(--tc);border-radius:8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ek-pcard b{font:400 95mm/1 var(--font-title);color:var(--tc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ek-pcard small{font:700 14pt/1 var(--font-ui);color:var(--tc)}
+}
