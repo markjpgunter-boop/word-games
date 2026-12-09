@@ -119,6 +119,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/bingo.css` | Bingo (caller screen, card check, printed cards in @media print) |
 | `css/snow-dig.css` | Snow dig |
 | `css/team-letters.css` | Team letters (balloons, word slots; keys reuse `.hc-key`) |
+| `css/hoops.css` | Shot choice court + Hoops |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -192,6 +193,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/bingo.js` | Bingo (no teams; print the cards from the hub: 3×3 or 4×4, pictures / words / both / blank, 8–24 cards, numbered, made from a saved seed in O.game.bingo; the TV calls one word at a time with a called strip; Bingo! asks the card number and shows that card with called squares marked and any line in orange; calling Picture + word / Picture / Listen only) |
 | `js/games/snow-dig.js` | Snow dig (teams are winter animals in the corners of a snowy field; say the word → tap the die → pick one of 8 arrows → walk and clear the snow: presents +1, gold presents +3, holes end the turn, golden hat = an extra roll next turn; trees stop you (roll again), ice blocks bounce you, chimneys move you to another chimney; options Turns, Field Small/Medium/Large, Question, and each extra On/Off; Gemini pictures in `pics/snow-dig/` = `SD_ART`) |
 | `js/games/team-letters.js` | Team letters (team hangman: teams take turns to choose letters on a 3-row keyboard; 1 point per letter found; a wrong letter pops one of the team's SVG balloons in its colour; no balloons = out for that word; Guess = say the word, Right gives the hidden letters + 2; Hint shows the picture, Hear it says the word; options Words 3/5/8, Balloons 3/5/8/No limit, Picture Hint button / Show it / Off, Right letter Next team / Go again) |
+| `js/games/shot-choice.js` | `ShotChoice.court(box, {sfx, odds})` → `{el, choose(colour) → Promise<{pts, pick, made}>, destroy()}`: a basketball court (Gemini `SHOT_ART`, `pics/hoops/`) where the team picks 1/2/3 points (8/5/3 in 10 go in) and shoots. A ready-made "game part" for any game after a right answer (planned for the GrapeSEED grammar games). `RIM` = the rim's centre in % of the court (matches hoop.webp at right 4%, top 18%, height 70%) |
+| `js/games/hoops.js` | Hoops (teams; say the word → Shot choice; options Shots 3/5/8 each, Question, Show the chances) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |

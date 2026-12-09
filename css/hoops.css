@@ -1,0 +1,18 @@
+/* Shot choice court (js/games/shot-choice.js) and Hoops (js/games/hoops.js) */
+.sh-court{position:relative;flex:none;width:100%;aspect-ratio:16/9;background:#bfe3f7 center/cover no-repeat;border-radius:var(--r,12px);overflow:hidden;container-type:size}
+.sh-hoop{position:absolute;right:4%;top:18%;height:70%;pointer-events:none}
+.sh-ball{position:absolute;width:6.5%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;pointer-events:none;transition:opacity .2s}
+.sh-spot{position:absolute;top:80%;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(255,255,255,.9);color:#fff;display:flex;align-items:center;justify-content:center;font:400 6cqh/1 var(--font-title);opacity:0;transition:opacity .2s}
+.sh-spot.on{opacity:1;background:var(--tc)}
+.sh-picks{position:absolute;left:0;right:0;top:5%;display:none;justify-content:center;gap:2.5%;z-index:4}
+.sh-picks.on{display:flex}
+.sh-pick{width:24%;padding:1.6cqh 1cqw;background:#fff;border:3px solid var(--ink);border-radius:var(--r,12px);box-shadow:0 var(--press,4px) 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;gap:1.4cqh;cursor:pointer;color:var(--ink)}
+.sh-pick:active{transform:translateY(3px);box-shadow:none}
+.sh-pick b{font:400 6cqh/1 var(--font-title)}
+.sh-dots{display:flex;gap:4%;width:90%;justify-content:center}
+.sh-dots i{width:8%;aspect-ratio:1;border-radius:50%;background:#dcdcdc}
+.sh-dots i.on{background:var(--tc)}
+.sh-pop{position:absolute;left:68%;top:12%;transform:translate(-50%,-50%);font:400 12cqh/1 var(--font-title);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke;opacity:0;z-index:5;pointer-events:none}
+.sh-pop.in{color:#ffd23f;animation:shPop 1.4s ease-out forwards}
+.sh-pop.miss{animation:shPop 1.4s ease-out forwards}
+@keyframes shPop{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
