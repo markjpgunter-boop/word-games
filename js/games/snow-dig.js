@@ -19,6 +19,7 @@ Games.register((() => {
   const ANIMALS = ['penguin', 'bear', 'fox', 'rabbit'];
   const DIRS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
   const ROT = [-135, -90, -45, 0, 45, 90, 135, 180];
+  const WORDS = ['up and left', 'up', 'up and right', 'right', 'down and right', 'down', 'down and left', 'left'];
   const SIZES = { s: [8, 5], m: [10, 6], l: [12, 7] };
   const on = k => c.g[k] !== 'off';
   const cell = (x, y) => st.cells[y * st.cols + x];
@@ -48,8 +49,12 @@ Games.register((() => {
     st.tokens = st.pos.map((_, i) => h('div', { class: 'sd-tok', style: '--tc:' + T.cols[i] },
       h('img', { src: SD_ART[ANIMALS[i]], alt: '', draggable: 'false' }), h('img', { class: 'sd-hat', src: SD_ART.hat, alt: '', draggable: 'false' })));
     st.arrows = DIRS.map((d, k) => {
-      const b = h('button', { class: 'sd-arrow', style: '--r:' + ROT[k] + 'deg', 'aria-label': 'Go', onclick: () => go(k) });
+      const b = h('button', { class: 'sd-arrow', style: '--r:' + ROT[k] + 'deg', 'aria-label': 'Go ' + WORDS[k], onclick: () => go(k) });
       b.innerHTML = '<svg viewBox="0 0 100 100"><path d="M18 42h40V22l30 28-30 28V58H18z"/></svg>';
+      if (c.g.dirs === 'words') {   // the label sits outside the arrow, on the far side from the animal
+        const [dx, dy] = d;
+        b.append(h('span', { class: 'sd-dw', style: 'left:calc(50% + ' + dx * 55 + '%);top:calc(50% + ' + dy * 55 + '%);transform:translate(calc(-50% + ' + dx * 50 + '%),calc(-50% + ' + dy * 50 + '%))' }, WORDS[k].replace(' and ', '\nand ')));
+      }
       return b;
     });
     st.board.append(...st.tokens, ...st.arrows);
@@ -122,6 +127,7 @@ Games.register((() => {
   function go(k) {
     if (!st.arrows[k].classList.contains('on')) return;
     hideArrows(); c.sfx('select');
+    if (c.g.dirs === 'words') { st.msg.replaceChildren(chip(st.team), 'Go ' + WORDS[k] + '!'); }
     st.dir = DIRS[k]; step();
   }
   function step() {
@@ -245,7 +251,8 @@ Games.register((() => {
       { key: 'trees', label: 'Trees', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
       { key: 'ice', label: 'Ice blocks', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
       { key: 'chimneys', label: 'Chimneys', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
-      { key: 'hat', label: 'Golden hat', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
+      { key: 'hat', label: 'Golden hat', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
+      { key: 'dirs', label: 'Arrows', choices: [['plain', 'Arrows only'], ['words', 'Arrows + direction words']], def: 'plain' }
     ],
     init(ctx) {
       c = ctx; T = c.teams(0);
