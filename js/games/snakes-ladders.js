@@ -6,6 +6,8 @@
    (Roll again, Jump 3, Snake shield); when the last one is taken they all come back.
    Turn: tap the die → a picture → the team says the word → Right = roll and move,
    Wrong = stay. Game length = turns per team; most points (finishes) wins. */
+/* Gemini animal tokens (9 Dec 2026), one per team, standing on a disc in the team colour */
+const SL_TOKENS = ['pics/snakes/lion.webp', 'pics/snakes/frog.webp', 'pics/snakes/monkey.webp', 'pics/snakes/pig.webp'];
 Games.register((() => {
   let c = null, st = null, T = null;
   const COLS = 6;
@@ -205,7 +207,7 @@ Games.register((() => {
       st.msg = h('div', { class: 'mm-msg sl-msg' });
       st.grid = h('div', { class: 'sl-grid' });
       st.svg = svgEl('svg', { class: 'sl-svg', preserveAspectRatio: 'none' });
-      st.tokens = T.cols.map(col => h('div', { class: 'sl-tok', style: '--tc:' + col }));
+      st.tokens = T.cols.map((col, i) => h('div', { class: 'sl-tok', style: '--tc:' + col }, h('img', { src: SL_TOKENS[i % SL_TOKENS.length], alt: '', draggable: 'false' })));
       st.board = h('div', { class: 'sl-board' }, st.grid, st.svg, st.tokens);
       st.pips = h('div', { class: 'sl-pips' });
       st.die = h('button', { class: 'sl-die', 'aria-label': 'Roll', onclick: tapDie }, st.pips);
