@@ -123,6 +123,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/boxes.css` | Boxes (dots and boxes) |
 | `css/marble-race.css` | Marble race |
 | `css/claw-machine.css` | Claw machine |
+| `css/lava-tower.css` | Lava tower |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 
 ### Scripts (`js/`, in load order)
@@ -201,6 +202,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/boxes.js` | Boxes, id `dotboxes` (`boxes` is Open the box): dots and boxes in SVG; say the word → draw a line; closing a box wins it (+1, Gemini star boxes +2) and you draw again; ends when every line is drawn or Finish; options Board 3×3/4×3/5×4, Lines per right answer 1/2, Star boxes, Question; `teamTricks: false` |
 | `js/games/marble-race.js` | Marble race (teams; part 1: right answer = a marble, every team gets at least one; part 2: Race! — all marbles roll down a canvas zig-zag run (4 ramps, pegs in the drops, marble–marble bumps, a push for stuck marbles, lost marbles go back to the start); 1st/2nd/3rd home +5/+3/+1 on top of the marble count; options Questions 3/5/8 each, Question; `teamTricks: false`) |
 | `js/games/claw-machine.js` | Claw machine, id `claw` (teams; up to 11 of the set's pictures are prizes in a Gemini claw machine `CW_ART`, `pics/claw/`; the claw swings, Drop! → it grabs the prize below (it can slip), carries it to the chute, the team says the word: Right = keep it +1, Wrong = it goes back; options Turns, Claw speed, Grip; positions in % of the machine: `RAIL`, `CHUTE_X`, `SLOTS`) |
+| `js/games/lava-tower.js` | Lava tower, id `lava` (whole class, no teams: every right answer adds a block with that picture; after every question the lava rises 0.55/0.75/0.9 of a block; keep Bouncy (Magic eyes art) above it to the last question; lost = Bouncy floats on the lava, Try again; Gemini valley `LV_ART`, `pics/lava/`; options Questions 10/15/20, Lava Slow/Normal/Fast, Question) |
 | `js/games/story-dice.js` | Story dice (1–6 CSS 3D picture dice; tap one to re-roll it; hub extras: dice 2, 4, 6 from another set, sentence frame like "Can a [1] [2]?" shown and said by the Sentence button; settings in `O.game.storydice.set2` / `.frame`) |
 | `js/games/secret-guess.js` | Secret guess (U8 silhouette, `gsFrom: 8`; shadows by `sgShadow`) + The owl (U4: Chant mode from the GS TM script with silly-colour rounds; Guessing mode with a blurred view and colour clue `OWL_COLOUR`). Option Answers: the other team answers after a ✓/✗ (`sgSign`). `sgCutout(src, size)` lives here; loads after chunk-kit.js |
 | `js/games/magic-eyes.js` | Magic eyes (any set with pictures; Bouncy = `ME_ART` pics/bouncy/; beat made in Web Audio; voice me-magic-eyes; option Chant = "I see a …!" frame) |
