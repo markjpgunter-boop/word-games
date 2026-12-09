@@ -62,7 +62,7 @@ const Runner = (() => {
     $('#g-sound').replaceChildren(art(O.sound ? 'sound' : 'mute', 'gb-i'));
     const sw = $('#g-switch'); sw.innerHTML = ''; { const m = $('#gsw-menu'); if (m) m.remove(); }
     // one "Games" button opens a menu of every game (grouped like the hub) to switch with the same words
-    sw.append(h('button', { class: 'gbtn gsw-btn', 'aria-label': 'Switch game', onclick: () => {
+    if (!set.eiken) sw.append(h('button', { class: 'gbtn gsw-btn', 'aria-label': 'Switch game', onclick: () => {
       const old = $('#gsw-menu'); if (old) return old.remove();
       const menu = h('div', { id: 'gsw-menu', class: 'gsw-menu', onpointerdown: e => { if (e.target === menu) menu.remove(); } }, h('div', { class: 'gsw-box' },
         h('div', { class: 'gsw-h' }, h('b', null, 'Switch game'), h('small', null, 'same words'), h('button', { class: 'btn sm', onclick: () => menu.remove() }, '✕')),

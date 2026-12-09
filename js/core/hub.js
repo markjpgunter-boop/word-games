@@ -36,7 +36,7 @@ const HUB_GROUPS = [
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
 /* Games kept in the code but left off the menu (Mark, 9 Dec 2026: Lucky dip, Robot run, Snow dig). Remove an id to bring a game back. */
-const HUB_HIDDEN = new Set(['dip', 'robotrun', 'snowdig']);
+const HUB_HIDDEN = new Set(['dip', 'robotrun', 'snowdig', 'eikenhunt']);   // eikenhunt: only in the Eiken section
 /* Games shown big at the top of the menu until the iPad has a play history (then the most-played win). */
 const HUB_FEATURED = ['imagequiz', 'speed', 'balloon', 'anagram'], HUB_FEATURED_N = 4;
 /** A game's own picture, or nothing at all (no emoji stand-ins in the menus). */
@@ -52,6 +52,8 @@ const Hub = {
   render() {
     const set = this.set;
     $('#hub-title').textContent = set.title;
+    $('#hub-hw').hidden = $('#hub-edit').hidden = !!set.eiken;
+    if (set.eiken) return EikenSection.render();
     $('#hub-back').textContent = set.temp ? "← Today's lesson" : '← Word sets';
     if (set.temp) artLabel($('#hub-edit'), 'save', 'Save as set'); else artLabel($('#hub-edit'), 'edit', 'Edit set');
     const games = $('#hub-games'); games.innerHTML = '';
@@ -90,18 +92,22 @@ const Hub = {
   openPanel(g) {
     this.closePanel();
     const set = this.set, why = this.why(g), go = gopt(g);
-    const box = h('div', { class: 'hub-pan' });
+    const box = h('div', { class: 'hub-pan' }), hasMore = (g.options || []).some(d => d.more);
+    let more = false;   // options with more: true wait behind "More options"
+    const same = (a, b) => [].concat(a).map(String).sort().join() === [].concat(b).map(String).sort().join();
     const draw = () => {
       box.innerHTML = '';
+      const changed = (g.options || []).filter(d => d.more && (!d.show || d.show(go)) && !same(go[d.key], d.def)).length;
       box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('span', { class: 'gtile-i' }, gameArt(g.id)), h('h2', null, g.name),
           h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
         h('p', { class: 'hub-pan-b' }, why || g.blurb),
         // an option with show(go) appears only when it applies (e.g. a game's "Layers" only in its Pass the parcel mode); picking redraws
-        (g.options || []).length ? (g.options || []).filter(d => !d.show || d.show(go)).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => {
+        (g.options || []).length ? (g.options || []).filter(d => (more || !d.more) && (!d.show || d.show(go))).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => {
           (O.game[g.id] = O.game[g.id] || {})[d.key] = v; saveOpts(); go[d.key] = v;
           if (g.options.some(x => x.show)) { const top = box.scrollTop; draw(); box.scrollTop = top; }
         })) : h('p', { class: 'hint' }, 'This game has no extra options.'),
-        g.hubExtra && g.hubExtra(set, draw),
+        g.hubExtra && g.hubExtra(set, draw, more),
+        hasMore && h('p', { class: 'hub-more' }, h('button', { class: 'btn link', onclick: () => { more = !more; const top = box.scrollTop; draw(); box.scrollTop = top; } }, more ? 'Fewer options' : 'More options' + (changed ? ' (' + changed + ' changed)' : ''))),
         h('div', { class: 'hub-pan-btns' },
           g.print && h('button', { class: 'btn', disabled: !!why, onclick: () => { this.closePanel(); Print.open(g, set); } }, art('print', 'bi'), g.printLabel || 'Print worksheet'),
           h('button', { class: 'btn primary big', disabled: !!why, onclick: () => { this.closePanel(); Runner.start(g.id, set); } }, 'Play'))));

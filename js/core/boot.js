@@ -60,6 +60,7 @@ const ClassSets = {
   $('#hub-settings').onclick = () => Hub.openSettings();
   $('#hub-hw').onclick = () => Hub.set && HW.open(Hub.set);
   $('#hub-edit').onclick = () => Hub.set.temp ? Lesson.save(Hub.set) : Editor.open(Hub.set, 'hub');
+  $('#btn-eiken').onclick = e => { e.preventDefault(); EikenSection.show(); };
   // today's lesson
   $('#btn-lesson').onclick = () => Lesson.show();
   // picture icons on the main buttons
@@ -118,6 +119,7 @@ const ClassSets = {
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
   Library.show();
+  if (location.hash === '#eiken') { EikenSection.show(); history.replaceState(null, '', location.pathname + location.search); }   // back from the Eiken Quiz page
   ClassSets.sync();
 })();
 

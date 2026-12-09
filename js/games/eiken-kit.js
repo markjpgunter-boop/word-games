@@ -71,7 +71,7 @@ const EikenKit = (() => {
     let fresh = pool.filter(i => !used[i.id]);
     if (!fresh.length) fresh = all.filter(i => !used[i.id]);
     if (!fresh.length) { all.forEach(i => { delete used[i.id]; }); fresh = pool; }
-    if (t === 'gap') {   // now and then, a question whose answer is one of this set's words
+    if (t === 'gap' && !q.c.set.eiken) {   // now and then, a question whose answer is one of this set's words
       const words = new Set(q.c.pool.map(it => norm(it.word).toLowerCase()));
       const m = fresh.filter(i => words.has(String(rightOf(i)).toLowerCase()));
       if (m.length && Math.random() < 0.7) fresh = m;

@@ -77,7 +77,9 @@ const TH_SONG = ['We', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas,', 'we'
   'we', 'wish', 'you', 'a', 'mer-', 'ry', 'Christ-', 'mas', 'and', 'a', 'hap-', 'py', 'new', 'year!'];   // "-": the word goes on
 const TH_SONG_LINES = [[0, 8], [8, 16], [16, 24], [24, 30]];   // syllable ranges for the four lines on screen
 
-Games.register((() => {
+/* Two games share this engine (Mark, 10 Dec 2026: Eiken completely separate, so Treasure hunt's options stay simple):
+   'treasure' = the word-set game in every set's menu; 'eikenhunt' = the Eiken treasure hunt, only in the Eiken section (js/core/eiken-section.js). */
+const makeTreasureHunt = EK => {
   let c = null, st = null, T = null;
   const COLS = 'ABCDEFG', NAMES = ['⭐ Stars', '🌙 Moon', '☀️ Sun', '🌈 Rainbow', '⚡ Flash', '🍀 Clover', '🔥 Fire'];
   const cfg = () => (O.game.treasure = O.game.treasure || {});
@@ -90,7 +92,7 @@ Games.register((() => {
   /** Eiken grade (5, 4 or 3) for a team, or for the whole class (team -1). */
   const levels = () => { const l = cfg().levels; return Array.isArray(l) ? l : []; };
   function levelOf(team) {
-    if (team < 0 || !T) return +(c && c.g.level) || 5;
+    if (!EK || team < 0 || !T) return +(c && c.g.level) || 5;
     const v = +levels()[team]; return [5, 4, 3].includes(v) ? v : (+(c && c.g.level) || 5);
   }
   function setLevel(team, v) { const l = levels().slice(); while (l.length < 4) l.push(+(c && c.g.level) || 5); l[team] = v; cfg().levels = l; saveOpts(); }
@@ -102,11 +104,10 @@ Games.register((() => {
     const l = (cfg().songs || []).map(s => ({ n: norm(s.n) || 'Song', id: ytId(s.u) })).filter(s => s.id);
     return cfg().songXmas === false ? l : l.concat([{ n: 'We Wish You a Merry Christmas', xmas: true }]);
   };
-  const eikenOn = g => g.eiken === 'mix' || g.eiken === 'only';
-  const listenOn = g => eikenOn(g) && g.listen !== 'off';
-  /** The Eiken question types that can come up: reading types, listening types (Phase 4), or both. */
-  const eikenKinds = g => [...(g.listen === 'only' ? [] : [].concat(g.ekinds)), ...(g.listen === 'off' ? [] : [].concat(g.lkinds))];
-
+  const eikenOn = () => EK;
+  /** The Eiken question types that are ticked (reading and listening together). */
+  const eikenKinds = g => [].concat(g.ekinds || []);
+  const listenOn = g => EK && eikenKinds(g).some(k => ['reply', 'over', 'pic'].includes(k));
   const gamesOn = g => ['few', 'some', 'lots'].includes(g.gsq), breaksOn = g => +g.brk > 0;
 
   /** Question type for one square: a random one of the ticked types that suits this word.
@@ -161,7 +162,7 @@ Games.register((() => {
   }
   /** Each team's Eiken grade (also changeable in the game by tapping it on the scoreboard). */
   async function gradesDialog() {
-    const n = clamp(+O.teamCount || 2, 2, 4), def = +(gopt(Games.get('treasure')).level) || 5, cur = levels();
+    const n = clamp(+O.teamCount || 2, 2, 4), def = +(gopt(Games.get('eikenhunt')).level) || 5, cur = levels();
     const rows = Array.from({ length: n }, (_, i) => {
       const sel = h('select', { class: 'sel' }, [5, 4, 3].map(v => h('option', { value: v }, v + '級')));
       sel.value = String([5, 4, 3].includes(+cur[i]) ? +cur[i] : def);
@@ -1007,54 +1008,76 @@ Games.register((() => {
   }
 
   return {
-    id: 'treasure', teamTricks: false, name: 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
-    blurb: 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm) comes closer!',
-    options: [
-      { key: 'map', label: 'Map', choices: [['island', '🏝️ Pirate island'], ['snow', '❄️ Snowy village']], def: 'island' },
-      { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
-      { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' },
-      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word (Eiken style)'], ['sbridge', 'Rope bridge (Eiken style)']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
-      { key: 'eiken', label: 'Eiken questions (grades 5, 4, 3)', choices: [['off', 'Off'], ['mix', 'Mix with the words'], ['only', 'Eiken only']], def: 'off' },
-      { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)']], def: ['gap', 'talk', 'order', 'read'], show: g => eikenOn(g) },
-      { key: 'listen', label: 'Eiken listening (5級; 4級 and 3級 teams get their other types)', choices: [['off', 'Off'], ['mix', 'Mix with the other types'], ['only', 'Listening only']], def: 'mix', show: g => eikenOn(g) },
-      { key: 'lkinds', label: 'Listening types', multi: true, choices: [['reply', 'Parrot talk'], ['over', 'Overheard'], ['pic', 'Which picture?']], def: ['reply', 'over', 'pic'], show: g => listenOn(g) },
-      { key: 'lwords', label: 'Listening: show the words', choices: [['after', 'After the answer (like the test)'], ['while', 'While listening (easier)']], def: 'after', show: g => listenOn(g) },
-      { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenOn(g) && eikenKinds(g).includes('read') },
-      { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) || breaksOn(g) },
-      { key: 'think', label: 'Thinking time, then "3, 2, 1, show!" (Eiken questions)', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => eikenOn(g) || [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') },
-      { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
-      { key: 'gsq', label: 'Game squares (60-second games)', choices: [['off', 'Off'], ['few', 'A few (1 in 10)'], ['some', 'Some (1 in 6)'], ['lots', 'Lots (1 in 4)']], def: 'off' },
-      { key: 'gkinds', label: 'Games', multi: true, choices: [['gflash', 'Quick flash'], ['gshadow', 'Shadow match'], ['gmiss', 'What’s missing'], ['gpairs', 'Memory pairs'], ['gpen', 'Penalty shootout'], ['gcroc', 'Hungry Crocodile']], def: ['gflash', 'gshadow', 'gmiss', 'gpairs', 'gpen', 'gcroc'], show: g => gamesOn(g) },
-      { key: 'brk', label: 'Breaks', choices: [['off', 'Off'], ['5', 'Every 5 squares'], ['8', 'Every 8'], ['12', 'Every 12']], def: 'off' },
-      { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g) },
-      { key: 'gwords', label: 'Words for games and breaks', choices: [['set', 'This set'], ['eiken', 'Eiken words (the team’s grade)']], def: 'set', show: g => eikenOn(g) && (gamesOn(g) || breaksOn(g)) },
-      { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3' },
-      { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3' },
-      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10' },
-      { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
-      { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
-      { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off' },
-      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
-      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
-      { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
-      { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid' },
+    id: EK ? 'eikenhunt' : 'treasure', teamTricks: false, name: EK ? 'Eiken treasure hunt' : 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
+    blurb: EK ? 'The treasure map with Eiken questions: reading, word order and listening. Each team can play at its own grade.' : 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm) comes closer!',
+    // more: true = under "More options" in the panel, so the first view stays short
+    options: EK ? [
+      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village']], def: 'island' },
+      { key: 'level', label: 'Grade', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5' },
       { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
-      { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small' },
-      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest' }
+      { key: 'ekinds', label: 'Questions', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)'], ['reply', 'Parrot talk (5級)'], ['over', 'Overheard (5級)'], ['pic', 'Which picture? (5級)']], def: ['gap', 'talk', 'order', 'read', 'reply', 'over', 'pic'] },
+      { key: 'think', label: 'Thinking time, then "3, 2, 1, show!"', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', more: true },
+      { key: 'lwords', label: 'Listening: show the words', choices: [['after', 'After the answer (like the test)'], ['while', 'While listening (easier)']], def: 'after', show: g => listenOn(g), more: true },
+      { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenKinds(g).includes('read'), more: true },
+      { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'm', more: true },
+      { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'gsq', label: 'Game squares (60-second games)', choices: [['off', 'Off'], ['few', 'A few (1 in 10)'], ['some', 'Some (1 in 6)'], ['lots', 'Lots (1 in 4)']], def: 'off', more: true },
+      { key: 'gkinds', label: 'Games', multi: true, choices: [['gflash', 'Quick flash'], ['gshadow', 'Shadow match'], ['gmiss', 'What’s missing'], ['gpairs', 'Memory pairs'], ['gpen', 'Penalty shootout'], ['gcroc', 'Hungry Crocodile']], def: ['gflash', 'gshadow', 'gmiss', 'gpairs', 'gpen', 'gcroc'], show: g => gamesOn(g), more: true },
+      { key: 'brk', label: 'Breaks', choices: [['off', 'Off'], ['5', 'Every 5 squares'], ['8', 'Every 8'], ['12', 'Every 12']], def: 'off', more: true },
+      { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g), more: true },
+      { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3', more: true },
+      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
+      { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off', more: true },
+      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', show: g => g.map === 'snow', more: true },
+      { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid', show: g => breaksOn(g) || g.map === 'snow' && g.karaoke === 'on', more: true },
+      { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small', more: true },
+      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map !== 'snow' && g.picker !== 'off', more: true }
+    ] : [
+      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village']], def: 'island' },
+      { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
+      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
+      { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word'], ['sbridge', 'Rope bridge']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
+      { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto', more: true },
+      { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3', show: g => [].concat(g.kinds).includes('order'), more: true },
+      { key: 'think', label: 'Thinking time, then "3, 2, 1, show!"', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge'), more: true },
+      { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'gsq', label: 'Game squares (60-second games)', choices: [['off', 'Off'], ['few', 'A few (1 in 10)'], ['some', 'Some (1 in 6)'], ['lots', 'Lots (1 in 4)']], def: 'off', more: true },
+      { key: 'gkinds', label: 'Games', multi: true, choices: [['gflash', 'Quick flash'], ['gshadow', 'Shadow match'], ['gmiss', 'What’s missing'], ['gpairs', 'Memory pairs'], ['gpen', 'Penalty shootout'], ['gcroc', 'Hungry Crocodile']], def: ['gflash', 'gshadow', 'gmiss', 'gpairs', 'gpen', 'gcroc'], show: g => gamesOn(g), more: true },
+      { key: 'brk', label: 'Breaks', choices: [['off', 'Off'], ['5', 'Every 5 squares'], ['8', 'Every 8'], ['12', 'Every 12']], def: 'off', more: true },
+      { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g), more: true },
+      { key: 'level', label: 'Breaks: how hard', choices: [['5', 'Easy'], ['4', 'Medium'], ['3', 'Hard']], def: '5', show: g => breaksOn(g), more: true },
+      { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3', more: true },
+      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
+      { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
+      { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off', more: true },
+      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', show: g => g.map === 'snow', more: true },
+      { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid', show: g => breaksOn(g) || g.map === 'snow' && g.karaoke === 'on', more: true },
+      { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small', more: true },
+      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map !== 'snow' && g.picker !== 'off', more: true }
     ],
-    hubExtra(set, rerender) {
-      const n = chosenSets().length, v = (ytId(link('w')) ? 1 : 0) + (ytId(link('k')) ? 1 : 0);
-      return h('span', { class: 'th-extra' },
-        h('button', { class: 'btn sm', onclick: async () => { await pickSets(); rerender(); } }, '📚 Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: async () => { await pickSongs(); rerender(); } }, 'Karaoke songs (' + songs().length + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'),
-        ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printCards() }, 'Print number cards 1–4'),
-        (eikenOn(gopt(this)) || breaksOn(gopt(this))) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team')],
-        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printReading() }, 'Print Eiken reading')]);
+    hubExtra(set, rerender, more) {
+      const g = gopt(this), n = chosenSets().length, v = (ytId(link('w')) ? 1 : 0) + (ytId(link('k')) ? 1 : 0);
+      const b = (label, fn) => h('button', { class: 'btn sm', onclick: async () => { await fn(); rerender(); } }, label);
+      const list = [
+        EK && g.teams === 'on' && b('Grade for each team', gradesDialog),
+        EK && b('Print number cards 1–4', EikenKit.printCards), EK && b('Print Eiken reading', EikenKit.printReading),
+        !EK && (more || g.cats === 'sets') && b('Choose column sets (' + (n ? n + ' chosen' : 'none yet') + ')', pickSets),
+        more && b('YouTube videos (' + (v ? v + ' set' : 'none yet') + ')', pickLinks),
+        more && b('Karaoke songs (' + songs().length + ')', pickSongs),
+        more && b('Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')', NamePicker.edit.bind(NamePicker)),
+        !EK && more && [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') && b('Print number cards 1–4', EikenKit.printCards)].filter(Boolean);
+      return list.length ? h('span', { class: 'th-extra' }, list.flatMap(x => [x, ' '])) : null;
     },
     init(ctx) {
-      c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
+      c = ctx; c.g.eiken = EK ? 'only' : 'off'; c.g.gwords = EK ? 'eiken' : 'set'; if (EK) c.g.cats = 'auto';
+      T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
       if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 7 column sets first. Using this set for now.');
       const mapKey = c.g.map === 'snow' && typeof TH_SNOW !== 'undefined' ? 'snow' : 'island', map0 = TH_MAPS[mapKey];
       const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
@@ -1098,7 +1121,7 @@ Games.register((() => {
       st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
-      if (T && (eikenOn(c.g) || breaksOn(c.g))) levelBadges();
+      if (T && EK) levelBadges();
       paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
       if (snow()) preloadVoices();
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
@@ -1106,4 +1129,6 @@ Games.register((() => {
     start() {},
     destroy() { if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); ChunkVoice.stop(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
   };
-})());
+};
+Games.register(makeTreasureHunt(false));
+Games.register(makeTreasureHunt(true));

@@ -9,7 +9,7 @@ const End = {
     return [h('div', { class: 'end-btns' },
       h('button', { class: 'btn big primary', onclick: () => Runner.start(run.game.id, run.set) }, 'Again'),
       h('button', { class: 'btn big', onclick: () => Hub.show(run.set) }, 'All games')),
-    h('div', { class: 'end-more' }, Games.list.filter(g => g !== run.game).map(g =>
+    h('div', { class: 'end-more' }, (run.set.eiken ? [] : Games.list).filter(g => g !== run.game && !HUB_HIDDEN.has(g.id)).map(g =>
       h('button', { class: 'btn', onclick: () => Runner.start(g.id, run.set) }, g.name)))];
   },
   back() { if (HW.active) return null; return h('div', { class: 'end-btns' }, h('button', { class: 'btn', onclick: () => Library.show() }, '← Word sets')); },
