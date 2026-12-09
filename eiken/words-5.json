@@ -1,0 +1,27 @@
+{"grade": 5, "version": "2026-12-10a", "count": 422,
+ "note": "Claude's own list of words new at Eiken Grade 5, for Mark to check. Not an official Eiken list (none exists); built from the level and topics of Mark's papers (2025-R3, 2026-R1, 2026-R2). Grade 4 assumes the Grade 5 words, Grade 3 assumes 5 and 4. American spelling, like the papers.",
+ "topics": [
+  {"name": "Numbers", "words": ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "first", "second", "third"]},
+  {"name": "Colors", "words": ["red", "blue", "yellow", "green", "black", "white", "pink", "orange", "purple", "brown", "gray", "color"]},
+  {"name": "Family and people", "words": ["family", "father", "mother", "dad", "mom", "brother", "sister", "grandfather", "grandmother", "grandpa", "grandma", "baby", "boy", "girl", "man", "woman", "friend", "teacher", "student", "people", "uncle", "aunt", "son", "daughter", "child", "children", "kid"]},
+  {"name": "Body", "words": ["head", "face", "eye", "ear", "nose", "mouth", "hair", "hand", "arm", "leg", "foot", "feet"]},
+  {"name": "Animals", "words": ["dog", "cat", "bird", "fish", "rabbit", "horse", "cow", "pig", "lion", "tiger", "elephant", "monkey", "bear", "panda", "koala", "zebra", "giraffe", "animal"]},
+  {"name": "Food and drink", "words": ["ice cream", "food", "breakfast", "lunch", "dinner", "bread", "rice", "egg", "milk", "juice", "water", "tea", "coffee", "cake", "cookie", "candy", "pizza", "sandwich", "hamburger", "curry", "soup", "salad", "chocolate"]},
+  {"name": "Fruit and vegetables", "words": ["apple", "banana", "lemon", "grape", "strawberry", "melon", "peach", "cherry", "tomato", "potato", "carrot", "onion", "fruit", "vegetable"]},
+  {"name": "School", "words": ["school", "class", "classroom", "desk", "chair", "book", "notebook", "pencil", "pen", "eraser", "ruler", "bag", "homework", "test", "English", "Japanese", "math", "science", "music", "art", "P.E.", "subject", "library"]},
+  {"name": "Sports", "words": ["sport", "soccer", "baseball", "basketball", "tennis", "volleyball", "badminton", "swimming", "skiing", "team", "game", "ball", "player"]},
+  {"name": "Music and instruments", "words": ["song", "piano", "guitar", "violin", "drum", "recorder"]},
+  {"name": "Days, months and seasons", "words": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "spring", "summer", "fall", "autumn", "winter", "day", "week", "month", "year", "weekend"]},
+  {"name": "Time", "words": ["time", "morning", "afternoon", "evening", "night", "today", "tomorrow", "o'clock", "now", "hour", "minute"]},
+  {"name": "Weather", "words": ["weather", "sunny", "cloudy", "rainy", "snowy", "hot", "cold", "warm", "cool", "rain", "snow"]},
+  {"name": "Home", "words": ["house", "home", "room", "kitchen", "bedroom", "bathroom", "door", "window", "table", "bed", "TV", "phone", "computer", "clock", "camera", "cup", "box", "toy", "money", "name", "thing", "place", "story", "pet"]},
+  {"name": "Clothes", "words": ["shirt", "T-shirt", "sweater", "jacket", "coat", "hat", "cap", "shoes"]},
+  {"name": "Places", "words": ["post office", "park", "zoo", "station", "store", "shop", "restaurant", "hospital", "bank", "supermarket", "pool", "beach", "mountain", "river", "city", "town", "country"]},
+  {"name": "Transport", "words": ["car", "bus", "train", "bike", "plane", "boat"]},
+  {"name": "Jobs", "words": ["police officer", "doctor", "nurse", "cook"]},
+  {"name": "Verbs", "words": ["be", "have", "do", "go", "come", "get", "make", "take", "see", "look", "watch", "play", "like", "love", "want", "need", "eat", "drink", "run", "walk", "swim", "jump", "sing", "dance", "read", "write", "draw", "study", "learn", "speak", "talk", "say", "tell", "know", "think", "open", "close", "help", "use", "live", "sleep", "wash", "clean", "buy", "sell", "give", "stand", "sit", "wait", "start", "stop", "listen", "work", "wake"]},
+  {"name": "Describing words", "words": ["big", "small", "long", "short", "tall", "new", "old", "young", "good", "bad", "happy", "sad", "hungry", "tired", "busy", "fine", "nice", "beautiful", "cute", "fast", "slow", "easy", "hard", "difficult", "favorite", "many", "much", "little", "fun", "sure", "ready"]},
+  {"name": "Question words", "words": ["what", "who", "where", "when", "why", "how", "which", "whose"]},
+  {"name": "Little words", "words": ["in", "on", "under", "by", "near", "at", "from", "to", "with", "for", "and", "but", "or", "because", "about", "very", "too", "also", "often", "always", "usually", "sometimes", "every", "here", "there", "this", "that", "these", "those", "please", "sorry", "thank", "thanks", "welcome", "goodbye", "yes", "no", "well", "back", "away"]}
+ ]
+}

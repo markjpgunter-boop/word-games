@@ -295,7 +295,7 @@ Games.register((() => {
     const team = T ? T.turn : -1;
     const q = {
       c, x, it, w: c.word(it), pool: x.cat.pool.length > 3 ? x.cat.pool : c.pool, body, answer, task: '', opts: [], extra: [], revealed: false,
-      team, level: levelOf(team), stars: st.stars[x.id] || 0, mem: st.mem, eiken: false,
+      team, level: levelOf(team), stars: st.stars[x.id] || 0, mem: st.mem, eiken: false, mapClue, mapHint: null,
       live: () => !!st && st.open === x,
       timer(fn, ms) { if (st.qT) clearTimeout(st.qT); st.qT = fn ? c.later(fn, ms) : 0; },
       setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
@@ -315,6 +315,19 @@ Games.register((() => {
     };
     q.done = text => { if (text != null) answer.textContent = text; q.revealed = true; if (q.showBtn) q.showBtn.remove(); if (q.eiken && T) alsoRight(q); };
     return q;
+  }
+  /** For a clue hidden in an Eiken reading text (Phase 2, Dec 2026): a treasure still hidden, its column and row,
+      and the landmark nearest it. The challenge sets q.mapHint; it lights up when the answer is right. */
+  function mapClue() {
+    const t = shuffle(left())[0]; if (!t) return null;
+    const [ci, ri] = st.pos[st.hidden[t.k]], tx = (ci + 0.5) / st.C, ty = (ri + 0.5) / st.R;
+    const lm = M().landmarks.slice().sort((a, b) => Math.hypot(a.x - tx, (a.y - ty) * 0.86) - Math.hypot(b.x - tx, (b.y - ty) * 0.86))[0];
+    return { k: t.k, name: t.name, img: ART(t.k), ci, ri, col: COLS[ci], row: ri + 1, near: lm ? lm.n : '' };
+  }
+  function useHint(hn) {
+    if (hn.ci != null && !st.hintCols.includes(hn.ci)) st.hintCols.push(hn.ci);
+    if (hn.ri != null && !st.hintRows.includes(hn.ri)) st.hintRows.push(hn.ri);
+    st.lastClue = hn.text; toast('Reading clue: ' + hn.text); if (c.canSpeak) Speech.say(hn.text);
   }
   /** Eiken questions with teams: every team shows a number card, so other teams that were right get +1 too. */
   function alsoRight(q) {
@@ -347,7 +360,7 @@ Games.register((() => {
       h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
       h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!'));
     const over = h('div', { class: 'jp-q th-q' + (q.cls ? ' ' + q.cls : '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
-    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) answer_(x, ok); };
+    const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) answer_(x, ok, q.mapHint); };
     st.area.append(over);
     if (q.shown) q.shown();
   }
@@ -373,8 +386,9 @@ Games.register((() => {
     frames.forEach((f, i) => c.later(() => { img.src = TH_SNOW[f] || TH_SNOW.dig1; if (f === 'dig3') c.sfx('place'); }, i * 230));
     c.later(() => { el.remove(); st.busy = false; fn(); }, frames.length * 230 + 250);
   }
-  function answer_(x, ok) {
+  function answer_(x, ok, hint) {
     snap();
+    if (ok && hint) useHint(hint);
     if (ok) dig(x, () => afterDig(x));
     else {
       st.tide += (st.stars[x.id] || 0) >= 3 ? 2 : 1; c.sfx('wrong'); paint();
@@ -388,7 +402,7 @@ Games.register((() => {
     const t = left().find(t => st.hidden[t.k] === x.id), sp = st.special[x.id], ns = st.stars[x.id] || 0;
     if (t) {
       st.found[t.k] = x.id; c.sfx('win'); if (T) T.add(T.turn, 5 + ns);
-      st.lastClue = ''; const bonus = left().length ? starBonus(ns) : ''; paint(); flash(x);
+      st.lastClue = ''; const bonus = ns && left().length ? starBonus(ns) : ''; paint(); flash(x);
       if (T) T.nextTurn();
       if (!left().length) return c.later(win, 700);
       return c.later(() => msg('You found the ' + t.name + '!', ART(t.k), [['Keep digging! ⛏️', 'pri', close]], bonus && [EikenKit.starText(ns), ' ', bonus]), 600);
@@ -917,7 +931,8 @@ Games.register((() => {
       { key: 'cats', label: 'Columns', choices: [['auto', 'Split this set'], ['sets', 'My chosen sets']], def: 'auto' },
       { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word (Eiken style)'], ['sbridge', 'Rope bridge (Eiken style)']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
       { key: 'eiken', label: 'Eiken questions (grades 5, 4, 3)', choices: [['off', 'Off'], ['mix', 'Mix with the words'], ['only', 'Eiken only']], def: 'off' },
-      { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge']], def: ['gap', 'talk', 'order'], show: g => eikenOn(g) },
+      { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)']], def: ['gap', 'talk', 'order', 'read'], show: g => eikenOn(g) },
+      { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenOn(g) && [].concat(g.ekinds).includes('read') },
       { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) },
       { key: 'think', label: 'Thinking time, then "3, 2, 1, show!" (Eiken questions)', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => eikenOn(g) || [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') },
       { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
@@ -942,7 +957,8 @@ Games.register((() => {
         ' ', h('button', { class: 'btn sm', onclick: async () => { await pickLinks(); rerender(); } }, '▶️ YouTube videos (' + (v ? v + ' set' : 'none yet') + ')'),
         ' ', h('button', { class: 'btn sm', onclick: async () => { await NamePicker.edit(); rerender(); } }, 'Names for the name picker (' + (NamePicker.names().length || 'none yet') + ')'),
         ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printCards() }, 'Print number cards 1–4'),
-        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team')]);
+        eikenOn(gopt(this)) && [' ', h('button', { class: 'btn sm', onclick: async () => { await gradesDialog(); rerender(); } }, 'Eiken grade for each team'),
+          ' ', h('button', { class: 'btn sm', onclick: () => EikenKit.printReading() }, 'Print Eiken reading')]);
     },
     init(ctx) {
       c = ctx; T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;

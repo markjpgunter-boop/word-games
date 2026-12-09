@@ -5,6 +5,9 @@
        ekgap   Missing word   (Part 1, gap fill: four stones, the wrong ones crumble)
        ektalk  Talk bubbles   (Part 2, conversation gap: two characters, then the conversation is read out)
        ekorder Rope bridge    (Part 3, word order: build the bridge plank by plank; Eiken question "1st and 3rd?")
+       ekread  Reading        (Grades 4 and 3, Part 4 / Part 3: a notice, emails or a story, then 2–5 questions one at a time;
+                               Phase 2, Dec 2026). The text also holds a clue to the map (column or row of a treasure),
+                               which lights up on the map when the team gets it right.
      Each team has its own grade (5, 4 or 3); the map engine passes it as q.level. Star squares pass q.stars:
      0 = easier items, 1 = medium/hard, 2 = hard, 3 = a question from the next grade up (5 → 4, 4 → 3).
    - From the set's own words (Mark's answer 7b):
@@ -15,6 +18,8 @@
      gap:   text ("A: …\nB: … ( ) …"), o: [4 options, o[a-1] right]
      talk:  lines: [[speaker, text], …] (one text has "( )"), o, a
      order: ja, before, after, c: [pieces in the right order], ask: [1, 3] (Grade 5) or [2, 4] (Grade 4)
+     read:  kind 'notice' | 'email' | 'story'; title + text (notice, story) or mails: [{from, to, date, subject, text}];
+            qs: [{q, o (o[0] right), ev (the words in the text that give the answer)}]
    The banks are fetched when Treasure hunt starts (and once after start-up) and kept in localStorage,
    so they still work if the wifi drops. */
 const EK_ART = {
@@ -37,17 +42,21 @@ const EikenKit = (() => {
     return loading;
   }
   const has = (n, t) => (data[n] || []).some(i => i.t === t);
-  const TYPE = { gap: 'ekgap', talk: 'ektalk', order: 'ekorder' };
+  const TYPE = { gap: 'ekgap', talk: 'ektalk', order: 'ekorder', read: 'ekread' };
 
   /** Choose an Eiken challenge and question for a square (sets q.ek). Returns the challenge id, or null. */
   function typeFor(q, kinds) {
-    const want = [].concat(kinds && kinds.length ? kinds : ['gap', 'talk', 'order']), lv = q.level;
+    const want = [].concat(kinds && kinds.length ? kinds : ['gap', 'talk', 'order', 'read']), lv = q.level;
     let g = q.stars >= 3 && lv > 3 ? lv - 1 : lv;   // three stars: one grade up
     let types = want.filter(t => has(g, t));
     if (!types.length && g !== lv) { g = lv; types = want.filter(t => has(g, t)); }
     if (!types.length) types = ['gap', 'talk', 'order'].filter(t => has(g, t));   // none of the ticked types at this grade
     if (!types.length) return null;
-    const t = types[rnd(types.length)], up = g !== lv;
+    // a reading text takes a few minutes, so it comes up half as often as the other types
+    const wt = t => t === 'read' && types.length > 1 ? 0.5 : 1, sum = types.reduce((n, t) => n + wt(t), 0);
+    let r = Math.random() * sum, t = types[types.length - 1];
+    for (const k of types) { r -= wt(k); if (r < 0) { t = k; break; } }
+    const up = g !== lv;
     const item = pickItem(g, t, q, up);
     if (!item) return null;
     q.ek = { item, level: g, up };
@@ -387,6 +396,173 @@ const EikenKit = (() => {
     }
   });
 
+  /* ----- Reading (Grades 4 and 3; Phase 2, Dec 2026) ----- */
+  const READ_KIND = { notice: 'Notice', email: 'Email', story: 'Story' };
+  /** "Reading 3": the text's number among the grade's reading texts (the same number as on the printed sheets). */
+  const readNo = (g, it) => (data[g] || []).filter(i => i.t === 'read').indexOf(it) + 1;
+  /** One line of a notice or a story: "Date: Sunday" gets a bold label. */
+  function docLine(t) {
+    const m = /^([A-Z][A-Za-z ]{1,16}):\s+(.+)$/.exec(t);
+    return m ? h('p', null, h('b', null, m[1] + ': '), m[2]) : h('p', null, t);
+  }
+  /** The text as it looks in the world: a poster on a board, emails on a screen, a page of a book.
+      clue (optional) = { text, img } is pinned to the poster, written as a P.S., or left as a note in the book. */
+  function docEl(it, clue, label) {
+    const kind = READ_KIND[it.kind] ? it.kind : 'story';
+    const d = h('div', { class: 'ek-doc ' + kind }, label && h('small', { class: 'ek-docno' }, label));
+    const note = cls => !clue ? '' : h('div', { class: cls }, clue.img && h('img', { src: clue.img, alt: '', draggable: 'false' }), h('span', null, clue.text));
+    if (kind === 'email') {
+      (it.mails || []).forEach((m, i, all) => {
+        const lines = String(m.text || '').split('\n');
+        d.append(h('div', { class: 'ek-mail' },
+          h('div', { class: 'ek-mhead' }, [['From', m.from], ['To', m.to], ['Date', m.date], ['Subject', m.subject]].filter(r => r[1]).map(([k, v]) => h('div', null, h('b', null, k + ':'), ' ' + v))),
+          h('div', { class: 'ek-mbody' }, lines.map(l => h('p', null, l)), i === all.length - 1 ? note('ek-ps') : null)));
+      });
+    } else {
+      if (kind === 'notice') d.append(h('i', { class: 'ek-pin' }));
+      if (it.title) d.append(h('h3', null, it.title));
+      String(it.text || '').split(/\n\n+/).forEach(par => d.append(h('div', { class: 'ek-par' }, par.split('\n').map(docLine))));
+      if (clue) d.append(note(kind === 'notice' ? 'ek-sticky' : 'ek-scrap'));
+    }
+    return d;
+  }
+  /** Mark the words that give the answer (ev) in the text, so everyone sees where it says so. */
+  function highlight(doc, ev) {
+    if (!ev) return null;
+    const had = [...doc.querySelectorAll('.ek-hl')].find(e => e.textContent === ev || (e.tagName === 'P' && e.textContent.includes(ev)));
+    if (had) return had;
+    const tw = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const i = n.nodeValue.indexOf(ev);
+      if (i < 0 || n.parentNode.closest('mark')) continue;
+      const after = n.splitText(i); after.splitText(ev.length);
+      const m = h('mark', { class: 'ek-hl' }); after.replaceWith(m); m.append(after);
+      return m;
+    }
+    const p = [...doc.querySelectorAll('p')].find(e => e.textContent.includes(ev));   // across a label: mark the line
+    if (p) p.classList.add('ek-hl');
+    return p || null;
+  }
+  /** Make the text as big as it can be and still fit (it scrolls if even the smallest size is too big). */
+  function fitDoc(doc, su) {
+    if (!doc.isConnected) return;
+    let fs = su * 0.56; const min = su * 0.3;
+    doc.style.fontSize = fs + 'px';
+    for (let i = 0; i < 24 && doc.scrollHeight > doc.clientHeight + 1 && fs > min; i++) { fs = Math.max(min, fs * 0.94); doc.style.fontSize = fs.toFixed(1) + 'px'; }
+  }
+  /** The questions to ask: all of them, or 2 or 3 of them, in the text's order (the last "What is this story about?" stays if there is one). */
+  function readQs(it, how) {
+    const all = (it.qs || []).map((x, i) => Object.assign({ i }, x)), n = how === 'all' ? all.length : clamp(+how || 3, 1, all.length);
+    if (all.length <= n) return all;
+    const keepLast = /about\?$/.test(all[all.length - 1].q), pool = keepLast ? all.slice(0, -1) : all.slice();
+    const pick = shuffle(pool).slice(0, keepLast ? n - 1 : n);
+    if (keepLast) pick.push(all[all.length - 1]);
+    return pick.sort((a, b) => a.i - b.i);
+  }
+  /** The clue in the text: a column (notice, email) or a row (story) of a treasure still hidden. */
+  function readClue(q, kind) {
+    const m = q.mapClue && q.mapClue(); if (!m) return null;
+    const byRow = kind === 'story';
+    const text = kind === 'notice' ? 'LOST: the ' + m.name + '! Someone saw it ' + (m.near ? 'near ' + m.near + ', ' : '') + 'in column ' + m.col + '.'
+      : kind === 'email' ? 'P.S. I found an old map! It says the ' + m.name + ' is in column ' + m.col + '.'
+      : 'Someone wrote on the last page: "The ' + m.name + ' is in row ' + m.row + '."';
+    q.mapHint = byRow ? { ri: m.ri, text: 'The ' + m.name + ' is in row ' + m.row + '.' } : { ci: m.ci, text: 'The ' + m.name + ' is in column ' + m.col + '.' };
+    return { text, img: m.img };
+  }
+  thChallenge({
+    id: 'ekread', label: 'Reading', rank: 3,
+    build(q) {
+      const it = q.ek.item, c = q.c, kind = READ_KIND[it.kind] ? it.kind : 'story';
+      q.eiken = true; badge(q, q.ek.level);
+      q.task = kind === 'notice' ? 'Notice board!' : kind === 'email' ? 'New email!' : 'Story time!';
+      q.cls = 'ek-card ek-readcard'; q.noAnswer = true;
+      q.body.classList.add('ek-body');
+      const no = readNo(q.ek.level, it), doc = docEl(it, readClue(q, kind), no ? 'Reading ' + no : '');
+      const qs = readQs(it, c.g.readQs), firstTry = [];
+      const pane = h('div', { class: 'ek-qpane' });
+      add(q.body, h('div', { class: 'ek-read' }, doc, pane));
+      let cur = -1, thinkT = 0;
+      const stopT = () => { if (thinkT) { clearTimeout(thinkT); thinkT = 0; } const b = pane.querySelector('.ek-think'); if (b) b.remove(); };
+      const secs = +c.g.think || 0;
+      const sayQA = (x, right) => sayLines(/\?$/.test(x.q) ? [{ text: x.q, pitch: 1.1 }, { text: right, pitch: 0.92 }] : [{ text: joinWords([x.q.replace(/[,]$/, ','), right]), pitch: 1 }]);
+      const show = i => {
+        stopT(); cur = i; pane.innerHTML = '';
+        const x = qs[i], right = x.o[clamp((+x.a || 1) - 1, 0, x.o.length - 1)];
+        let missed = false;
+        const opts = shuffled(x.o, right).map((o, k) => {
+          const b = h('button', { class: 'ek-opt ek-say ek-ans', onclick: () => {
+            if (q.revealed || b.disabled) return;
+            if (!b._ok) { crumble(b); b.disabled = true; missed = true; c.sfx('wrong'); return; }
+            stopT(); c.sfx('correct'); firstTry[i] = !missed;
+            opts.forEach(o2 => { if (o2._ok) { o2.classList.add('good'); o2.disabled = true; } else if (!o2.classList.contains('crumble')) { crumble(o2); o2.disabled = true; } });
+            const m = highlight(doc, x.ev); if (m && m.scrollIntoView) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            sayQA(x, right);
+            if (i < qs.length - 1) pane.append(h('button', { class: 'g-btn pri ek-next', onclick: () => { stopLines(); show(i + 1); } }, 'Next question'));
+            else c.later(() => { if (q.live() && !q.revealed) q.reveal(); }, 1400);
+          } }, num(k + 1), h('span', { class: 'ek-t' }, o.text));
+          b._ok = o.ok; return b;
+        });
+        q.opts = opts;
+        pane.append(h('div', { class: 'ek-qnum' }, 'Question ' + (i + 1), h('small', null, ' of ' + qs.length)),
+          h('div', { class: 'ek-qtext' }, /\?$/.test(x.q) ? x.q : x.q + ' …'), h('div', { class: 'ek-anss' }, opts));
+        if (secs > 0) {   // thinking time: double for the first question (there is the text to read too)
+          const bar = h('i'), think = h('div', { class: 'ek-think' }, bar); pane.prepend(think);
+          const t = i === 0 ? secs * 2 : secs;
+          requestAnimationFrame(() => { bar.style.transition = 'width ' + t + 's linear'; bar.style.width = '0%'; });
+          thinkT = c.later(() => { thinkT = 0; if (q.live() && !q.revealed && cur === i) { think.remove(); countdown(q); } }, t * 1000);
+        }
+        requestAnimationFrame(() => pane.querySelectorAll('.ek-t').forEach(fitText));
+      };
+      const cd = h('button', { class: 'g-btn ek-cd', onclick: () => { stopT(); countdown(q); } }, '3, 2, 1, show!');
+      q.extra.unshift(cd);
+      q.onReveal = () => {   // the end (or Show the answer): every question with its answer, and where the text says so
+        stopT(); stopLines(); cd.remove(); pane.innerHTML = '';
+        const ok = firstTry.filter(Boolean).length;
+        pane.append(h('div', { class: 'ek-qnum' }, ok === qs.length ? 'Well read!' : 'Answers'),
+          h('ol', { class: 'ek-rsum' }, qs.map((x, i) => {
+            highlight(doc, x.ev);
+            const right = x.o[clamp((+x.a || 1) - 1, 0, x.o.length - 1)];
+            return h('li', { class: firstTry[i] ? 'ok' : '' }, h('span', null, /\?$/.test(x.q) ? x.q : x.q + ' …'), h('b', null, right));
+          })),
+          firstTry.length ? h('div', { class: 'ek-rscore' }, 'Right first time: ' + ok + ' of ' + qs.length) : '');
+        c.sfx(ok === qs.length ? 'fanfare' : 'ding');
+      };
+      q.shown = () => { show(0); fitDoc(doc, c.size().su); };
+      q.close = () => { stopT(); stopLines(); };
+    }
+  });
+
+  /* ----- reading texts to print (one text and its questions per A4 page, answer key at the end) ----- */
+  async function printReading() {
+    await loadAll();
+    const grades = [4, 3].filter(g => has(g, 'read'));
+    if (!grades.length) return toast('The reading texts have not loaded yet. Try again in a moment (wifi needed the first time).');
+    const sel = h('select', { class: 'sel' }, grades.map(g => h('option', { value: g }, g + '級 (' + data[g].filter(i => i.t === 'read').length + ' texts)')));
+    const key = h('input', { type: 'checkbox', checked: true });
+    const ok = await modal({ title: 'Print Eiken reading', body: h('div', null,
+      h('p', null, 'Each reading text with its questions on one A4 page, numbered like on the TV ("Reading 3"). The children can read on paper and answer with their number cards. The map clues are only on the TV.'),
+      h('label', { class: 'chk' }, 'Grade ', sel), h('label', { class: 'chk' }, key, ' Answer key on the last page')),
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Print', value: 1, kind: 'primary' }] });
+    if (!ok) return;
+    const g = +sel.value, texts = data[g].filter(i => i.t === 'read'), keys = [];
+    const root = $('#print-root'); root.innerHTML = '';
+    texts.forEach((it, n) => {
+      const ans = [];
+      const qsEl = h('ol', { class: 'ek-pqs' }, (it.qs || []).map(x => {
+        const right = x.o[clamp((+x.a || 1) - 1, 0, x.o.length - 1)], opts = shuffle(x.o.slice());
+        ans.push(opts.indexOf(right) + 1);
+        return h('li', null, h('p', null, /\?$/.test(x.q) ? x.q : x.q + ' …'), h('div', { class: 'ek-popts' }, opts.map((o, k) => h('span', null, h('b', null, k + 1), ' ' + o))));
+      }));
+      keys.push([n + 1, READ_KIND[it.kind] || 'Story', ans]);
+      root.append(h('div', { class: 'ek-ptext' + (n ? ' pr-break' : '') },
+        h('div', { class: 'ek-phead' }, h('b', null, 'Eiken ' + g + '級 · Reading ' + (n + 1)), h('span', null, 'Name ______________________')),
+        docEl(it, null, ''), qsEl));
+    });
+    if (key.checked) root.append(h('div', { class: 'ek-ptext pr-break' }, h('div', { class: 'ek-phead' }, h('b', null, 'Eiken ' + g + '級 · Reading answers')),
+      h('table', { class: 'ek-pkey' }, keys.map(([n, k, a]) => h('tr', null, h('th', null, 'Reading ' + n), h('td', null, k), h('td', null, a.map((v, i) => '(' + (i + 1) + ') ' + v).join('   ')))))));
+    setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is not available in this browser.'); } }, 300);
+  }
+
   /* ----- number cards to print (1–4 in each team's colour, one A4 page per set) ----- */
   async function printCards() {
     const n = clamp(+O.teamCount || 2, 2, 4), sel = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 6].map(v => h('option', { value: v }, v)));
@@ -408,5 +584,5 @@ const EikenKit = (() => {
   }
 
   setTimeout(() => loadAll(), 3000);   // keep a fresh copy for the next game, even offline
-  return { loadAll, typeFor, stars, starText, printCards, countdown, data, CIRC };
+  return { loadAll, typeFor, stars, starText, printCards, printReading, countdown, data, CIRC };
 })();

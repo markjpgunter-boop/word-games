@@ -1,0 +1,21 @@
+{"grade": 4, "version": "2026-12-10a", "count": 342,
+ "note": "Claude's own list of words new at Eiken Grade 4, for Mark to check. Not an official Eiken list (none exists); built from the level and topics of Mark's papers (2025-R3, 2026-R1, 2026-R2). Grade 4 assumes the Grade 5 words, Grade 3 assumes 5 and 4. American spelling, like the papers.",
+ "topics": [
+  {"name": "People and family", "words": ["parent", "husband", "wife", "cousin", "neighbor", "guest", "classmate", "member", "grandparents", "adult"]},
+  {"name": "Jobs", "words": ["pilot", "dentist", "farmer", "firefighter", "writer", "artist", "singer", "scientist", "vet", "chef", "coach", "clerk"]},
+  {"name": "Food and cooking", "words": ["pie", "spaghetti", "steak", "sushi", "noodles", "ramen", "sugar", "salt", "butter", "cheese", "meat", "chicken", "beef", "cucumber", "pumpkin", "watermelon", "dessert", "snack", "picnic", "menu", "pancake", "pasta", "pineapple", "meal", "fresh", "cheesecake", "fruitcake"]},
+  {"name": "School life", "words": ["social studies", "brass band", "club", "band", "concert", "festival", "practice", "lesson", "history", "dictionary", "uniform", "gym", "schoolyard", "contest", "speech", "housework", "business"]},
+  {"name": "Hobbies and events", "words": ["video game", "hobby", "movie", "comic", "magazine", "camping", "fishing", "hiking", "party", "present", "birthday", "trip", "vacation", "holiday", "shopping", "dream", "program", "performance", "chorus", "jogging", "tent", "idea", "problem"]},
+  {"name": "Places in town", "words": ["department store", "community center", "flower shop", "city hall", "airport", "museum", "theater", "bookstore", "bakery", "hotel", "aquarium", "stadium", "mall", "village", "farm", "temple", "bridge", "road", "cafeteria", "hometown"]},
+  {"name": "Travel and directions", "words": ["in front of", "next to", "map", "ticket", "passport", "left", "right", "straight", "corner", "between", "behind", "far", "bicycle", "taxi", "dollar", "side", "top", "end", "course"]},
+  {"name": "Home and things", "words": ["garden", "yard", "roof", "floor", "wall", "stairs", "umbrella", "towel", "apron", "key", "wallet", "letter", "card", "stamp", "photo", "picture", "message", "email", "paper", "blackboard", "textbook", "glass", "glasses", "gloves", "socks", "clothes", "brush", "shelf", "robot", "doll", "soap", "paint", "painting", "painter", "word"]},
+  {"name": "Nature", "words": ["sea", "lake", "island", "forest", "hill", "sky", "sun", "moon", "star", "flower", "tree", "leaf", "seed", "plant", "cloud"]},
+  {"name": "Time words", "words": ["yesterday", "last", "next", "ago", "soon", "later", "early", "late", "before", "after", "during", "until", "once", "twice", "noon", "someday", "daily", "season"]},
+  {"name": "Verbs", "words": ["arrive", "leave", "visit", "travel", "stay", "borrow", "lend", "forget", "remember", "answer", "ask", "call", "carry", "catch", "change", "choose", "collect", "cut", "decide", "enjoy", "finish", "fly", "grow", "hear", "hold", "hurt", "join", "keep", "lose", "meet", "move", "ride", "send", "show", "smile", "teach", "try", "turn", "wear", "win", "worry", "plan", "bring", "found", "check", "climb", "happen", "touch", "become", "break", "woke", "broke", "wore", "rode", "won", "became"]},
+  {"name": "Past forms (irregular)", "words": ["was", "were", "went", "came", "saw", "ate", "drank", "made", "took", "gave", "got", "had", "bought", "brought", "caught", "taught", "thought", "lost", "met", "ran", "sat", "slept", "spoke", "swam", "told", "wrote", "sold", "sent", "forgot"]},
+  {"name": "Describing words", "words": ["careful", "famous", "popular", "special", "different", "same", "free", "full", "empty", "heavy", "light", "sick", "dangerous", "interesting", "exciting", "delicious", "expensive", "cheap", "quiet", "loud", "strong", "kind", "friendly", "great", "wonderful", "dark", "wrong", "pretty", "glad", "funny", "crowded"]},
+  {"name": "Comparing", "words": ["bigger", "biggest", "better", "best", "more", "most", "than", "as"]},
+  {"name": "How often and how", "words": ["never", "really", "quickly", "slowly", "together", "again", "just", "only", "still", "already", "few", "another"]},
+  {"name": "Little words", "words": ["something", "anything", "nothing", "everyone", "someone", "around", "across", "over", "into", "through"]}
+ ]
+}

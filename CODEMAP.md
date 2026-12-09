@@ -22,7 +22,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
 | `eiken.html` | separate Eiken page (older Eiken Quiz, its own question files) |
-| `eiken/` | Eiken question banks for Treasure hunt: `eiken-5.json`, `eiken-4.json`, `eiken-3.json` (original questions in the Eiken format; format in `js/games/eiken-kit.js`). No BUILD needed to change them: the game fetches them fresh (and keeps a copy in localStorage) |
+| `eiken/` | Eiken question banks for Treasure hunt: `eiken-5.json`, `eiken-4.json`, `eiken-3.json` (original questions in the Eiken format, reading texts too; format in `js/games/eiken-kit.js`), and Claude's own word lists `words-5.json`, `words-4.json`, `words-3.json` (topics → words new at each grade; not used by a game yet). No BUILD needed to change them: the game fetches them fresh (and keeps a copy in localStorage) |
 | `version.json` | newest BUILD, read by the update bar |
 | `tools/bump_build.py` | sets a new BUILD everywhere (see Publishing) |
 
@@ -131,7 +131,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/robot-run.css` | Robot run |
 | `css/secret-card.css` | Secret card (screen + printed cards) |
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
-| `css/eiken-challenges.css` | Treasure hunt's Eiken challenges (Missing word stones, Talk bubbles, Rope bridge), countdown, star squares, team grade badges, printed number cards (loads last) |
+| `css/eiken-challenges.css` | Treasure hunt's Eiken challenges (Missing word stones, Talk bubbles, Rope bridge, Reading: notice/email/story frames, highlights, printed reading sheets), countdown, star squares, team grade badges, printed number cards (loads last) |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -175,8 +175,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/tug-of-war.js` | Tug of war |
 | `js/games/jeopardy.js` | Jeopardy board |
 | `js/games/th-challenges.js` | Treasure hunt's challenges (Dec 2026): `TH_CHALLENGES` registry, `thChallenge(def)`, the word challenges (say, choose, blur, flash, speed, order, unscramble, spell, read), `TH_GATES` + `thStartGate`. How a challenge works is in the comment at the top. A new mini-game for the squares = one new `thChallenge({...})` |
-| `js/games/eiken-kit.js` | `EikenKit` + `EK_ART` (`pics/eiken/`): loads the Eiken banks, picks a question for the team's grade and the square's stars (`typeFor`), the Eiken challenges `ekgap` (Missing word), `ektalk` (Talk bubbles), `ekorder` (Rope bridge) and the set-sentence ones `sgap`, `sbridge`; countdown "3, 2, 1, show!", thinking time, card fitting (`--k`), `printCards()` (number cards 1–4 in team colours) |
-| `js/games/treasure-hunt.js` | Treasure hunt = the map engine: `TH_ART`, `TH_SNOW`, pirate island, snowy village, squares, digging, clues, danger, teams, star squares (`placeStars`, `starBonus`), each team's Eiken grade (`levelOf`, badges on the scoreboard), karaoke, workout. `makeQ(x)` makes the question object and `open(x)` hands it to a challenge |
+| `js/games/eiken-kit.js` | `EikenKit` + `EK_ART` (`pics/eiken/`): loads the Eiken banks, picks a question for the team's grade and the square's stars (`typeFor`), the Eiken challenges `ekgap` (Missing word), `ektalk` (Talk bubbles), `ekorder` (Rope bridge), `ekread` (Reading: a notice, emails or a story with 2–5 questions one at a time, the words that give each answer highlighted, a map clue in the text via `q.mapClue()` / `q.mapHint`) and the set-sentence ones `sgap`, `sbridge`; countdown "3, 2, 1, show!", thinking time, card fitting (`--k`), `printCards()` (number cards 1–4 in team colours), `printReading()` (each reading text + questions on an A4 page, answer key) |
+| `js/games/treasure-hunt.js` | Treasure hunt = the map engine: `TH_ART`, `TH_SNOW`, pirate island, snowy village, squares, digging, clues, danger, teams, star squares (`placeStars`, `starBonus`), each team's Eiken grade (`levelOf`, badges on the scoreboard), karaoke, workout. `makeQ(x)` makes the question object and `open(x)` hands it to a challenge; `mapClue()` gives a reading text a hidden treasure's column/row, `useHint()` lights it up after a right answer |
 | `js/games/watch-and-memorise.js` | Watch and memorise |
 | `js/games/whats-missing.js` | What's missing? |
 | `js/games/quick-flash.js` | Quick flash |
