@@ -103,6 +103,9 @@ Games.register((() => {
     return cfg().songXmas === false ? l : l.concat([{ n: 'We Wish You a Merry Christmas', xmas: true }]);
   };
   const eikenOn = g => g.eiken === 'mix' || g.eiken === 'only';
+  const listenOn = g => eikenOn(g) && g.listen !== 'off';
+  /** The Eiken question types that can come up: reading types, listening types (Phase 4), or both. */
+  const eikenKinds = g => [...(g.listen === 'only' ? [] : [].concat(g.ekinds)), ...(g.listen === 'off' ? [] : [].concat(g.lkinds))];
 
   const gamesOn = g => ['few', 'some', 'lots'].includes(g.gsq), breaksOn = g => +g.brk > 0;
 
@@ -423,7 +426,7 @@ Games.register((() => {
     const q = makeQ(x);
     if (st.games[x.id]) { const ch = ThMini.pick(q); if (ch) { ch.build(q); return openOwn(x, q); } }
     let k = x.kind;
-    if (k === 'eiken') k = (typeof EikenKit !== 'undefined' && EikenKit.typeFor(q, c.g.ekinds)) || x.wkind;   // bank not there: the word's own type
+    if (k === 'eiken') k = (typeof EikenKit !== 'undefined' && EikenKit.typeFor(q, eikenKinds(c.g))) || x.wkind;   // bank not there: the word's own type
     (TH_CHALLENGES[k] || TH_CHALLENGES.read).build(q);
     const showBtn = q.showBtn = h('button', { class: 'g-btn pri', onclick: q.reveal }, 'Show the answer');
     const who = T ? T.names[T.turn] : null;
@@ -1013,7 +1016,10 @@ Games.register((() => {
       { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word (Eiken style)'], ['sbridge', 'Rope bridge (Eiken style)']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
       { key: 'eiken', label: 'Eiken questions (grades 5, 4, 3)', choices: [['off', 'Off'], ['mix', 'Mix with the words'], ['only', 'Eiken only']], def: 'off' },
       { key: 'ekinds', label: 'Eiken question types', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)']], def: ['gap', 'talk', 'order', 'read'], show: g => eikenOn(g) },
-      { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenOn(g) && [].concat(g.ekinds).includes('read') },
+      { key: 'listen', label: 'Eiken listening (5級; 4級 and 3級 teams get their other types)', choices: [['off', 'Off'], ['mix', 'Mix with the other types'], ['only', 'Listening only']], def: 'mix', show: g => eikenOn(g) },
+      { key: 'lkinds', label: 'Listening types', multi: true, choices: [['reply', 'Parrot talk'], ['over', 'Overheard'], ['pic', 'Which picture?']], def: ['reply', 'over', 'pic'], show: g => listenOn(g) },
+      { key: 'lwords', label: 'Listening: show the words', choices: [['after', 'After the answer (like the test)'], ['while', 'While listening (easier)']], def: 'after', show: g => listenOn(g) },
+      { key: 'readQs', label: 'Reading: questions for each text', choices: [['2', '2'], ['3', '3'], ['all', 'All (like the test)']], def: '3', show: g => eikenOn(g) && eikenKinds(g).includes('read') },
       { key: 'level', label: 'Eiken grade (teams: tap a team\'s grade on the scoreboard to change it)', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5', show: g => eikenOn(g) || breaksOn(g) },
       { key: 'think', label: 'Thinking time, then "3, 2, 1, show!" (Eiken questions)', choices: [['off', 'Off'], ['15', '15 s'], ['30', '30 s'], ['45', '45 s']], def: 'off', show: g => eikenOn(g) || [].concat(g.kinds).some(k => k === 'sgap' || k === 'sbridge') },
       { key: 'stars', label: 'Star squares (harder question, bigger reward)', choices: [['off', 'Off'], ['on', 'On']], def: 'off' },
@@ -1075,6 +1081,7 @@ Games.register((() => {
       });
       if (gamesOn(c.g) || breaksOn(c.g)) { ThMini.load(); ChunkVoice.preload('th-'); }
       if (eikenOn(c.g) || [].concat(c.g.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
+      if (listenOn(c.g)) EikenListen.preload();
       st.list = h('div', { class: 'th-list' });
       st.water = h('i'); st.tideTxt = h('small');
       st.clueTxt = h('div', { class: 'th-cluetxt' });
@@ -1097,6 +1104,6 @@ Games.register((() => {
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
     },
     start() {},
-    destroy() { if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
+    destroy() { if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); ChunkVoice.stop(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
   };
 })());

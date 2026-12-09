@@ -24,8 +24,10 @@
      q.team (whose turn, -1 = whole class) · q.level (Eiken grade 5/4/3) · q.stars (0-3) · q.mem (shared per game)
 */
 /* Round labels for Treasure hunt's picture questions (startGate): short label + picture. */
-const TH_GATE_PIC = { blur: 'pics/treasure/gate-blur.webp', flash: 'pics/treasure/gate-flash.webp', speed: 'pics/treasure/gate-speed.webp', order: 'pics/treasure/gate-order.webp' };
+const TH_GATE_PIC = { blur: 'pics/treasure/gate-blur.webp', flash: 'pics/treasure/gate-flash.webp', speed: 'pics/treasure/gate-speed.webp', order: 'pics/treasure/gate-order.webp',
+  reply: 'pics/eiken-listen/parrot-red-talk.webp', over: 'pics/eiken-listen/tent.webp', pic: 'pics/eiken-listen/w15.webp' };   // Eiken listening (eiken-listen.js)
 const TH_GATES = {
+  reply: { label: 'Parrot talk!', svg: '' }, over: { label: 'Overheard!', svg: '' }, pic: { label: 'Which picture?', svg: '' },
   blur: { label: 'Blurry time!', svg: '<svg viewBox="0 0 100 100"><defs><filter id="thgb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect x="10" y="16" width="80" height="68" rx="10" fill="#fff"/><g filter="url(#thgb)"><circle cx="40" cy="52" r="16" fill="#ff8c1a"/><circle cx="60" cy="46" r="13" fill="#2b6fe8"/><rect x="34" y="62" width="34" height="10" rx="5" fill="#159443"/></g></svg>' },
   flash: { label: 'Flash time!', svg: '<svg viewBox="0 0 100 100"><path d="M58 6L22 56h24L38 94l40-54H54z" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>' },
   speed: { label: 'Zoom time!', svg: '<svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M6 34h26M14 50h22M6 66h26"/></g><rect x="42" y="22" width="52" height="56" rx="10" fill="#ffd23f"/><circle cx="68" cy="50" r="12" fill="#ff8c1a"/></svg>' },

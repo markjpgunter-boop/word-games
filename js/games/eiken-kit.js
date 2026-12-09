@@ -13,6 +13,7 @@
    - From the set's own words (Mark's answer 7b):
        sgap    Missing word from the word's example sentence (its clue), with the picture
        sbridge Rope bridge from a sentence in the set (a sentence item, or a clue sentence)
+   Listening (Grade 5; Phase 4, Dec 2026) is in eiken-listen.js: ekreply, ekover, ekpic (bank types reply, over, pic).
    Everyone answers with number cards 1–4 ("3, 2, 1, show!"); EikenKit.printCards() prints them in team colours.
    Bank format: { grade, version, items: [ {id, t: 'gap'|'talk'|'order', d: 1-3, …} ] }
      gap:   text ("A: …\nB: … ( ) …"), o: [4 options, o[a-1] right]
@@ -42,7 +43,7 @@ const EikenKit = (() => {
     return loading;
   }
   const has = (n, t) => (data[n] || []).some(i => i.t === t);
-  const TYPE = { gap: 'ekgap', talk: 'ektalk', order: 'ekorder', read: 'ekread' };
+  const TYPE = { gap: 'ekgap', talk: 'ektalk', order: 'ekorder', read: 'ekread', reply: 'ekreply', over: 'ekover', pic: 'ekpic' };   // the last three: eiken-listen.js
 
   /** Choose an Eiken challenge and question for a square (sets q.ek). Returns the challenge id, or null. */
   function typeFor(q, kinds) {
@@ -166,19 +167,20 @@ const EikenKit = (() => {
   }
   /** Countdown button, and the thinking-time bar (Thinking time option) that starts the countdown by itself. */
   function answerTools(q) {
-    const cd = h('button', { class: 'g-btn ek-cd', onclick: () => { stopThink(q); countdown(q); } }, '3, 2, 1, show!');
+    const cd = h('button', { class: 'g-btn ek-cd', onclick: () => { stopThink(q); if (q.onCount) q.onCount(); countdown(q); } }, '3, 2, 1, show!');
     q.extra.unshift(cd);
     const secs = +q.c.g.think;
     if (secs > 0) {
       const bar = h('i'), think = h('div', { class: 'ek-think' }, bar);
       q.body.prepend(think);
       q.thinkEl = think;
-      const before = q.shown;
-      q.shown = () => {
-        if (before) before();
+      const before = q.shown, begin = () => {
+        if (q.thinkT || q.revealed || !think.isConnected) return;
         requestAnimationFrame(() => { bar.style.transition = 'width ' + secs + 's linear'; bar.style.width = '0%'; });
         q.thinkT = q.c.later(() => { if (q.live() && !q.revealed) { think.remove(); countdown(q); } }, secs * 1000);
       };
+      if (q.late) q.startThink = begin;   // listening: the time starts after the second listen
+      else q.shown = () => { if (before) before(); begin(); };
     }
     const shown0 = q.shown;
     q.shown = () => { if (shown0) shown0(); fitCard(q); };
@@ -584,5 +586,6 @@ const EikenKit = (() => {
   }
 
   setTimeout(() => loadAll(), 3000);   // keep a fresh copy for the next game, even offline
-  return { loadAll, typeFor, stars, starText, printCards, printReading, countdown, data, CIRC };
+  return { loadAll, typeFor, stars, starText, printCards, printReading, countdown, data, CIRC,
+    parts: { num, badge, optBtn, settle, crumble, answerTools, stopThink, fitCard, castFor, person, shuffled, rightOf } };   // used by eiken-listen.js
 })();

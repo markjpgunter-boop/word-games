@@ -1,0 +1,76 @@
+/* ---------- EIKEN LISTENING in Treasure hunt (Dec 2026, Phase 4): Parrot talk, Overheard, Which picture?
+   (js/games/eiken-listen.js) ---------- */
+.el-card .jp-body.ek-body{justify-content:stretch}
+.el-main{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.el-main>:first-child{flex:1;min-width:0;min-height:0}
+.el-card .th-gate{background:#14295c;border-radius:var(--r,12px)}
+.elc-over .th-gate-i{width:calc(var(--su)*3.6)}
+.elc-pic .th-gate-i img,.elc-over .th-gate-i img{border-radius:var(--r,12px)}
+/* first and second listen */
+.el-pips{position:absolute;z-index:2;right:calc(var(--su)*.15);top:calc(var(--su)*.15);display:flex;gap:calc(var(--su)*.1)}
+.el-pips i{display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#1b2a4e;color:#8a96b8;font:400 calc(var(--su)*.36)/1 var(--font-title)}
+.el-pips i.on{background:#ffd23f;color:#1b2a4e}
+/* hidden words: sound waves until they are shown */
+.el-waves{display:inline-flex;align-items:center;gap:.14em;height:1.2em;vertical-align:middle}
+.el-waves i{display:block;width:.17em;height:.35em;border-radius:99px;background:#8a96b8}
+.talking .el-waves i{background:#1b2a4e;animation:el-wave .5s ease-in-out infinite alternate}
+.talking .el-waves i:nth-child(2){animation-delay:-.2s}
+.talking .el-waves i:nth-child(3){animation-delay:-.35s}
+@keyframes el-wave{from{height:.3em}to{height:1.1em}}
+.el-hide .el-words{display:none}
+.el-hide.on .el-words{display:inline}
+.el-hide.on .el-waves{display:none}
+.el-bub{min-width:calc(var(--su)*2)}
+.el-bub.ek-bub .ek-who{display:block;font-size:.62em;margin:0 0 .1em}
+/* Parrot talk */
+.el-parrots{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.4fr);grid-template-rows:calc(var(--su)*1.6) minmax(0,1fr);column-gap:calc(var(--su)*.3);row-gap:calc(var(--su)*.1)}
+.el-parrots>.ek-person{grid-row:1/3;align-self:end;min-height:0;height:100%;display:flex;align-items:flex-end}
+.el-parrots>.ek-person img{width:100%;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:bottom}
+.el-top{display:flex;align-items:flex-start}
+.el-top .el-bub{max-width:100%;font-size:calc(var(--su)*.54)}
+.el-top .el-words{white-space:nowrap}
+.el-perch{position:relative;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--su)*.2)}
+.el-perch::before{content:"";position:absolute;left:0;right:0;bottom:calc(var(--su)*1.5);height:calc(var(--su)*.24);border-radius:99px;background:#8a5a2b;box-shadow:0 calc(var(--su)*.07) 0 #5f3c1a}
+.el-bird{position:relative;border:0;background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;color:#1b2a4e;cursor:pointer}
+.el-birdpic{position:relative;flex:1;min-height:0;transition:transform 1s ease-in,opacity .3s .8s}
+.el-birdpic img{position:absolute;left:0;right:0;bottom:calc(var(--su)*-.06);margin:0 auto;height:100%;width:100%;object-fit:contain;object-position:center bottom;visibility:hidden}
+.el-bird:not(.talking):not(.gone):not(.good) .still,.el-bird.talking:not(.gone) .talk,.el-bird.good .talk,.el-bird.gone .fly{visibility:visible}
+.el-say{flex:none;display:flex;align-items:center;justify-content:center;gap:.4em;margin-top:calc(var(--su)*.3);height:calc(var(--su)*1.2);background:#fff;border-radius:var(--r,12px);padding:0 .35em;font:700 calc(var(--su)*.4)/1.08 var(--font-word);text-align:center}
+.el-bird.talking .el-say{background:#ffd23f}
+.el-bird.gone .el-birdpic{transform:translate(90%,-190%);opacity:0}
+.el-bird.gone .el-say{opacity:.45}
+.el-bird.good .el-say{background:#ffd23f}
+.el-bird.good .ek-n{background:#16a34a}
+.el-bird.good .el-birdpic{transform-origin:50% 100%;animation:el-dance .45s ease-in-out 8 alternate}
+@keyframes el-dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-4%)}}
+/* Overheard: shadows on the lit tent; the two halves open when the answer is shown */
+.el-over2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(var(--su)*.3);align-items:center}
+.el-tent{position:relative;justify-self:center;width:100%;max-height:100%;aspect-ratio:4/3;background-size:100% 100%;border-radius:var(--r,12px);overflow:hidden}
+.el-in,.el-flap,.el-cloth,.el-bg,.el-shadows{position:absolute;top:0;left:0;width:100%;height:100%}
+.el-in,.el-cloth{clip-path:polygon(50% 24.5%,61% 34%,73% 41%,85% 46%,85% 70%,87% 86%,13% 86%,15% 70%,15% 46%,27% 41%,39% 34%)}
+.el-in{background:#c98a3c}
+.el-flap{transition:transform 1s ease-in-out;overflow:hidden}
+.el-flap.l{clip-path:inset(0 50% 0 0);transform-origin:15% 50%}
+.el-flap.r{clip-path:inset(0 0 0 50%);transform-origin:85% 50%}
+.el-tent.open .el-flap{transform:scaleX(.06)}
+.el-bg{background-size:100% 100%}
+.el-in .ek-person,.el-shadows .ek-person{position:absolute;bottom:14%;height:38%}
+.el-in .ek-person.l,.el-shadows .ek-person.l{left:19%}
+.el-in .ek-person.r,.el-shadows .ek-person.r{right:19%}
+.el-tent .ek-person img{height:100%;max-width:none}
+.el-shadows .ek-person img{filter:brightness(0);opacity:.6}
+.el-bubs{position:absolute;left:3%;right:3%;top:3%;display:flex;flex-direction:column;gap:calc(var(--su)*.15)}
+.el-bubs .el-bub{font-size:calc(var(--su)*.44);max-width:94%;min-width:calc(var(--su)*1.6);padding:calc(var(--su)*.1) calc(var(--su)*.25)}
+.el-bubs .el-bub.ek-bub .ek-who{display:inline;font-size:.78em;margin:0 .4em 0 0}
+.el-side{min-height:0;display:flex;flex-direction:column;gap:calc(var(--su)*.2)}
+.el-ask{position:relative;background:#fff;color:#1b2a4e;border-radius:var(--r,12px);padding:.35em .55em;min-height:calc(var(--su)*1.7);font:700 calc(var(--su)*.48)/1.25 var(--font-word)}
+.el-ask>b{display:block;font:400 .72em/1.2 var(--font-title);color:#c2410c}
+.el-ask.talking{background:#ffd23f}
+/* Which picture? */
+.el-pic2{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--su)*.35);align-items:center}
+.el-frame{height:100%;min-height:0;aspect-ratio:1;max-width:calc(var(--su)*9);background:#fff;border-radius:var(--r,12px);padding:calc(var(--su)*.14);box-sizing:border-box}
+.el-frame img{display:block;width:100%;height:100%;object-fit:contain;border-radius:calc(var(--r,12px)*.6)}
+.el-sent{font-size:calc(var(--su)*.52);min-height:calc(var(--su)*1.6);background:#fff}
+.ek-opt.talking{background:#ffd23f}
+.el-sent .el-hide{display:block}
+.el-say.long{font-size:calc(var(--su)*.34)}
