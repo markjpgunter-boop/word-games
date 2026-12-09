@@ -1,0 +1,14 @@
+/* Spot it (js/games/spot-it.js) */
+.sp-msg{font-family:var(--font-title);font-weight:400}
+.sp-area{gap:calc(var(--su)*.5)}
+.sp-disc{position:relative;flex:none;border-radius:50%;background:#fff;border:calc(var(--su)*.1) solid var(--ink);box-shadow:0 var(--press,4px) 0 rgba(0,0,0,.2)}
+.sp-it{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;transition:opacity .35s,transform .35s}
+.sp-it .pfill{width:100%;height:100%}
+.sp-it.w{display:flex;align-items:center;justify-content:center}
+.sp-it.w span{font:700 1em/1.05 var(--font-word);color:#1b2a4e;white-space:nowrap}
+.sp-it.no{animation:spNo .4s}
+@keyframes spNo{0%,100%{margin-left:0}25%{margin-left:-4%}75%{margin-left:4%}}
+.sp-disc.done .sp-it{opacity:.08}
+.sp-disc.done .sp-it.hit{opacity:1;animation:spHit .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes spHit{0%{scale:1}50%{scale:1.35}100%{scale:1.15}}
+.sp-disc.done .sp-it.hit{scale:1.15}
