@@ -37,3 +37,8 @@
 .ld-win.spinning .bc-card{filter:blur(1px)}
 .ld-win.landed{animation:pulse .6s}
 .ld-num{font:900 calc(var(--su)*4)/1 var(--font-word)}
+/* Mystery box: Keep or give (9 Dec 2026) */
+.g-btn.kg-give{background:var(--tc);color:#fff}
+.mb-body span.kg-val{width:calc(var(--su)*3.4);height:calc(var(--su)*3.4);font:400 calc(var(--su)*2)/1 var(--font-title);color:var(--tc);border:calc(var(--su)*.12) solid var(--tc);animation:mbup .55s cubic-bezier(.3,1.4,.5,1)}
+.mb-body span.kg-val.bad{color:#e23d4f;border-color:#e23d4f}
+.mb-body span.kg-val.zero{color:#8a8a8a;border-color:#8a8a8a}

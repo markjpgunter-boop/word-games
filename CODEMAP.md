@@ -175,7 +175,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |
 | `js/games/peek-a-boo.js` | Peek-a-boo door |
-| `js/games/mystery-box.js` | Mystery box |
+| `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
 | `js/games/hide-and-seek.js` | Hide and seek |
