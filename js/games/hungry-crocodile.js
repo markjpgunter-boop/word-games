@@ -5,9 +5,12 @@
    crocodile. Nobody gets eaten: on the last stone the crocodile snaps, misses,
    and the child jumps back to the bank. Ages 6–12, like Anagram and Spelling.
    9 Dec 2026 (after its first class): much bigger square keys in 4 rows (option: 3 rows), sized to the screen;
-   "Show the word" moved to the top-right corner, well away from the keys; "Hear it" and "Next" in the bottom corners. */
+   "Show the word" moved to the top-right corner, well away from the keys; "Hear it" and "Next" in the bottom corners.
+   9 Dec 2026: Mark's two funny endings join the snap (random, never twice in a row): a coconut falls on the
+   crocodile's head and the child runs off laughing; the child rides the crocodile to the bank. */
 /* Gemini pictures for Hungry Crocodile (8 Dec 2026) */
-const HC_ART = { river: 'pics/croc/river.webp', stone: 'pics/croc/stone.webp', shut: 'pics/croc/croc-shut.webp', open: 'pics/croc/croc-open.webp', sleep: 'pics/croc/croc-sleep.webp', stand: 'pics/croc/kid-stand.webp', hop: 'pics/croc/kid-hop.webp', cheer: 'pics/croc/kid-cheer.webp' };
+const HC_ART = { river: 'pics/croc/river.webp', stone: 'pics/croc/stone.webp', shut: 'pics/croc/croc-shut.webp', open: 'pics/croc/croc-open.webp', sleep: 'pics/croc/croc-sleep.webp', stand: 'pics/croc/kid-stand.webp', hop: 'pics/croc/kid-hop.webp', cheer: 'pics/croc/kid-cheer.webp',
+  coconut: 'pics/croc/coconut.webp', dizzy: 'pics/croc/croc-dizzy.webp', ride: 'pics/croc/kid-ride.webp', run: 'pics/croc/kid-run.webp' };
 Games.register((() => {
   let c = null, st = null;
   const KEY_ROWS = { 4: ['abcdefg', 'hijklmn', 'opqrst', 'uvwxyz'], 3: ['abcdefghi', 'jklmnopqr', 'stuvwxyz'] };
@@ -34,7 +37,10 @@ Games.register((() => {
     // the child
     st.kidImg = img(HC_ART.stand, -75, -146, 150, 150);
     st.kid = sv('g', { class: 'hc-kid' }, sv('g', { class: 'hc-hop' }, st.kidImg));
-    svg.append(st.croc, st.kid);
+    // funny endings (Mark, 9 Dec 2026): a coconut falls on the crocodile's head; the child rides off on its back
+    st.coco = sv('g', { class: 'hc-coco' }, img(HC_ART.coconut, -32, -32, 64, 64));
+    st.ride = sv('g', { class: 'hc-ride' }, img(HC_ART.ride, -150, -230, 300, 300));
+    svg.append(st.croc, st.kid, st.coco, st.ride);
     return svg;
   }
   const kidPic = k => st.kidImg.setAttribute('href', HC_ART[k]);
@@ -75,7 +81,8 @@ Games.register((() => {
     });
     st.word.classList.toggle('long', w.length > 9);
     st.keys.querySelectorAll('button').forEach(b => { b.disabled = false; b.className = 'hc-key'; });
-    st.croc.classList.remove('snap', 'sleep'); crocPic('shut'); st.kid.classList.remove('cheer'); kidPic('stand');
+    st.croc.classList.remove('snap', 'sleep', 'gone'); crocPic('shut'); st.kid.classList.remove('cheer', 'gone'); kidPic('stand');
+    st.coco.classList.remove('on', 'fall', 'off'); st.ride.classList.remove('on', 'go');
     placeKid(0, true);
     st.put(st.left, c.canSpeak && gbtn('Hear it', () => c.say(it)));
     st.put(st.top, gbtn('Show the word', giveUp));
@@ -106,7 +113,7 @@ Games.register((() => {
     } else {
       b.classList.add('bad'); st.miss++; st.step++; c.sfx('bounce');
       placeKid(st.step);
-      if (st.step >= st.n) { st.done = true; st.keys.querySelectorAll('button').forEach(k => k.disabled = true); c.later(snap, 520); }
+      if (st.step >= st.n) { st.done = true; st.keys.querySelectorAll('button').forEach(k => k.disabled = true); c.later(ending, 520); }
     }
   }
   function solved() {
@@ -114,6 +121,41 @@ Games.register((() => {
     c.record(st.it, true, st.miss ? plural(st.miss, 'wrong letter') : '');
     st.kid.classList.add('cheer'); kidPic('cheer'); st.croc.classList.add('sleep'); crocPic('sleep');
     
+    end();
+  }
+  /** Last stone: one of the funny endings, never the same twice in a row. */
+  function ending() {
+    if (!st) return;
+    const all = [snap, coconut, ride].filter(f => f !== st.lastEnd);
+    st.lastEnd = all[Math.floor(Math.random() * all.length)];
+    st.lastEnd();
+  }
+  /** A coconut falls on the crocodile's head: it sees stars, and the child runs back to the bank laughing. */
+  function coconut() {
+    st.croc.classList.add('sleep');   // stops placeKid changing the crocodile's picture
+    st.coco.style.setProperty('--cx', (CROC_X - 70) + 'px'); st.coco.style.setProperty('--cy', (WATER_Y - 95) + 'px');
+    st.coco.classList.add('on'); requestAnimationFrame(() => st && st.coco.classList.add('fall'));
+    c.sfx('swish');
+    c.later(() => { crocPic('dizzy'); c.sfx('boing'); st.coco.classList.add('off'); }, 520);
+    c.later(() => { placeKid(0); c.later(() => st && kidPic('run'), 60); c.sfx('bounce'); }, 800);
+    c.later(() => { if (st) { st.kid.classList.add('cheer'); kidPic('cheer'); } }, 1700);
+    showAll(); c.record(st.it, false, 'crocodile'); c.say(st.it);
+    end();
+  }
+  /** The child jumps on the crocodile's back and they ride off to the bank together. */
+  function ride() {
+    st.croc.classList.add('sleep');
+    st.kid.classList.remove('quick'); kidPic('hop'); c.sfx('boing');
+    st.kid.style.transform = 'translate(' + (CROC_X - 20) + 'px,' + (WATER_Y - 30) + 'px)';
+    c.later(() => {
+      if (!st) return;
+      st.kid.classList.add('gone'); st.croc.classList.add('gone');
+      st.ride.style.setProperty('--rx', CROC_X + 'px'); st.ride.style.setProperty('--ry', (WATER_Y + 40) + 'px'); st.ride.style.setProperty('--bx', (BANK + 150) + 'px');
+      st.ride.classList.add('on'); c.sfx('magic');
+      requestAnimationFrame(() => st && st.ride.classList.add('go'));
+    }, 450);
+    c.later(() => st && c.sfx('whistle'), 1200);
+    showAll(); c.record(st.it, false, 'crocodile'); c.say(st.it);
     end();
   }
   /** Last stone: the crocodile snaps … and misses. The child jumps back to the bank. */

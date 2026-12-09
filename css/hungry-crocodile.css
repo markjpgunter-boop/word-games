@@ -49,3 +49,12 @@
 /* Gemini pictures (8 Dec 2026) */
 .hc-stone.on{filter:brightness(1.15) drop-shadow(0 0 4px #fff)}
 .hc-croc.sleep .hc-body{animation:none}
+/* funny endings (9 Dec 2026) */
+.hc-croc.gone,.hc-kid.gone{opacity:0}
+.hc-coco{opacity:0;transform:translate(var(--cx),-80px)}
+.hc-coco.on{opacity:1}
+.hc-coco.fall{transition:transform .5s cubic-bezier(.55,0,1,.45);transform:translate(var(--cx),var(--cy))}
+.hc-coco.off{transition:transform .6s ease-out,opacity .6s;transform:translate(calc(var(--cx) + 90px),calc(var(--cy) + 70px)) rotate(200deg);opacity:0}
+.hc-ride{opacity:0;transform:translate(var(--rx),var(--ry))}
+.hc-ride.on{opacity:1}
+.hc-ride.go{transition:transform 2.4s ease-in-out;transform:translate(var(--bx),var(--ry))}

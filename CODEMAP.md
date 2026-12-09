@@ -185,7 +185,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/odd-one-out.js` | Odd one out |
 | `js/games/spotlight.js` | Spotlight (uses `bigCard`, `shell`, `gbtn` from peek-a-boo.js) |
 | `js/games/noughts-crosses.js` | Noughts & Crosses (2 teams) |
-| `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file) |
+| `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file); last stone = a random funny ending, never twice in a row: the snap, a coconut on the crocodile's head (child runs off laughing), or the child rides the crocodile to the bank (Gemini `coconut`, `croc-dizzy`, `kid-ride`, `kid-run` in `HC_ART`)) |
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
 | `js/games/peg-drop.js` | Peg drop (teams; from Baamboozle's Plink-oh!: say the word, pick a drop zone, the ball pops pegs +1 / gold +5 and lands in a bucket; buckets move every turn; power-ups Two balls / Big ball / Gold rush; own canvas physics); option Look Classic/Winter: Gemini night sky `PD_ART` in `pics/peg-drop/`, snowball pegs, gold baubles, present buckets) |
