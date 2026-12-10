@@ -90,7 +90,7 @@ thChallenge({
     q.task = 'What did you see?';
     const ph = pic(q.it, 'pfill jp-pic th-flashpic th-hide');
     const go = () => { ph.classList.remove('th-hide'); q.c.sfx('place'); q.timer(() => { if (!q.revealed) ph.classList.add('th-hide'); }, 450); };
-    add(q.body, ph); q.extra.push(h('button', { class: 'g-btn', onclick: go }, '⚡ Flash again'));
+    add(q.body, ph); q.extra.push(h('button', { class: 'g-btn', onclick: go }, 'Flash again'));
     q.gate('flash', go);
   }
 });
@@ -102,7 +102,7 @@ thChallenge({
     track.append(rider); add(q.body, track);
     let dur = 0.55;
     const go = () => { rider.style.animation = 'none'; void rider.offsetWidth; rider.style.top = (10 + rnd(45)) + '%'; rider.style.animation = 'th-zoom ' + dur + 's linear forwards'; dur *= 1.6; q.c.sfx('pop'); };
-    q.extra.push(h('button', { class: 'g-btn', onclick: go }, '🔁 Again (slower)'));
+    q.extra.push(h('button', { class: 'g-btn', onclick: go }, 'Again, slower'));
     q.stop = () => { rider.style.animation = 'none'; rider.style.left = '50%'; rider.style.top = '50%'; rider.classList.add('still'); };
     q.gate('speed', go);
   }
@@ -139,7 +139,7 @@ thChallenge({
       }));
       stage.append(slots, cards);
     };
-    q.extra.push(h('button', { class: 'g-btn', onclick: () => { q.timer(null); showSeq(); } }, '👀 Watch again'));
+    q.extra.push(h('button', { class: 'g-btn', onclick: () => { q.timer(null); showSeq(); } }, 'Watch again'));
     q.stop = () => { stage.innerHTML = ''; stage.append(h('div', { class: 'th-oslots' }, seq.map(o => h('div', { class: 'th-oslot ok' }, pic(o, 'pfill'))))); q.answer.textContent = seq.map(c.word).join(', '); };
     q.gate('order', showSeq);
   }

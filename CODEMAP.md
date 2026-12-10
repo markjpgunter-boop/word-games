@@ -19,6 +19,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `js/games/` | one file per game (or per small family of games) |
 | `pics/<game>/` | pictures used by the code (menu art, maps, scenes, characters). Never put base64 pictures in the code. |
 | `voices/` | ElevenLabs MP3s (`CK_VOICE_FILES`, `VOICE_FILES`) |
+| `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
 | `eiken.html` | separate Eiken page (older Eiken Quiz, its own question files) |
@@ -133,7 +134,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/four-in-a-row.css` | Four in a row (question card uses .pd-q from peg-drop.css) |
 | `css/eiken-challenges.css` | Treasure hunt's Eiken challenges (Missing word stones, Talk bubbles, Rope bridge, Reading: notice/email/story frames, highlights, printed reading sheets), countdown, star squares, team grade badges, printed number cards |
 | `css/eiken-listen.css` | Eiken listening: parrots on the perch, the tent, the picture frame, sound waves (`el-…`, card classes `elc-…`) |
-| `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list (loads last) |
+| `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
+| `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height); loads last |
 
 ### Scripts (`js/`, in load order)
 | File | What |
@@ -182,6 +184,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/th-minis.js` | Treasure hunt's game squares (Phase 3, 10 Dec 2026): `TH_BREAK_ART` (`pics/th-breaks/`), `ThMini` (`words()` = the set's words or Eiken words with pictures, `deck()`, `play(q, {label, pic, sub, secs, target, start(g)})` = round label, clock, pips, result; `pick()`), and the challenges `gflash`, `gshadow`, `gmiss`, `gpairs`, `gpen`, `gcroc` (`game: true`). A new 60-second game = one `thChallenge({ game: true, can(q, W), build(q) })` + its id in the `gkinds` option. `gcroc` runs the real Hungry Crocodile with its own small ctx |
 | `js/games/th-breaks.js` | Treasure hunt's breaks: `TH_VILLAINS` (Mr Frost, Captain Grumble: pictures and lines), `TH_SIMON`, `TH_TWISTERS`, `TH_POSE`, `ThBreak` (`card()`, `video()` = karaoke with a YouTube video and the microphone meter), and the challenges `bkaraoke`, `bworkout`, `bcharades`, `bsimon`, `bdance`, `btwist`, `brps` (`brk: true`). They end with `q.finish('dig' / 'skip', {back, team, toast})`. Voices `th-…` in voices/lines.json (`simon|…`, `pirate|…`, `narrator|…`) |
 | `js/games/treasure-hunt.js` | `makeTreasureHunt(EK)` registers two games (10 Dec 2026): `treasure` (word sets, no Eiken) and `eikenhunt` (Eiken questions only, all types in one option `ekinds`). Each has its own options list. Treasure hunt = the map engine: `TH_ART`, `TH_SNOW`, pirate island, snowy village, squares, digging, clues, danger, teams, star squares (`placeStars`, `starBonus`), each team's Eiken grade (`levelOf`, badges on the scoreboard), karaoke (`villainIntro`, songs in `O.game.treasure.songs`), workout, game squares (`placeGames`, `st.games`), breaks (`runBreak`, `st.since` = squares since the last one), `openOwn` / `finishOwn` = cards with their own buttons. `makeQ(x)` makes the question object and `open(x)` hands it to a challenge; `mapClue()` gives a reading text a hidden treasure's column/row, `useHint()` lights it up after a right answer |
+| `js/games/boss-battle.js` | Boss battle, id `boss` (10 Dec 2026): a way to play Treasure hunt with a word set, on its own or as the finale (`BossBattle.finale({...})`, called by `bossFinale()` in treasure-hunt.js from the win and lose cards: short battle, same words and question types, team scores carried over). `BOSSES` = each boss's poses, attacks, throws and lines; `BOSS_ART` (`pics/boss/`); `BossAudio` + `BOSS_LOOPS` (music loop points in seconds). A turn: `choose()` → `ask()` (the `thChallenge` word questions with its own small `q` object) → `strike()` or `fightBack()` → `phases()`, `superMove()`. Balance: `HP` (20 / 36 / 54), damage 2 / 3 / 1–5, super hit 1 in 6, 5 hearts. Voices: `pirate|…`, `frost|…`, `narrator|…` (files `bb-…`). How to add a boss: the comment at the top |
 | `js/games/watch-and-memorise.js` | Watch and memorise |
 | `js/games/whats-missing.js` | What's missing? |
 | `js/games/quick-flash.js` | Quick flash |
@@ -238,7 +241,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` · `cafe/` (scenes and customers) ·
 `birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
-`speed-race/` · `hide-and-seek/` · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`boss/` (Boss battle) · `speed-race/` · `hide-and-seek/` · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
 `PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
 Add any new picture table to its list.

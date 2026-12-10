@@ -574,7 +574,7 @@ const makeTreasureHunt = EK => {
     const card = () => msg(W.t, ART(W.img),
       [snow() && ['🎆 Watch the ending again', '', () => finale(() => {})],
         nextExtra && [W.more, 'th-more', () => { snap(); st.extras++; hideTreasure(nextExtra); st.over = false; close(); paint(); toast('Find the ' + nextExtra.name + '!'); }],
-        ['Finish', 'pri', () => c.finish()]].filter(Boolean),
+        ['Finish', EK ? 'pri' : '', () => c.finish()], !EK && ['Fight ' + VIL().name + '!', 'pri', bossFinale]].filter(Boolean),
       W.p + (nextExtra ? 'Want to look for the ' + nextExtra.name + ' too?' : ''));
     if (snow() && c.g.story !== 'off') celebrate(card); else { if (snow()) Speech.say('Hooray! You found all the presents! Thank you!'); card(); }
   }
@@ -690,7 +690,12 @@ const makeTreasureHunt = EK => {
   }
   function lose() {
     st.over = true; c.sfx('buzz');
-    msg(M().danger.loseT, null, [['↶ Undo last answer', '', undo], ['Finish', 'pri', () => c.finish()]], M().danger.loseP);
+    msg(M().danger.loseT, null, [['↶ Undo last answer', '', undo], ['Finish', EK ? 'pri' : '', () => c.finish()], !EK && ['Fight ' + VIL().name + '!', 'pri', bossFinale]].filter(Boolean),
+      EK ? M().danger.loseP : M().danger.loseP.replace('Try again!', '') + 'Beat ' + VIL().name + ' to win ' + (snow() ? 'them' : 'it') + ' back!');
+  }
+  /** The finale (10 Dec 2026): a short Boss battle (boss-battle.js) with the same words, question types and team scores. */
+  function bossFinale() {
+    BossBattle.finale({ set: c.set, boss: st.mapKey, kinds: c.g.kinds, orderN: c.g.orderN, items: [...new Set(st.cats.flatMap(x => x.pool))], scores: T ? T.scores.slice() : null, turn: T ? T.turn : -1 });
   }
 
   /* ----- story intro (snowy village) ----- */

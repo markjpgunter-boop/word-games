@@ -33,7 +33,7 @@ const ChunkVoice = (() => {
   let src = null, n = 0;
   // iPad voice stand-ins: [pitch, rate] for each character
   const PV = { farmer: [0.75, 0.9], narrator: [1, 0.88], model: [1.15, 0.85], horse: [0.6, 1], cow: [0.5, 0.8], dog: [1.2, 1.1], cat: [1.7, 1], rabbit: [2, 1.1], mouse: [2, 1.2],
-    pirate: [0.5, 0.9], ekgirl: [1.3, 0.88], ekboy: [1.05, 0.88], ekwoman: [1.1, 0.88], ekman: [0.7, 0.88], ekq: [1, 0.85], simon: [1.15, 0.9], gary: [1.25, 1], gracie: [1.6, 1], gorilla: [0.9, 1.05], gorillas: [1.1, 1.1] };
+    pirate: [0.5, 0.9], frost: [0.35, 0.9], ekgirl: [1.3, 0.88], ekboy: [1.05, 0.88], ekwoman: [1.1, 0.88], ekman: [0.7, 0.88], ekq: [1, 0.85], simon: [1.15, 0.9], gary: [1.25, 1], gracie: [1.6, 1], gorilla: [0.9, 1.05], gorillas: [1.1, 1.1] };
   function load(f) {
     const a = Sfx.ac;
     if (!a || missing.has(f)) return Promise.reject(new Error('no clip'));

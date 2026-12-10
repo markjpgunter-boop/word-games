@@ -32,7 +32,7 @@ const HUB_GROUPS = [
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'wheel', 'snap', 'spotit', 'bingo', 'claw']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts', 'kingdoms', 'pegdrop', 'marblerace', 'fourrow', 'dotboxes', 'penalty', 'hoops', 'baseball', 'snakes', 'lava', 'tower', 'storydice']],
   ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
-  ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'pyramid', 'secretcard', 'gameshow', 'jeopardy', 'treasure']],
+  ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'pyramid', 'secretcard', 'gameshow', 'jeopardy', 'treasure', 'boss']],
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
 /* Games kept in the code but left off the menu (Mark, 9 Dec 2026: Lucky dip, Robot run, Snow dig). Remove an id to bring a game back. */
