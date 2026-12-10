@@ -19,6 +19,8 @@
 .bb-boss.scared.idle,.bb-boss.shiver{animation:bbShiver .16s linear infinite}
 .bb-boss.enter{animation:bbEnter .8s cubic-bezier(.3,1.35,.5,1)}
 .bb-boss.hurt{animation:bbHurt .6s cubic-bezier(.3,1.3,.5,1)}
+.bb-boss.fume{animation:bbFume .5s ease-in-out infinite}
+.bb-boss.rage{animation:bbRage .17s linear infinite}
 .bb-boss.sway{animation:bbSway 1.1s ease-in-out infinite}
 .bb-boss.dance{animation:bbDance .5s ease-in-out infinite}
 .bb-boss.windup{animation:bbWind .7s ease-in-out infinite alternate}
@@ -29,6 +31,8 @@
 .bb-boss.runaway{animation:bbRun 1.5s ease-in-out infinite}
 @keyframes bbIdle{50%{transform:scale(1.015,.975)}}
 @keyframes bbShiver{25%{transform:translateX(calc(var(--su)*-.04))}75%{transform:translateX(calc(var(--su)*.04))}}
+@keyframes bbFume{0%,100%{transform:rotate(-1.2deg)}50%{transform:scale(1.03,.97) rotate(1.2deg)}}
+@keyframes bbRage{0%,100%{transform:translate(calc(var(--su)*-.07),0) rotate(-1deg)}50%{transform:translate(calc(var(--su)*.07),-1.5%) rotate(1deg)}}
 @keyframes bbEnter{from{transform:translateX(calc(var(--su)*8)) rotate(8deg)}}
 @keyframes bbHurt{0%{transform:scale(.9,1.08)}30%{transform:translateX(calc(var(--su)*.9)) rotate(9deg)}60%{transform:translateX(calc(var(--su)*.3)) rotate(-4deg)}}
 @keyframes bbSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
@@ -39,6 +43,27 @@
 @keyframes bbPop{from{transform:scale(1.1,.3)}}
 @keyframes bbFall{from{transform:translateY(-30%) rotate(-14deg)}}
 @keyframes bbRun{0%,100%{transform:translateX(calc(var(--su)*-1.6))}50%{transform:translateX(calc(var(--su)*2.4))}}
+
+/* steam from his head (data-n = how angry he is), and the anger meter */
+.bb-steam{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+.bb-boss .bb-steam img{left:auto;bottom:auto;width:15%;transform:none;opacity:0}
+.bb-boss .bb-steam img:nth-child(1){left:24%;top:4%;--dx:-70%}
+.bb-boss .bb-steam img:nth-child(2){left:62%;top:4%;--dx:70%}
+.bb-boss .bb-steam img:nth-child(3){left:15%;top:16%;--dx:-110%}
+.bb-boss .bb-steam img:nth-child(4){left:71%;top:16%;--dx:110%}
+.bb-boss .bb-steam[data-n="1"] img:nth-child(2){animation:bbPuff 2.6s ease-out .4s infinite}
+.bb-boss .bb-steam[data-n="2"] img:nth-child(-n+2){animation:bbPuff 1.3s ease-out calc(var(--i)*.65s) infinite}
+.bb-boss .bb-steam[data-n="3"] img{animation:bbPuff .7s ease-out calc(var(--i)*.17s) infinite}
+@keyframes bbPuff{0%{transform:scale(.3);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),-120%) scale(1.25);opacity:0}}
+.bb-rage{position:absolute;right:2%;top:calc(var(--su)*1.26);display:flex;align-items:center;gap:calc(var(--su)*.16);background:#fff;border:var(--out) solid #14264f;border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.08) calc(var(--su)*.22);z-index:4}
+.bb-rage small{font:400 calc(var(--su)*.36)/1 var(--font-title);white-space:nowrap}
+.bb-flames{display:flex;align-items:flex-end;gap:calc(var(--su)*.07);height:calc(var(--su)*.5)}
+.bb-flames i{width:calc(var(--su)*.5);background:#d5deee;border:calc(var(--su)*.045) solid #14264f;border-radius:calc(var(--su)*.1)}
+.bb-flames i:nth-child(1){height:55%}.bb-flames i:nth-child(2){height:78%}.bb-flames i:nth-child(3){height:100%}
+.bb-flames i.on{animation:popin .3s}
+.bb-flames i.on:nth-child(1){background:#ffd23f}.bb-flames i.on:nth-child(2){background:#ff8c1a}.bb-flames i.on:nth-child(3){background:#ef2b2b}
+.bb-rage[data-n="2"]{animation:bbFume .6s ease-in-out infinite}
+.bb-rage[data-n="3"]{background:#ef2b2b;color:#fff;animation:bbRage .17s linear infinite}
 
 /* health bar, hearts, super move meter */
 .bb-bar{position:absolute;left:2%;right:2%;top:calc(var(--su)*.22);height:calc(var(--su)*.86);border-radius:calc(var(--su)*.43);background:#14264f;border:var(--out) solid #14264f;overflow:hidden;z-index:4}
@@ -56,6 +81,7 @@
 .bb-heart{display:block;width:calc(var(--su)*.68);height:calc(var(--su)*.62);transition:transform .3s}
 .bb-heart svg{display:block;width:100%;height:100%;overflow:visible}
 .bb-heart path{fill:#ef3b4d;stroke:#14264f;stroke-width:3;stroke-linejoin:round}
+.bb-heart.new{animation:bbStop .5s cubic-bezier(.3,1.8,.5,1) 2}
 .bb-heart.off{transform:scale(.78)}
 .bb-heart.off path{fill:#c9d3e6}
 .bb-sm{display:flex;align-items:center;gap:calc(var(--su)*.16);background:#fff;border:var(--out) solid #14264f;border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.08) calc(var(--su)*.22)}
@@ -88,6 +114,7 @@
 .bb-card:active{transform:translateY(var(--press));box-shadow:none}
 .bb-card b{font:400 calc(var(--su)*.4)/1.05 var(--font-title);white-space:nowrap}
 .bb-card b.long{font-size:calc(var(--su)*.335)}
+.bb-card b.xlong{font-size:calc(var(--su)*.3)}
 .bb-card img{flex:1;min-height:0;max-width:92%;object-fit:contain}
 .bb-card small{font:700 calc(var(--su)*.25)/1.15 var(--font-ui);text-align:center;white-space:nowrap}
 .bb-card small em{display:block;font:400 calc(var(--su)*.36)/1.1 var(--font-title);color:var(--kc)}
@@ -111,11 +138,12 @@
 @keyframes bbGallop{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-9%) rotate(-3deg)}}
 .bb-burst{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
 .bb-burst i{position:absolute;width:calc(var(--su)*.3);height:calc(var(--su)*.3);border-radius:30%;animation:bbBurst .75s cubic-bezier(.1,.8,.4,1) forwards}
+.bb-burst.wet i{width:calc(var(--su)*.46);height:calc(var(--su)*.46);border-radius:50%}
 @keyframes bbBurst{to{transform:translate(var(--x),var(--y)) rotate(220deg) scale(.2);opacity:0}}
 .bb-num{position:absolute;top:26%;z-index:5;font:400 calc(var(--su)*1.5)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.2) #c81e2e;paint-order:stroke fill;pointer-events:none;animation:bbNum 1.25s ease-out forwards}
 .bb-num.big{font-size:calc(var(--su)*2.3)}
 @keyframes bbNum{0%{transform:scale(.3)}18%{transform:scale(1.25)}30%{transform:scale(1)}70%{opacity:1}100%{transform:translateY(-120%);opacity:0}}
-.bb-big{position:absolute;left:0;right:0;top:36%;text-align:center;z-index:9;font:400 calc(var(--su)*1.8)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.26) #14264f;paint-order:stroke fill;pointer-events:none;animation:bbBig 1.5s forwards}
+.bb-big{position:absolute;left:1%;right:43%;top:36%;display:flex;justify-content:center;white-space:nowrap;z-index:9;font:400 calc(var(--su)*1.7)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.26) #14264f;paint-order:stroke fill;pointer-events:none;animation:bbBig 1.5s forwards}
 .bb-big.gold{color:#ffd23f}
 @keyframes bbBig{0%{transform:scale(.2);opacity:0}14%{transform:scale(1.15);opacity:1}24%,80%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
 .bb-msg.top{bottom:auto;top:calc(var(--su)*2.1)}
@@ -160,7 +188,15 @@
 @keyframes bbTitle{from{transform:scale(.2)}}
 .bb-pbub{position:absolute;left:3%;top:calc(var(--su)*1.85);max-width:36%;background:#fff;color:#14264f;border:calc(var(--su)*.07) solid #14264f;border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.15) calc(var(--su)*.4);font:700 calc(var(--su)*.48)/1.2 var(--font-word);text-align:center;opacity:0;transition:opacity .25s}
 .bb-pbub.on{opacity:1}
-.bb-pfoot{position:absolute;left:0;right:0;bottom:calc(var(--su)*.3);display:flex;justify-content:center;gap:calc(var(--su)*.3)}
+.bb-pfoot{position:absolute;left:0;right:0;bottom:calc(var(--su)*.2);display:flex;justify-content:center;align-items:center;gap:calc(var(--su)*.2)}
+.bb-pfoot .g-btn{font-size:calc(var(--su)*.4);padding:.55em .6em;white-space:nowrap;flex:none;animation:popin .3s}
+.bb-shelf{background:#fff;color:#14264f;border:calc(var(--su)*.07) solid #14264f;border-radius:var(--r);padding:calc(var(--su)*.05) calc(var(--su)*.14) calc(var(--su)*.08);text-align:center;animation:bbShelf .5s cubic-bezier(.3,1.3,.5,1) 1.2s backwards}
+@keyframes bbShelf{from{transform:translateY(200%)}}
+.bb-shelf b{display:block;font:400 calc(var(--su)*.4)/1.2 var(--font-title)}
+.bb-shelf div{display:flex;gap:calc(var(--su)*.05)}
+.bb-shelf i{width:calc(var(--su)*.6);height:calc(var(--su)*.6);display:flex;align-items:center;justify-content:center;animation:popin .3s calc(1.6s + var(--i)*.07s) backwards}
+.bb-shelf img{max-width:100%;max-height:100%}
+.bb-shelf i.no img{filter:brightness(0);opacity:.3}
 
 /* Treasure hunt's end card with four buttons (the Fight button is the fourth): a smaller picture, so it fits */
 .th-card:has(.jp-foot>:nth-child(4)) img{height:calc(var(--su)*1.7)}
