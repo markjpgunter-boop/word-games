@@ -20,6 +20,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `pics/<game>/` | pictures used by the code (menu art, maps, scenes, characters). Never put base64 pictures in the code. |
 | `voices/` | ElevenLabs MP3s (`CK_VOICE_FILES`, `VOICE_FILES`) |
 | `sounds/tug/`, `sounds/balloon/` | Tug of war's and Balloon pop's ElevenLabs effects and music, played by `TugAudio` / `BalAudio` (`makeGameAudio`) |
+| `sounds/pegdrop/`, `sounds/marble/` | Peg drop's and Marble race's ElevenLabs effects and music, played by `PegAudio` / `RaceAudio` (`makeGameAudio`) |
 | `sounds/quiz/` | Game show quiz's sounds and music (`QuizAudio`); the host's lines are `quizhost|…` in voices/lines.json |
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
@@ -114,7 +115,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/guess-blur.css` | Guess who + Sound clue |
 | `css/why-because.css` | Why? Because! |
 | `css/magic-eyes.css` | Magic eyes |
-| `css/peg-drop.css` | Peg drop |
+| `css/peg-drop.css` | Peg drop, the hamster podium (`.ham-…`), the scene and pill that Marble race shares (`.pd-box`, `.pd-msg`), and the question card `.pd-q` / `.pd-card` that many team games use |
 | `css/spot-it.css` | Spot it |
 | `css/story-dice.css` | Story dice |
 | `css/penalty.css` | Penalty shootout |
@@ -147,6 +148,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/options.js` | settings (`O`, saved in localStorage), `gopt()` game options, `applyTheme()` |
 | `js/core/sound-speech.js` | sound effects, iPad voice |
 | `js/core/game-fx.js` | (10 Dec 2026) `makeGameAudio(dir, loops)` = recorded effects + looping music for a game (`play`, `music`, `mix` full/soft/low, `open`, `close`); `makeParticles(box)` = confetti, scraps, mud, stars, fireworks on a canvas. Use both for the next games that get a new look |
+| `js/core/hamsters.js` | (10 Dec 2026; loaded just before peg-drop.js) the four team hamsters (`HAM_ART`, `pics/hamster/<colour>-<pose>.webp`): `hamBall()` draws one in its ball on a canvas, `hamPodium()` = the podium ending, `hamFit(card)` = words fit the question card, `canvasPics(table)` = picture loader for canvas games |
 | `js/core/storage.js` | IndexedDB (`DB`), `cleanSet()`, `SAMPLE` set |
 | `js/core/modal-files.js` | modal, toast, import/export |
 | `js/core/library.js` | library of word sets |
@@ -208,7 +210,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/hungry-crocodile.js` | Hungry Crocodile (river scene drawn as SVG in the file); last stone = a random funny ending, never twice in a row: the snap, a coconut on the crocodile's head (child runs off laughing), or the child rides the crocodile to the bank (Gemini `coconut`, `croc-dizzy`, `kid-ride`, `kid-run` in `HC_ART`)) |
 | `js/games/spinner-snap.js` | Spinner Snap (teams) |
 | `js/games/blurry-picture.js` | Blurry picture (optional answer buttons and teams) |
-| `js/games/peg-drop.js` | Peg drop (teams; from Baamboozle's Plink-oh!: say the word, pick a drop zone, the ball pops pegs +1 / gold +5 and lands in a bucket; buckets move every turn; power-ups Two balls / Big ball / Gold rush; own canvas physics); option Look Classic/Winter: Gemini night sky `PD_ART` in `pics/peg-drop/`, snowball pegs, gold baubles, present buckets) |
+| `js/games/peg-drop.js` | Peg drop = Hungry Monsters (teams; new look 10 Dec 2026, same rules and scoring): say the word, pick a number 1–7, the team's hamster drops, fruit bursts +1 / golden apple +5, a monster eats it (10–50), burps and gives it back; power-ups Two balls / Big ball / Gold rush. `camera()` shows the whole board while the class picks (`mode` ask/pick), then follows the ball (`drop`). Mushrooms and spinning arms give no points; one Nudge per drop (More options). `PD_ART` in `pics/peg-drop/`, `PegAudio` |
 | `js/games/spot-it.js` | Spot it (teams; from Baamboozle's Double Vision: two round cards share one picture; option Right card = Words for picture–word matching) |
 | `js/games/four-in-a-row.js` | Four in a row (2 teams; pick a column, say the word, the counter drops; id `fourrow`) |
 | `js/games/penalty.js` | Penalty shootout (teams; say the word, pick goal square 1–6, the keeper dives at random; option Goalkeeper Easy = one square / Normal = one side; `PK_ART` in pics/penalty/) |
@@ -220,7 +222,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/shot-choice.js` | `ShotChoice.court(box, {sfx, odds})` → `{el, choose(colour) → Promise<{pts, pick, made}>, destroy()}`: a basketball court (Gemini `SHOT_ART`, `pics/hoops/`) where the team picks 1/2/3 points (8/5/3 in 10 go in) and shoots. A ready-made "game part" for any game after a right answer (planned for the GrapeSEED grammar games). `RIM` = the rim's centre in % of the court (matches hoop.webp at right 4%, top 18%, height 70%) |
 | `js/games/hoops.js` | Hoops (teams; say the word → Shot choice; options Shots 3/5/8 each, Question, Show the chances) |
 | `js/games/boxes.js` | Boxes, id `dotboxes` (`boxes` is Open the box): dots and boxes in SVG; say the word → draw a line; closing a box wins it (+1, Gemini star boxes +2) and you draw again; ends when every line is drawn or Finish; options Board 3×3/4×3/5×4, Lines per right answer 1/2, Star boxes, Question; `teamTricks: false` |
-| `js/games/marble-race.js` | Marble race (teams; part 1: right answer = a marble, every team gets at least one; part 2: Race! — all marbles roll down a canvas zig-zag run (4 ramps, pegs in the drops, marble–marble bumps, a push for stuck marbles, lost marbles go back to the start); 1st/2nd/3rd home +5/+3/+1 on top of the marble count; options Questions 3/5/8 each, Question; `teamTricks: false`) |
+| `js/games/hamster-course.js` | `HamCourse`: the Marble race course and physics only (no drawing, so Node can simulate it): `build('short'/'normal'/'long')`, `PIECES` (from Mark's Gravity Picker), `ZONES` bed/garden/fair, Pit Stops, the cat, rescue of stuck balls. Race times are set by `LENGTH` (Short ≈ 25 s, Normal ≈ 40 s, Long ≈ 65 s) |
+| `js/games/marble-race.js` | Marble race = the Hamster Grand Prix (teams; new look 10 Dec 2026, same rules and prizes +5/+3/+1): part 1 right answer = one more hamster behind the gate, every team gets at least one; part 2 the race: camera follows the leaders, live leader board, Lily's calls (`voices/ham-…`), slow-motion finish, podium. Options Questions, Question, Race length; Music in More options; `teamTricks: false`. `MR_ART` in `pics/marble-race/`, `RaceAudio` |
 | `js/games/claw-machine.js` | Claw machine, id `claw` (teams; each turn three words from the set = grip 1–3, then Drop!; small / medium / giant soft toys need grip 1 / 2 / 3 and give +1 / +2 / +3; no luck in the grip; won toys go on the team's shelf; `CW_ART`, `CW_TOYS`, `pics/claw/`; positions in % of the machine) |
 | `js/games/lava-tower.js` | Lava tower, id `lava` (redone 9 Dec 2026: whole class; a Gemini explorer (`LV_ART` poses help/stand/cheer/worried/jump/hot/toasted/bye) waves for help on a stone block; Right = a block with that picture (he cheers), Wrong = he looks worried; the Gemini lava strip (`lava.webp`, seamless, drifting) rises after every question; tower as high as the cliff (`GROUND`/`CLIFF` match `cliff.webp`) = he leaps onto the cliff and waves; lava first = hot feet, then sooty and smoking, Try again; options Tower to the cliff 5/6/8 blocks, Lava Slow/Normal/Fast, Question) |
 | `js/games/pyramid-climb.js` | Pyramid climb, id `pyramid` (older classes; teams say the answer, bet Maybe +1 / Sure +2 −1 / Totally! +3 −2, then Right/Wrong moves the team's animal (`SL_TOKENS`) up or down an 8-step CSS pyramid on a Gemini desert `PY_ART`; first to the top wins, else the highest; score = steps; options Turns 4/6/8 each, Question; `teamTricks: false`) |

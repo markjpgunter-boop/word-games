@@ -1,13 +1,32 @@
-/* Peg drop (js/games/peg-drop.js) */
-.pd-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+/* Peg drop (js/games/peg-drop.js; new look 10 Dec 2026: Hungry Monsters) and the hamsters' podium (js/core/hamsters.js) */
+.stage.g-pegdrop{background:#12304a}
+.g-pegdrop .tm-bar,.g-marblerace .tm-bar{position:relative;z-index:9}
+.g-pegdrop .tm-chip,.g-marblerace .tm-chip{border-radius:var(--r)}
+.g-pegdrop .tm-name,.g-pegdrop .tm-score,.g-marblerace .tm-name,.g-marblerace .tm-score{font-family:var(--font-title);font-weight:400}
+.pd-box{overflow:hidden}
+.pd-box>.pd-cv{position:absolute;left:0;top:0;width:100%;height:100%}
+.pd-box>.pd-area{z-index:5;pointer-events:none;overflow:visible}
+.pd-box>.wc-btns{position:relative;z-index:8;pointer-events:none}
+.pd-box>.wc-btns .g-btn{pointer-events:auto;font-family:var(--font-title);font-weight:400;border-radius:var(--r)}
+.pd-msg{position:relative;z-index:8;display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:1.1em;font-family:var(--font-title);font-weight:400;background:#1b2a4e;color:#fff;border:calc(var(--su)*.05) solid #fff;border-radius:var(--r);padding:.12em .6em .16em;pointer-events:none}
+.pd-msg:empty,.pd-msg.hide{visibility:hidden}
+.pd-msg.side{position:absolute;left:calc(var(--su)*.15);top:calc(var(--su)*.4);width:calc(var(--gut) - var(--su)*.4);box-sizing:border-box;font-size:min(calc(var(--su)*.85),calc(var(--gut)*.19));text-align:center}
 .pd-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
-.pd-wrap{flex:none;display:flex;flex-direction:column;align-items:stretch}
-.pd-cv{display:block;border-radius:0 0 var(--r,12px) var(--r,12px)}
-.pd-zones{display:flex;background:#1b2f5c;border-radius:var(--r,12px) var(--r,12px) 0 0;overflow:hidden}
-.pd-z{flex:1;border:0;background:transparent;color:rgba(255,255,255,.35);font:400 calc(var(--su)*.5)/1 var(--font-title);padding:0;pointer-events:none}
-.pd-zones.on .pd-z{pointer-events:auto;color:#fff}
-.pd-zones.on .pd-z:nth-child(odd){background:rgba(255,255,255,.08)}
-.pd-zones.on .pd-z:active{background:var(--accent);color:#1b1300}
+.pd-ham{position:absolute;z-index:2;left:calc(var(--su)*.1);bottom:0;width:calc(var(--gut) - var(--su)*.3);max-height:66%;object-fit:contain;object-position:50% 100%;visibility:hidden}
+.pd-ham.on{visibility:visible;animation:ham-in .5s cubic-bezier(.2,1.5,.4,1),ham-hop .6s .5s ease-in-out infinite alternate}
+.pd-zones{position:absolute;z-index:6;top:calc(var(--su)*.06);display:flex;gap:calc(var(--su)*.07);visibility:hidden}
+.pd-zones.on{visibility:visible}
+.pd-z{flex:1;min-width:0;border:calc(var(--su)*.05) solid #1b2a4e;border-radius:var(--r);background:#ffd23f;color:#1b2a4e;font:400 1em/1 var(--font-title);padding:0;box-shadow:0 var(--press) 0 #1b2a4e}
+.pd-z:active{transform:translateY(var(--press));box-shadow:none}
+.pd-nudge button{position:absolute;z-index:6;top:44%;width:calc(var(--su)*2);height:calc(var(--su)*2);border:calc(var(--su)*.06) solid #1b2a4e;border-radius:var(--r);background:#fff;color:#1b2a4e;font:400 calc(var(--su)*.46)/1 var(--font-title);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:.3em;box-shadow:0 var(--press) 0 #1b2a4e;touch-action:none}
+.pd-nudge.on button{display:flex}
+.pd-nudge .l{left:calc(var(--su)*.3)}
+.pd-nudge .r{right:calc(var(--su)*.3)}
+.pd-nudge i{border:calc(var(--su)*.34) solid transparent}
+.pd-nudge .l i{border-right:calc(var(--su)*.56) solid #e8862b;margin-left:calc(var(--su)*-.3)}
+.pd-nudge .r i{border-left:calc(var(--su)*.56) solid #e8862b;margin-right:calc(var(--su)*-.3)}
+/* the question card that slides in (Four in a row, Baseball and many other games use these three too) */
 .pd-area{overflow:hidden}
 .pd-q{position:absolute;top:0;bottom:0;left:50%;width:min(70%,calc(var(--su)*8.5));transform:translate(-50%,-110%);visibility:hidden;transition:transform .45s cubic-bezier(.3,1.25,.5,1),visibility .45s;z-index:5;pointer-events:none}
 .pd-q.on{transform:translate(-50%,0);pointer-events:auto;visibility:visible}
@@ -20,3 +39,16 @@
 .pd-ic.big::before{inset:0}
 .pd-ic.gold::before{width:.5em;height:.5em;left:.05em;top:.05em;background:#ffd23f}
 .pd-ic.gold::after{width:.5em;height:.5em;right:.05em;bottom:.05em;background:#ffd23f}
+/* the podium */
+.ham-pod{position:absolute;inset:0;z-index:6;overflow:hidden;animation:ham-fade .5s;background:#70c5f5}
+.ham-pod-bg{position:absolute;max-width:none}
+.ham-pod-h{position:absolute;transform:translateX(-50%);animation:ham-up .6s cubic-bezier(.2,1.4,.4,1) backwards}
+.ham-pod-h img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:ham-hop .42s ease-in-out infinite alternate}
+.ham-pod-h.p2 img{animation-duration:.55s}
+.ham-pod-h.p3 img{animation-duration:.7s}
+@keyframes ham-fade{from{opacity:0}}
+@keyframes ham-up{from{transform:translate(-50%,250%)}}
+@keyframes ham-in{from{transform:translateY(100%)}}
+@keyframes ham-hop{from{transform:scale(1.04,.96)}to{transform:translateY(-4%) scale(.98,1.03)}}
+.ham-pod-t{position:absolute;z-index:2;left:50%;top:2.5%;transform:translateX(-50%);background:var(--tc);color:#fff;border:calc(var(--su)*.09) solid #fff;border-radius:var(--r);padding:.14em .6em .18em;font:400 calc(var(--su)*.95)/1.1 var(--font-title);white-space:nowrap;animation:bp-in .5s 1.6s cubic-bezier(.2,1.5,.4,1) backwards}
+.ham-pod-n{position:absolute;z-index:2;right:calc(var(--su)*.3);bottom:calc(var(--su)*.3);font-family:var(--font-title);font-weight:400;border-radius:var(--r)}

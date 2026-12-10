@@ -1,2 +1,12 @@
-/* Marble race (js/games/marble-race.js) */
-.mr-cv{flex:none;border-radius:var(--r,12px);border:3px solid var(--line)}
+/* Marble race (js/games/marble-race.js; new look 10 Dec 2026: the Hamster Grand Prix). The scene, the pill and the podium are in peg-drop.css */
+.stage.g-marblerace{background:#9fd4f2}
+.pd-q.mr-q{left:25.5%;width:46%}
+.mr-box:not(.go)>.pd-msg,.mr-box:not(.go)>.wc-btns{left:-24.5%}   /* questions on the left, the start line on the right */
+.mr-lead{position:absolute;z-index:6;right:calc(var(--su)*.2);top:calc(var(--su)*.25);width:calc(var(--su)*4.1);transform:translateX(115%);transition:transform .5s cubic-bezier(.2,1.2,.4,1)}
+.mr-lead.on{transform:none}
+.mr-row{position:absolute;left:0;right:0;top:0;height:calc(var(--su)*.95);box-sizing:border-box;display:flex;align-items:center;gap:.25em;background:var(--tc);color:#fff;border:calc(var(--su)*.05) solid #fff;border-radius:var(--r);padding:0 .3em;
+  font:400 calc(var(--su)*.5)/1 var(--font-title);transition:transform .3s,opacity .3s}
+.mr-row b{font-weight:400;font-size:1.35em;min-width:.75em;text-align:center}
+.mr-row img{height:86%;width:calc(var(--su)*.9);object-fit:contain}
+.mr-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-row.home{border-color:#ffd23f}

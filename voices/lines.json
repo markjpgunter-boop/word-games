@@ -827,5 +827,18 @@
 "quizhost|Oh no! Not this time!": "qs-not-this-time",
 "quizhost|Time's up!": "qs-times-up",
 "quizhost|This is the last question!": "qs-last",
-"quizhost|What a show! Give them a big hand!": "qs-what-a-show"
+"quizhost|What a show! Give them a big hand!": "qs-what-a-show",
+"narrator|Red's in front!": "ham-front-red",
+"narrator|Blue's in front!": "ham-front-blue",
+"narrator|Green's in front!": "ham-front-green",
+"narrator|Purple's in front!": "ham-front-purple",
+"narrator|Pit stop! Wait for your friends!": "ham-pit",
+"narrator|Look out for the cat!": "ham-cat",
+"narrator|Red wins the race!": "ham-win-red",
+"narrator|Blue wins the race!": "ham-win-blue",
+"narrator|Green wins the race!": "ham-win-green",
+"narrator|Purple wins the race!": "ham-win-purple",
+"narrator|Pick a number!": "ham-pick",
+"narrator|Hamsters, get ready!": "ham-ready",
+"narrator|What a race!": "ham-what-a-race"
 }
