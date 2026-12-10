@@ -45,34 +45,34 @@ const BOSSES = {
     },
     attacks: {
       safe: [
-        { id: 'coconut', name: 'Coconut', pic: 'i-coconut', fx: 'lob', snd: 'coconut', pose: 'ears', say: ['Ouch! My beard!', 'Who threw that?'] },
-        { id: 'banana', name: 'Banana skin', pic: 'i-banana', fx: 'slide', snd: 'banana', pose: 'slip', say: ['My hat! Where is my hat?', 'Oi! Stop that!'] },
-        { id: 'balloon', name: 'Water balloon', pic: 'i-balloon', fx: 'lob', snd: 'waterballoon', pose: 'wet', spin: 1, say: ['Brrr! I\'m all wet!'] },
-        { id: 'feather', name: 'Tickly feather', pic: 'i-feather', fx: 'tickle', snd: 'feather', pose: 'tickle', say: ['Hee hee hee! Stop! Stop!'] },
-        { id: 'jelly', name: 'Wobbly jelly', pic: 'i-jelly', fx: 'plop', snd: 'jelly', pose: 'jelly', say: ['There\'s jelly on my hat!'] }],
+        { id: 'coconut', name: 'Coconut', pic: 'i-coconut', fx: 'lob', snd: 'coconut', pose: 'ears', say: ['Arrrgh! My beard! My beautiful beard!', 'Arrr! Who threw that? Walk the plank!'] },
+        { id: 'banana', name: 'Banana skin', pic: 'i-banana', fx: 'slide', snd: 'banana', pose: 'slip', say: ['Arrr! My hat! Where\'s my pirate hat?', 'Arrr! Stop that, ye scallywags!'] },
+        { id: 'balloon', name: 'Water balloon', pic: 'i-balloon', fx: 'lob', snd: 'waterballoon', pose: 'wet', spin: 1, say: ['Shiver me timbers! I\'m all wet!'] },
+        { id: 'feather', name: 'Tickly feather', pic: 'i-feather', fx: 'tickle', snd: 'feather', pose: 'tickle', say: ['Har har, hee hee! Stop! Stop, matey!'] },
+        { id: 'jelly', name: 'Wobbly jelly', pic: 'i-jelly', fx: 'plop', snd: 'jelly', pose: 'jelly', say: ['Arrr! There\'s jelly on my pirate hat!'] }],
       strong: [
-        { id: 'pie', name: 'Cream pie', pic: 'i-pie', fx: 'lob', snd: 'splat', pose: 'pie', spin: 0, say: ['A pie in my face! Mmm, it\'s yummy!'] },
-        { id: 'duck', name: 'Duck cannon', pic: 'i-duck', shot: 'i-duckling', fx: 'volley', snd: 'duck', pose: 'shock', say: ['Who threw that?', 'Hey! That tickles!'] },
-        { id: 'spaghetti', name: 'Spaghetti bucket', pic: 'i-spaghetti', fx: 'plop', sz: 4, snd: 'spaghetti', pose: 'spaghetti', say: ['Spaghetti? I wanted pizza!'] },
-        { id: 'crabs', name: 'Crab attack', pic: 'i-crabs', fx: 'walk', sz: 4.4, y: 88, snd: 'crabs', pose: 'crabs', say: ['Ow, ow, ow! My bottom!'] },
-        { id: 'gum', name: 'Giant bubble gum', pic: 'i-gum', fx: 'grow', snd: 'gum', pose: 'gum', say: ['Help! I\'m stuck!'] }],
+        { id: 'pie', name: 'Cream pie', pic: 'i-pie', fx: 'lob', snd: 'splat', pose: 'pie', spin: 0, say: ['Blow me down! A pie in my face! Mmm, yummy!'] },
+        { id: 'duck', name: 'Duck cannon', pic: 'i-duck', shot: 'i-duckling', fx: 'volley', snd: 'duck', pose: 'shock', say: ['Arrr! Who threw that? Walk the plank!', 'Arrr, har har! That tickles!'] },
+        { id: 'spaghetti', name: 'Spaghetti bucket', pic: 'i-spaghetti', fx: 'plop', sz: 4, snd: 'spaghetti', pose: 'spaghetti', say: ['Arrr! Spaghetti? This pirate wanted pizza!'] },
+        { id: 'crabs', name: 'Crab attack', pic: 'i-crabs', fx: 'walk', sz: 4.4, y: 88, snd: 'crabs', pose: 'crabs', say: ['Ow, ow, arrr! Crabs on my bottom!'] },
+        { id: 'gum', name: 'Giant bubble gum', pic: 'i-gum', fx: 'grow', snd: 'gum', pose: 'gum', say: ['Arrrgh! Help! This pirate is stuck!'] }],
       lucky: [
-        { id: 'parrots', name: 'Parrot squad', pic: 'i-parrots', fx: 'swarm', snd: 'parrots', pose: 'shock', say: ['Oi! Stop that!', 'Hey! That tickles!'] },
-        { id: 'octopus', name: 'Giant octopus', pic: 'i-octopus', fx: 'rise', snd: 'octopus', pose: 'squirm', say: ['Hey! That tickles!', 'Nooooo! I can\'t take it!'] },
-        { id: 'monkeys', name: 'Monkey gang', pic: 'i-monkeys', fx: 'run', sz: 4.8, y: 78, snd: 'monkeys', pose: 'monkeys', say: ['Give me back my hat, monkey!'] },
-        { id: 'whale', name: 'Whale splash', pic: 'i-whale', fx: 'leap', snd: 'whale', pose: 'whale', say: ['Glub, glub! I can\'t swim!'] },
-        { id: 'elephant', name: 'Elephant sneeze', pic: 'i-elephant', fx: 'sneeze', sz: 5.4, col: ['#a8d672', '#c9e8a0', '#8fc45a'], snd: 'sneeze', pose: 'sneeze', say: ['Yuck! Elephant, that\'s disgusting!'] }]
+        { id: 'parrots', name: 'Parrot squad', pic: 'i-parrots', fx: 'swarm', snd: 'parrots', pose: 'shock', say: ['Arrr! Stop that, ye scallywags!', 'Arrr, har har! That tickles!'] },
+        { id: 'octopus', name: 'Giant octopus', pic: 'i-octopus', fx: 'rise', snd: 'octopus', pose: 'squirm', say: ['Arrr, har har! That tickles!', 'Nooooo! Blow me down! I can\'t take it!'] },
+        { id: 'monkeys', name: 'Monkey gang', pic: 'i-monkeys', fx: 'run', sz: 4.8, y: 78, snd: 'monkeys', pose: 'monkeys', say: ['Come back, ye scurvy monkey! That\'s my hat!'] },
+        { id: 'whale', name: 'Whale splash', pic: 'i-whale', fx: 'leap', snd: 'whale', pose: 'whale', say: ['Glub, glub! Man overboard! I can\'t swim!'] },
+        { id: 'elephant', name: 'Elephant sneeze', pic: 'i-elephant', fx: 'sneeze', sz: 5.4, col: ['#a8d672', '#c9e8a0', '#8fc45a'], snd: 'sneeze', pose: 'sneeze', say: ['Yuck! Arrr! That\'s disgusting, elephant!'] }]
     },
     hold: [-.36, .8, .36],
-    throws: [{ pic: 'i-sock', say: 'My turn! Catch my smelly sock!' }, { pic: 'i-fish', say: 'Here comes a fish!' }, { pic: 'i-boot', say: 'Here comes my old boot!' }, { pic: 'i-cheese', say: 'Do you like stinky cheese?' },
-      { pic: 'i-chicken', say: 'Catch my rubber chicken!' }, { pic: 'i-melon', say: 'Here comes a watermelon!' }],
+    throws: [{ pic: 'i-sock', say: 'Arrr! My turn! Catch my smelly sock!' }, { pic: 'i-fish', say: 'Ahoy! Here comes a fish!' }, { pic: 'i-boot', say: 'Ahoy, mateys! Here comes my old boot!' }, { pic: 'i-cheese', say: 'Arrr! Do you like stinky cheese, matey?' },
+      { pic: 'i-chicken', say: 'Yo ho ho! Catch my rubber chicken!' }, { pic: 'i-melon', say: 'Fire the cannon! Here comes a watermelon!' }],
     breakSnd: 'barrel',
     lines: {
-      start: 'Har har! You want my treasure? You have to beat me first!', super: 'I can see ten parrots!', miss: 'What? You moved! That\'s not fair!', got: 'Har har! Got you!',
-      angry: ['Hmph! I\'m getting angry!', 'Grrr! Now I\'m very angry!', 'That\'s it! I\'m really, really angry!'], again: 'And one more!', bonk: 'Ouch! That was mine!', cool: 'Phew! That\'s better.',
-      hide: 'You can\'t hit me in my barrel!', broke: 'Oh no! My barrel! That was my bed!', beg: 'Stop, stop! I\'ll give you my sandwich!', cry: 'I want my teddy bear!', low: 'One more hit and I\'ll cry!',
-      move: 'What\'s that noise? Oh no. Oh no, no, no!', last: 'Har har! Are you tired? One last question!', win: 'Har har! I win! Do you want to try again?',
-      beaten: 'OK, OK! You win! Here\'s your treasure!', party: 'Can I come to your party? I can dance!'
+      start: 'Ahoy, landlubbers! You want my treasure? Arrr! You have to beat me first!', super: 'Arrr, I can see ten parrots!', miss: 'Arrr! You moved! That\'s not fair, matey!', got: 'Yo ho ho! Got you, matey!',
+      angry: ['Arrr! I\'m getting angry!', 'Arrrrr! Now I\'m very angry!', 'Arrrrrrr! That\'s it! I\'m really, really angry!'], again: 'Arrr! And one more!', bonk: 'Arrrgh! Ouch! That was mine!', cool: 'Phew! Yo ho ho. That\'s better.',
+      hide: 'Har har! You can\'t hit a pirate in a barrel!', broke: 'Arrrgh! My barrel! That was my bed!', beg: 'Stop, me hearties! I\'ll give you my sandwich!', cry: 'Arrr! I want my teddy bear!', low: 'One more hit, and this pirate will cry!',
+      move: 'Arrr? What\'s that noise? Oh no. Oh no, no, no!', last: 'Har har harrr! Tired, mateys? One last question!', win: 'Yo ho ho! I win! Try again, landlubbers?',
+      beaten: 'Arrr, you win! Here\'s your treasure, me hearties!', party: 'Yo ho ho! Can I come to your party? Pirates can dance!'
     }
   },
   snow: {
@@ -383,7 +383,7 @@ Games.register((() => {
     if (T) T.add(T.turn, d);
     if (last) { if (T) T.add(T.turn, 3); return; }
     if (sup) { await wait(350); big('Super hit!', 'gold'); BossAudio.play('super', 1.3); label('Super hit!'); await wait(1000); pose(sh ? 'shock' : 'dizzy', 'sway'); }
-    const p = say(sh ? B().lines.broke : sup ? B().lines.super : turnAbout(a.say)); await Promise.race([p.then(() => wait(250)), wait(3300)]); await wait(250);
+    const p = say(sh ? B().lines.broke : sup ? B().lines.super : turnAbout(a.say)); await Promise.race([p.then(() => wait(250)), wait(5000)]); await wait(250);
   }
 
   /* ----- the anger meter, and how he fights back ----- */
@@ -397,9 +397,9 @@ Games.register((() => {
     const S = st, hid = S.shield; S.anger = RAGE; S.atk = S.n; draw(); S.boils++; hush(); BossAudio.play('steam2', 1.7);
     pose(S.boils % 2 ? 'mad1' : 'mad2', 'rage'); steam(3); S.scene.classList.remove('shake'); void S.scene.offsetWidth; S.scene.classList.add('shake');
     if (S.boils === 1) { big('Look out!', 'gold'); await label('Look out! He\'s angry!'); } else { c.later(() => BossAudio.play('stamp', 1.3), 250); await wait(500); }
-    if (S.boils % 2) await Promise.race([say(B().lines.angry[2]), wait(3600)]); else await wait(700);
+    if (S.boils % 2) await Promise.race([say(B().lines.angry[2]), wait(4500)]); else await wait(700);
     await fightBack(false); if (S.p3 && S.hp > 0 && (T || !S.limit || S.hearts > 0)) await fightBack(true);
-    S.anger = 0; S.shield = hid; draw(); pose('cool', 'sway'); BossAudio.play('cool', 1.6); await Promise.race([say(B().lines.cool), wait(2200)]);
+    S.anger = 0; S.shield = hid; draw(); pose('cool', 'sway'); BossAudio.play('cool', 1.6); await Promise.race([say(B().lines.cool), wait(3700)]);
   }
   const ARROW = up => { const d = h('i', { class: 'bb-arrow' }); d.innerHTML = '<svg viewBox="0 0 40 40"><path d="' + (up ? 'M20 4l15 17h-9v15H14V21H5z' : 'M20 36L5 19h9V4h12v15h9z') + '"/></svg>'; return d; };
   async function fightBack(again) {
@@ -415,12 +415,12 @@ Games.register((() => {
       path(flyer(w.pic, 3.4, 'front'), [[30, y, 1.5, -300], [-12, low ? 88 : 8, 1.7, -440]], 260); BossAudio.play('dodge', 1.8); big('Missed!', 'gold');
       pose('annoyed', 'stamp'); await wait(560); c.sfx('boing'); await path(flyer(w.pic, 3, 'front'), [[-10, low ? 80 : 14, 1.5, 0], [BX, 34, .8, 620]], 520, { arc: 12 });
       BossAudio.play('bonk', 1.8); pose('ears', 'hurt'); if (st.hp > 1) { damage(1); if (T) T.add(T.turn, 1); } else burst(BX, BY, 10);   // never the last hit: that's the class's
-      await wait(250); await Promise.race([say(st.bonks++ % 2 ? B().lines.miss : B().lines.bonk), wait(3000)]);
+      await wait(250); await Promise.race([say(st.bonks++ % 2 ? B().lines.miss : B().lines.bonk), wait(3800)]);
     } else {
       BossAudio.play('squelch', 2); e.classList.add('splat'); st.scene.classList.remove('shake'); void st.scene.offsetWidth; st.scene.classList.add('shake');
       path(e, [[30, y, 2.2, -300], [30, y + 5, 2.1, -294], [28, 130, 2, -280]], 1100);
       if (T) T.add(T.turn, -1); else if (st.limit) { st.hearts = Math.max(0, st.hearts - 1); draw(); }
-      await wait(300); pose(st.p3 ? 'laugh' : 'happy', 'dance'); await Promise.race([say(B().lines.got), wait(2400)]);
+      await wait(300); pose(st.p3 ? 'laugh' : 'happy', 'dance'); await Promise.race([say(B().lines.got), wait(3000)]);
     }
     await wait(250);
   }
@@ -434,7 +434,7 @@ Games.register((() => {
   }
   /* ----- the super move: everyone names three pictures in 12 seconds ----- */
   async function superMove() {
-    st.charge = 0; BossAudio.play('charge', 1.5); big('Super move!', 'gold'); pose('squirm', 'shiver'); label('Super move!'); await wait(1300); await Promise.race([say(B().lines.move), wait(4200)]);
+    st.charge = 0; BossAudio.play('charge', 1.5); big('Super move!', 'gold'); pose('squirm', 'shiver'); label('Super move!'); await wait(1300); await Promise.race([say(B().lines.move), wait(4700)]);
     const S = st, vis = S.pool.filter(hasPic), list = shuffle((vis.length >= 3 ? vis : S.pool).slice()).slice(0, 3), SECS = 12;
     const hits = await new Promise(res => {
       let i = -1, n = 0, on = false, over = false; const bar = h('i'), pips = h('div', { class: 'gm-pips' }, list.map(() => h('i'))), view = h('div', { class: 'bb-sview' }), foot = h('div', { class: 'jp-foot' });
@@ -455,7 +455,7 @@ Games.register((() => {
       const a = all[i % all.length], d = st.shield ? 1 : 2, last = d >= st.hp; await path(flyer(a.pic, 2.8), [[8 + i * 10, 96, .7], [BX, 38, 1.2, 420]], last ? 1300 : 430, { arc: 22 });
       BossAudio.play(st.shield ? B().breakSnd : a.snd); st.shield = false; pose(i % 2 ? 'ears' : a.pose, 'hurt'); damage(d, true); if (T) T.names.forEach((_, t) => T.add(t, d)); await wait(330);
     }
-    draw(); if (st.hp > 0) { pose('dizzy', 'sway'); await Promise.race([say(B().lines.super), wait(2600)]); }
+    draw(); if (st.hp > 0) { pose('dizzy', 'sway'); await Promise.race([say(B().lines.super), wait(3500)]); }
   }
 
   /* ----- the endings ----- */
@@ -569,7 +569,7 @@ Games.register((() => {
       st.snd = () => c && c.later(() => BossAudio.tick(), 30); $('#g-sound').addEventListener('click', st.snd);
       BossAudio.setMusic(g.music !== 'off'); BossAudio.mix('full');
       BossAudio.preload(['throw', 'steam1', 'steam2', 'stamp', 'bonk', 'cool', 'heart', 'super', 'squelch', 'dodge', 'charge', 'cheer', st.boss.breakSnd, ...Object.values(st.boss.attacks).flat().map(a => a.snd)].concat(g.music === 'off' ? [] : ['music-' + key, 'music-' + key + '-fast', 'music-' + key + '-end']));
-      ChunkVoice.preload('bb-' + st.boss.who); ChunkVoice.preload('bb-narrator'); if (key === 'snow') ChunkVoice.preload('frost-mood');
+      ChunkVoice.preload(['bb-' + st.boss.who, 'th-' + st.boss.who]); ChunkVoice.preload('bb-narrator'); if (key === 'snow') ChunkVoice.preload('frost-mood');
       if ([].concat(st.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
       draw();
     },

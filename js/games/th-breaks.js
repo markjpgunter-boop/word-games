@@ -24,9 +24,9 @@ const TH_VILLAINS = {
   },
   island: {
     who: 'pirate', name: 'Captain Grumble', pic: k => TH_BREAK_ART[k] || TH_BREAK_ART.laugh,
-    intro: 'Har har! This square is mine! No digging here, unless you sing!', go: 'Har har! You can\'t sing!',
-    moods: [[0, 'laugh', 'Har har! You can\'t sing!'], [22, 'annoyed', 'Oi! Stop that!'], [45, 'ears', 'Too jolly! My ears!'], [70, 'squirm', 'Nooooo! I can\'t take it!'], [100, 'beaten', 'All right, you win! Dig your silly square!']],
-    win: 'All right, you win! Dig your silly square!', lose: 'Har har! Is that all? I can\'t hear you!', dare: 'Play me, if you dare!'
+    intro: 'Arrr! This square is mine, landlubbers! No digging, unless you sing!', go: 'Har har harrr! You can\'t sing, landlubbers!',
+    moods: [[0, 'laugh', 'Har har harrr! You can\'t sing, landlubbers!'], [22, 'annoyed', 'Arrr! Stop that, ye scallywags!'], [45, 'ears', 'Shiver me timbers! My ears!'], [70, 'squirm', 'Nooooo! Blow me down! I can\'t take it!'], [100, 'beaten', 'Arrr, all right! You win, mateys! Dig your silly square!']],
+    win: 'Arrr, all right! You win, mateys! Dig your silly square!', lose: 'Har har harrr! Is that all? I can\'t hear ye!', dare: 'Ahoy! Play me, if ye dare!'
   }
 };
 
