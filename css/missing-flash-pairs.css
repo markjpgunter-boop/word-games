@@ -10,7 +10,6 @@
 .wc.lab .wc-pic{bottom:23%}
 .wc-lab{position:absolute;left:3%;right:3%;bottom:3%;height:18%;display:flex;align-items:center;justify-content:center;font:700 calc(var(--cs)*.12)/1 var(--font-word);white-space:nowrap;overflow:hidden}
 .wc-lab.long{white-space:normal;text-align:center;line-height:1.05;height:24%;overflow:hidden}
-.bp-balloon.long{white-space:normal;max-width:calc(var(--bh)*2.3);line-height:1.05;text-align:center}
 .wc.txt{display:flex;align-items:center;justify-content:center;padding:6%}
 .wc-word{font:700 calc(var(--cs)*.17)/1.1 var(--font-word);text-align:center;overflow-wrap:anywhere}
 .wc.fade{opacity:.35;transform:scale(.92)}

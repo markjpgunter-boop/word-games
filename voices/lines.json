@@ -816,5 +816,10 @@
 "narrator|Last chance!": "bb-narrator-last-chance",
 "frost|Hey! Stop that!": "frost-mood-2-stop-that",
 "frost|Too jolly! My ears!": "frost-mood-3-my-ears",
-"frost|Nooooo! I can't take it!": "frost-mood-4-cant-take-it"
+"frost|Nooooo! I can't take it!": "frost-mood-4-cant-take-it",
+"narrator|Ready? Pull!": "tug-ready-pull",
+"narrator|One more pull!": "tug-one-more-pull",
+"narrator|Into the mud! What a pull!": "tug-into-the-mud",
+"narrator|All aboard the Balloon Express!": "bal-all-aboard",
+"narrator|We're here! Say the words!": "bal-were-here"
 }

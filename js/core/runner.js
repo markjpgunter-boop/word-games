@@ -53,6 +53,8 @@ const Runner = (() => {
       },
       /** Shared team scoreboard (see makeTeams in c.js). Calling this makes it a team game. */
       teams(n, opt) { run.teams = makeTeams(n, opt); $('#g-score').hidden = true; return run.teams; },
+      /** The last answer is in: stop the clock, so an ending animation doesn't count (and "Time's up!" can't cut it off). */
+      stopClock() { if (!run.tEnd) run.tEnd = performance.now(); run.timed = false; },
       finish: () => finish('done')
     };
     // top bar
@@ -98,7 +100,7 @@ const Runner = (() => {
   }
   function finish(reason) {
     const run = cur; if (!run) return;
-    const elapsed = (performance.now() - run.t0) / 1000;
+    const elapsed = ((run.tEnd || performance.now()) - run.t0) / 1000;
     stop();
     if (HW.active) HW.finished(run);
     const t = O.timer === 'down' && reason === 'time' ? O.seconds : elapsed;

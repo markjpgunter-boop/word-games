@@ -19,6 +19,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `js/games/` | one file per game (or per small family of games) |
 | `pics/<game>/` | pictures used by the code (menu art, maps, scenes, characters). Never put base64 pictures in the code. |
 | `voices/` | ElevenLabs MP3s (`CK_VOICE_FILES`, `VOICE_FILES`) |
+| `sounds/tug/`, `sounds/balloon/` | Tug of war's and Balloon pop's ElevenLabs effects and music, played by `TugAudio` / `BalAudio` (`makeGameAudio`) |
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
@@ -54,7 +55,7 @@ returns true, e.g. options for one game mode; the panel redraws when any option 
 `ctx.g` (this game's options), `ctx.stage`, `ctx.word(item)`, `ctx.size()` → `{W, H, su}`, `ctx.onResize(fn)`,
 `ctx.later(fn, ms)`, `ctx.loop(fn(dt))` (both cancelled for you), `ctx.addScore(n)`, `ctx.progress(i, n)`,
 `ctx.record(item, correct, note)`, `ctx.sfx(name)`, `ctx.say(item)`, `ctx.canSpeak`, `ctx.advance(fn)`,
-`ctx.finish()`, `ctx.teams(n, opt)` (shared team scoreboard; ends on the team winner screen).
+`ctx.stopClock()` (the last answer is in: an ending animation doesn't count and can't be cut off by the timer), `ctx.finish()`, `ctx.teams(n, opt)` (shared team scoreboard; ends on the team winner screen).
 Shared helpers: `makeQuestion`, `pickItems`, `questionPrompt`, `fitBox` (`js/core/team-quiz-helpers.js`),
 `pickOptions` (`js/core/pick-options.js`), `h()` DOM builder and `$()` (`js/core/utilities.js`).
 
@@ -144,6 +145,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/utilities.js` | utilities, item and set helpers |
 | `js/core/options.js` | settings (`O`, saved in localStorage), `gopt()` game options, `applyTheme()` |
 | `js/core/sound-speech.js` | sound effects, iPad voice |
+| `js/core/game-fx.js` | (10 Dec 2026) `makeGameAudio(dir, loops)` = recorded effects + looping music for a game (`play`, `music`, `mix` full/soft/low, `open`, `close`); `makeParticles(box)` = confetti, scraps, mud, stars, fireworks on a canvas. Use both for the next games that get a new look |
 | `js/core/storage.js` | IndexedDB (`DB`), `cleanSet()`, `SAMPLE` set |
 | `js/core/modal-files.js` | modal, toast, import/export |
 | `js/core/library.js` | library of word sets |
@@ -161,7 +163,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/cafe-counter.js` | Cafe counter |
 | `js/games/this-or-that.js` | This one or that one? |
 | `js/games/ch-or-sh.js` | Ch or sh? |
-| `js/games/balloon-pop.js` | Balloon pop |
+| `js/games/balloon-pop.js` | Balloon pop = the Balloon Express (new look 10 Dec 2026; plays as before): `BAL_ART` (`pics/balloon/`), wagon frames as CSS `border-image`, the engine has its own place in the loop, `fitWord()` finds the biggest lettering for a balloon, `ending()` = the funfair where every word rolls past. Voices `bal-…` |
 | `js/games/grapeseed-grammar-kit.js` | GrapeSEED grammar games: unlocking (`gsFrom`), `robotSay`, `gsBtn` |
 | `js/games/silly-robot.js` | Silly robot (U3) (+ `ROBOT_SVG`) |
 | `js/games/birthday-table.js` | Birthday table (U7): option Game = Pass the parcel (default; Marvin Monkey, `PP_ART` in `pics/parcel/`, `PartyMusic` Web Audio tune, voices `u7-pp-*`) or the first Birthday table |
@@ -176,7 +178,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/spin-the-wheel.js` | Spin the wheel |
 | `js/games/game-show.js` | Game show quiz |
 | `js/games/open-the-box.js` | Open the box |
-| `js/games/tug-of-war.js` | Tug of war |
+| `js/games/tug-of-war.js` | Tug of war = the Muddy Pull (new look 10 Dec 2026; plays as before): `TUG_TEAMS` (animals front to back, size), `TUG_POSE` (size, feet and fist positions of every pose), `TUG_ART` (`pics/tug/<animal>-<pose>.webp`), one canvas for mud, rope and animals; `rope()` = score → pull, `win()` = the mud ending. Voices `tug-…` |
 | `js/games/jeopardy.js` | Jeopardy board |
 | `js/games/th-challenges.js` | Treasure hunt's challenges (Dec 2026): `TH_CHALLENGES` registry, `thChallenge(def)`, the word challenges (say, choose, blur, flash, speed, order, unscramble, spell, read), `TH_GATES` + `thStartGate`. How a challenge works is in the comment at the top. A new mini-game for the squares = one new `thChallenge({...})` |
 | `js/games/eiken-kit.js` | `EikenKit` + `EK_ART` (`pics/eiken/`): loads the Eiken banks, picks a question for the team's grade and the square's stars (`typeFor`), the Eiken challenges `ekgap` (Missing word), `ektalk` (Talk bubbles), `ekorder` (Rope bridge), `ekread` (Reading: a notice, emails or a story with 2–5 questions one at a time, the words that give each answer highlighted, a map clue in the text via `q.mapClue()` / `q.mapHint`) and the set-sentence ones `sgap`, `sbridge`; countdown "3, 2, 1, show!", thinking time, card fitting (`--k`), `printCards()` (number cards 1–4 in team colours), `printReading()` (each reading text + questions on an A4 page, answer key) |
@@ -241,7 +243,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` · `cafe/` (scenes and customers) ·
 `birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
-`boss/` (Boss battle) · `speed-race/` · `hide-and-seek/` · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`boss/` (Boss battle) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
 `PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
 Add any new picture table to its list.
