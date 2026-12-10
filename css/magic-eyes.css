@@ -1,10 +1,15 @@
 /* Magic eyes (redone 9 Dec 2026: no sound, no character; tap a card to make it vanish) */
-.me-area{position:relative;flex-direction:column;justify-content:center;gap:4%;overflow:hidden;container-type:size}
-.me-row{width:100%;height:62%;display:flex;justify-content:center;align-items:center;gap:2.2%}
-.me-card{position:relative;flex:0 1 calc((100% - 2.2% * (var(--n) - 1)) / var(--n));max-width:30cqw;max-height:100%;aspect-ratio:4/5;padding:0;background:#fff;border:.9cqh solid #1b2a4e;border-radius:3cqh;display:flex;flex-direction:column;cursor:pointer;transition:background .3s,border-color .3s}
-.me-pic{flex:1;position:relative;margin:7% 7% 3%;min-height:0}
+.me-wrap{padding:calc(var(--su)*.12);gap:calc(var(--su)*.1)}
+.me-wrap .wc-btns{min-height:0}
+.me-wrap .g-btn{font-size:calc(var(--su)*.34);min-height:calc(var(--su)*.68);padding:.2em 1em}
+.me-area{position:relative;overflow:hidden;container-type:size}
+.me-row{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:0 calc((100% - var(--bw,100%))/2)}
+.me-card{position:relative;flex:none;box-sizing:border-box;padding:0;background:#fff;border:calc(var(--su)*.07) solid #1b2a4e;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:background .3s,border-color .3s}
+.me-row.flat .me-card{flex-direction:row;justify-content:flex-start}
+.me-pic{flex:none;position:relative}
 .me-pic .pfill{position:absolute;inset:0;width:100%;height:100%}
-.me-word{font:700 7cqh/1.1 var(--font-word);text-align:center;color:#1b2a4e;padding:0 4% 7%}
+.me-word{font:700 20px/1.1 var(--font-word);text-align:center;color:#1b2a4e;white-space:nowrap}
+.me-row.flat .me-word{flex:1;min-width:0;white-space:normal}
 .me-card.gone{background:rgba(255,255,255,.35);border:.7cqh dashed #8aa0bf;cursor:default}
 .me-card.gone>*{visibility:hidden}
 .me-fx,.me-party{position:absolute;inset:0;pointer-events:none}
@@ -19,10 +24,6 @@
 @keyframes meTitle{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg)}18%{transform:translate(-50%,-50%) scale(1.1) rotate(3deg)}26%,82%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
 .me-eye{display:block;width:5cqh}
 .me-eye svg{display:block;width:100%}
-.me-frame{display:flex;align-items:center;gap:2cqh;background:#fff;border:.6cqh solid #1b2a4e;border-radius:2cqh;padding:1cqh 3cqh}
-.me-frame b{font:400 7cqh/1 var(--font-title);color:#1b2a4e;white-space:nowrap}
-.me-frame .me-eye{width:8cqh}
-.me-word.l{font-size:5.4cqh}
-.me-word.xl{font-size:4.3cqh}
-.me-row[style*="--n: 6"] .me-word,.me-row[style*="--n: 8"] .me-word{font-size:4.6cqh}
-.me-row[style*="--n: 8"] .me-word.l,.me-row[style*="--n: 8"] .me-word.xl,.me-row[style*="--n: 6"] .me-word.xl{font-size:3.4cqh}
+.me-frame{flex:none;display:flex;align-items:center;gap:calc(var(--su)*.2);background:#fff;border:calc(var(--su)*.05) solid #1b2a4e;border-radius:var(--r);padding:calc(var(--su)*.05) calc(var(--su)*.3)}
+.me-frame b{font:400 calc(var(--su)*.6)/1 var(--font-title);color:#1b2a4e;white-space:nowrap}
+.me-frame .me-eye{width:calc(var(--su)*.7)}

@@ -819,7 +819,13 @@
 "frost|Nooooo! I can't take it!": "frost-mood-4-cant-take-it",
 "narrator|Ready? Pull!": "tug-ready-pull",
 "narrator|One more pull!": "tug-one-more-pull",
-"narrator|Into the mud! What a pull!": "tug-into-the-mud",
-"narrator|All aboard the Balloon Express!": "bal-all-aboard",
-"narrator|We're here! Say the words!": "bal-were-here"
+"narrator|All aboard the Balloon Express!": "bal-all-aboard-2",
+"narrator|We're here! Say the words!": "bal-were-here-2",
+"quizhost|Welcome to the Big Quiz Show!": "qs-welcome",
+"quizhost|Is that your final answer?": "qs-final",
+"quizhost|That's the right answer!": "qs-right",
+"quizhost|Oh no! Not this time!": "qs-not-this-time",
+"quizhost|Time's up!": "qs-times-up",
+"quizhost|This is the last question!": "qs-last",
+"quizhost|What a show! Give them a big hand!": "qs-what-a-show"
 }

@@ -44,7 +44,8 @@ Games.register((() => {
     const p = clamp(T.scores[1] - T.scores[0], -st.N, st.N), was = st.p; st.p = p;
     if (p === was) return;
     const w = p < was ? 0 : 1; st.from = st.off; st.to = p / st.N; st.pull = { t: 0, w }; st.slack = [0, 0];
-    TugAudio.mix('full'); TugAudio.play('creak', .7); TugAudio.play('heave1', .5, st.heaveN++ % 2 ? .9 : 1.06); c.later(() => TugAudio.play('skid', .45), 260);
+    // a low "heave" and feet in the grass: the first creak, heave and skid were too screechy (Mark, 10 Dec)
+    TugAudio.mix('full'); TugAudio.play(st.heaveN++ % 2 ? 'pull2' : 'pull1', .3); TugAudio.play('slide', .4);
     if (Math.abs(p) >= st.N) return win(w);
     c.later(() => TugAudio.play('crowd', .34), 950);
     const near = Math.abs(p) === st.N - 1 && st.N > 1;
@@ -192,7 +193,7 @@ Games.register((() => {
       });
     }, 2300);
     c.later(() => {
-      st.banner = h('div', { class: 'tg-win', style: '--tc:' + T.cols[w] }, T.names[w] + ' wins!'); st.wrap.append(st.banner); line('Into the mud! What a pull!');
+      st.banner = h('div', { class: 'tg-win', style: '--tc:' + T.cols[w] }, T.names[w] + ' wins!'); st.wrap.append(st.banner);
       const x = -s * .155, y1 = groundY() - u() * .78; let t = 0; st.cup = { x, y: -u() };
       const a = winners[0], old = a.step; a.step = dt => { old(dt); t += dt; const k = Math.min(1, t / .8); st.cup.x = a.x; st.cup.y = -u() + (y1 + u()) * (k < 1 ? k * k : 1) - a.y; };
       const party = n => { if (!st || n <= 0) return; st.fx.burst({ x: rand(.15, .85) * st.W, y: -10, w: st.W * .3, n: 22, cols: [T.cols[w], '#ffd23f', '#ffffff', '#ff8fab', '#70d6ff'], sp: st.H * .25, size: st.W * .014, life: 3, g: st.H * .34, drag: .9 }); c.later(() => party(n - 1), 420); }; party(14);
@@ -267,7 +268,7 @@ Games.register((() => {
       st.main = h('div', { class: 'tg-main' }, h('div', { class: 'tg-col', style: '--tc:' + T.cols[0] }, st.sides[0]), h('div', { class: 'tg-q' }, st.qbox, skip), h('div', { class: 'tg-col', style: '--tc:' + T.cols[1] }, st.sides[1]));
       st.wrap = h('div', { class: 'tg-wrap' }, st.scene, T.el, st.main); c.stage.append(st.wrap); st.fx = makeParticles(st.wrap);
       T.onChange = rope; c.onResize(fit);
-      TugAudio.open(c.g.music !== 'off', ['heave1', 'skid', 'creak', 'wobble', 'crowd', 'fly', 'mudsplash', 'mudlaugh', 'bigcrowd', 'music-field', 'music-fast', 'music-win']); ChunkVoice.preload('tug-');
+      TugAudio.open(c.g.music !== 'off', ['pull1', 'pull2', 'slide', 'wobble', 'crowd', 'fly', 'mudsplash', 'mudlaugh', 'bigcrowd', 'music-field', 'music-fast', 'music-win']); ChunkVoice.preload('tug-');
     },
     start() { round(); c.loop(frame); TugAudio.music('field'); c.later(() => { if (st && !st.over) line('Ready? Pull!'); }, 350); },
     destroy() { TugAudio.close(); ChunkVoice.stop(); c = null; st = null; T = null; }

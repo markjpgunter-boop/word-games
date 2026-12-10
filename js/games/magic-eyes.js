@@ -1,6 +1,7 @@
 'use strict';
 /* ===== MAGIC EYES (GrapeSEED READ W2 idea; any set with pictures) =====
-   Redone 9 Dec 2026 after Mark's feedback: no sound, no character. 3–8 cards in a row.
+   Redone 9 Dec 2026 after Mark's feedback: no sound, no character. 3–8 cards.
+   10 Dec 2026: the cards fill the screen (layout() tries every number of columns and keeps the biggest pictures); no message line.
    The class chants the cards. The teacher touches a card: it wobbles, spins away into sparkles
    and leaves an empty dotted outline. The class chants again, saying the missing word too.
    When every card has gone and the class has said them all, the teacher taps "All said!":
@@ -15,6 +16,25 @@ Games.register((() => {
   const CONF = ['#e23d4f', '#2b6fe8', '#ffd23f', '#3fae49', '#9b5de5', '#ff8c42'];
   const quiet = n => { if (c.g.sound === 'on') c.sfx(n); };
 
+  /** The biggest pictures that fit: n cards in 1–n columns, the word under the picture or beside it. */
+  function layout() {
+    if (!st || !st.items) return;
+    const W = st.row.clientWidth, H = st.row.clientHeight, n = st.items.length, words = c.g.words !== 'off', gap = Math.min(W, H) * .022;
+    const len = Math.max(...st.items.map(it => Math.max(label(it).length, 4))); let best = null;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows, wh = words ? Math.min(ch * .17, cw * .24) : 0;
+      const under = Math.min(cw * .92, ch * .93 - wh), beside = words && len <= 10 ? Math.min(ch * .93, cw * .54) : 0;
+      [[under, false], [beside, true]].forEach(([side, flat]) => { if (side > 0 && (!best || side > best.side * 1.04)) best = { side, flat, cols, cw, ch, wh }; });
+    }
+    if (!best) return;   // the game screen is hidden
+    const b = best, w = Math.floor(b.flat ? b.cw : Math.min(b.cw, b.side * 1.5)), room = (b.flat ? w - b.side : w) * .9;
+    st.row.style.gap = gap + 'px'; st.row.style.setProperty('--bw', (b.cols * b.cw + (b.cols - 1) * gap + 1) + 'px'); st.row.classList.toggle('flat', b.flat);
+    st.cards.forEach((el, i) => {
+      el.style.width = w + 'px'; el.style.height = Math.floor(b.flat ? b.ch : Math.min(b.ch, (b.side + b.wh) * 1.14)) + 'px'; el.style.margin = '0 ' + Math.max(0, (b.cw - w) / 2 - .5) + 'px';
+      const p = el.querySelector('.me-pic'), t = el.querySelector('.me-word'); p.style.width = p.style.height = Math.floor(b.side) + 'px';
+      if (t) { const L = label(st.items[i]), long = Math.max(...L.split(' ').map(x => x.length)); t.style.fontSize = (b.flat ? Math.min(b.ch * .24, room / (long * .58)) : Math.min(b.wh * .86, room / (L.length * .56))) + 'px'; }
+    });
+  }
   function deal() {
     let pool = shuffle(c.items.filter(it => it.image));
     const want = +c.g.cards || 4;
@@ -22,14 +42,13 @@ Games.register((() => {
     const n = Math.min(want, pool.length);
     st.items = pool.slice(0, n); st.left = n; st.over = false;
     st.party.replaceChildren(); st.party.classList.remove('on');
-    st.row.replaceChildren(); st.row.style.setProperty('--n', n);
+    st.row.replaceChildren();
     st.cards = st.items.map((it, i) => {
-      const el = h('button', { class: 'me-card', onclick: () => vanish(el) }, h('div', { class: 'me-pic' }, pic(it, 'pfill')), c.g.words !== 'off' ? h('b', { class: 'me-word' + (label(it).length > 11 ? ' xl' : label(it).length > 8 ? ' l' : '') }, label(it)) : null);
+      const el = h('button', { class: 'me-card', onclick: () => vanish(el) }, h('div', { class: 'me-pic' }, pic(it, 'pfill')), c.g.words !== 'off' ? h('b', { class: 'me-word' }, label(it)) : null);
       el.animate([{ transform: 'translateY(40%) scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, delay: i * 110, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' });
       st.row.append(el); return el;
     });
-    st.msg.textContent = 'Say them all! Touch a card to make it vanish.';
-    st.set(gbtn('Finish', () => c.finish()), gbtn('New cards', deal));
+    st.set(gbtn('Finish', () => c.finish()), gbtn('New cards', deal)); layout();
   }
   /** The touched card wobbles, spins away into sparkles and leaves a dotted outline. */
   function vanish(el) {
@@ -47,8 +66,7 @@ Games.register((() => {
         if (!st) return;
         el.classList.remove('going'); el.classList.add('gone'); inner.forEach(x => x.getAnimations().forEach(a => a.cancel()));
         st.left--;
-        if (!st.left) { st.msg.textContent = 'They\'re all gone! Can you still say them all?'; st.set(gbtn('Finish', () => c.finish()), gbtn('All said!', celebrate, true)); }
-        else st.msg.textContent = 'Say them all, the missing ' + (st.items.length - st.left === 1 ? 'one' : 'ones') + ' too!';
+        if (!st.left) st.set(gbtn('Finish', () => c.finish()), gbtn('All said!', celebrate, true));
       }, 540);
     }, 380);
   }
@@ -80,7 +98,6 @@ Games.register((() => {
     setTimeout(() => {
       if (!st) return;
       st.cards.forEach((el, i) => { el.classList.remove('gone'); el.animate([{ transform: 'translateY(-120%) rotate(-20deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 120, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' }); });
-      st.msg.textContent = 'You\'ve got magic eyes!';
       st.set(gbtn('Finish', () => c.finish()), gbtn('New cards', deal, true));
       setTimeout(() => { if (st) { st.party.replaceChildren(); st.party.classList.remove('on'); } }, 2500);
     }, 3000);
@@ -98,18 +115,18 @@ Games.register((() => {
     ],
     init(ctx) {
       c = ctx; st = {};
-      st.msg = h('div', { class: 'mm-msg' });
       st.row = h('div', { class: 'me-row' });
       st.fx = h('div', { class: 'me-fx' });
       st.party = h('div', { class: 'me-party' });
       const fr = frame() ? h('div', { class: 'me-frame' }, h('i', { class: 'me-eye' }), h('b', null, 'I see …!')) : null;
       if (fr) fr.firstChild.innerHTML = ME_EYE;
-      st.area = h('div', { class: 'bc-area me-area' }, st.row, fr, st.fx, st.party);
+      st.area = h('div', { class: 'bc-area me-area' }, st.row, st.fx, st.party);
       st.btns = h('div', { class: 'wc-btns' });
       st.set = (...b) => { st.btns.innerHTML = ''; st.btns.append(...b.filter(Boolean)); };
-      c.stage.append(h('div', { class: 'wc-wrap' }, st.msg, st.area, st.btns));
+      c.stage.append(h('div', { class: 'wc-wrap me-wrap' }, fr, st.area, st.btns)); c.onResize(layout);
+      if (window.ResizeObserver) { st.ro = new ResizeObserver(() => layout()); st.ro.observe(st.area); }
     },
     start() { deal(); },
-    destroy() { st = null; c = null; }
+    destroy() { if (st && st.ro) st.ro.disconnect(); st = null; c = null; }
   };
 })());

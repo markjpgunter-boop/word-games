@@ -20,6 +20,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `pics/<game>/` | pictures used by the code (menu art, maps, scenes, characters). Never put base64 pictures in the code. |
 | `voices/` | ElevenLabs MP3s (`CK_VOICE_FILES`, `VOICE_FILES`) |
 | `sounds/tug/`, `sounds/balloon/` | Tug of war's and Balloon pop's ElevenLabs effects and music, played by `TugAudio` / `BalAudio` (`makeGameAudio`) |
+| `sounds/quiz/` | Game show quiz's sounds and music (`QuizAudio`); the host's lines are `quizhost|…` in voices/lines.json |
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
@@ -94,7 +95,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/watch-and-memorise.css` | Watch and memorise |
 | `css/print.css` | A4 worksheets |
 | `css/missing-flash-pairs.css` | What's missing, Quick flash, Memory pairs |
-| `css/peek-mystery-shadow-dip.css` | Peek-a-boo, Mystery box, Shadow match, Lucky dip |
+| `css/peek-mystery-shadow-dip.css` | Stop the squares (`sq-…`, id `peek`), Mystery box, Shadow match, Lucky dip |
 | `css/hide-and-seek-listen.css` | Hide and seek, Listen and tap |
 | `css/sorting-odd-one-out.css` | Sorting, Odd one out |
 | `css/spelling-test.css` | Spelling test |
@@ -176,7 +177,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/todays-lesson.js` | Today's lesson (mix several sets) |
 | `js/core/team-quiz-helpers.js` | teams (`makeTeams`), `makeQuestion`, `pickItems`, `fitBox`, `art()` |
 | `js/games/spin-the-wheel.js` | Spin the wheel |
-| `js/games/game-show.js` | Game show quiz |
+| `js/games/game-show.js` | Game show quiz, id `gameshow` (TV studio `QUIZ_ART`; prize ladder in steps of 1,000; tap = pick, Final answer! = lock, drum roll, reveal; lifelines 50:50, Ask a friend, ×2; `scores()` runs the numbers up; no team tricks) |
 | `js/games/open-the-box.js` | Open the box |
 | `js/games/tug-of-war.js` | Tug of war = the Muddy Pull (new look 10 Dec 2026; plays as before): `TUG_TEAMS` (animals front to back, size), `TUG_POSE` (size, feet and fist positions of every pose), `TUG_ART` (`pics/tug/<animal>-<pose>.webp`), one canvas for mud, rope and animals; `rope()` = score → pull, `win()` = the mud ending. Voices `tug-…` |
 | `js/games/jeopardy.js` | Jeopardy board |
@@ -194,7 +195,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |
-| `js/games/peek-a-boo.js` | Peek-a-boo door |
+| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door): a light jumps between the squares, Stop! = that square dissolves; also the shared `bigCard`, `shell`, `gbtn` |
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
@@ -220,7 +221,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/hoops.js` | Hoops (teams; say the word → Shot choice; options Shots 3/5/8 each, Question, Show the chances) |
 | `js/games/boxes.js` | Boxes, id `dotboxes` (`boxes` is Open the box): dots and boxes in SVG; say the word → draw a line; closing a box wins it (+1, Gemini star boxes +2) and you draw again; ends when every line is drawn or Finish; options Board 3×3/4×3/5×4, Lines per right answer 1/2, Star boxes, Question; `teamTricks: false` |
 | `js/games/marble-race.js` | Marble race (teams; part 1: right answer = a marble, every team gets at least one; part 2: Race! — all marbles roll down a canvas zig-zag run (4 ramps, pegs in the drops, marble–marble bumps, a push for stuck marbles, lost marbles go back to the start); 1st/2nd/3rd home +5/+3/+1 on top of the marble count; options Questions 3/5/8 each, Question; `teamTricks: false`) |
-| `js/games/claw-machine.js` | Claw machine, id `claw` (teams; up to 11 of the set's pictures are prizes in a Gemini claw machine `CW_ART`, `pics/claw/`; the claw swings, Drop! → it grabs the prize below (it can slip), carries it to the chute, the team says the word: Right = keep it +1, Wrong = it goes back; options Turns, Claw speed, Grip; positions in % of the machine: `RAIL`, `CHUTE_X`, `SLOTS`) |
+| `js/games/claw-machine.js` | Claw machine, id `claw` (teams; each turn three words from the set = grip 1–3, then Drop!; small / medium / giant soft toys need grip 1 / 2 / 3 and give +1 / +2 / +3; no luck in the grip; won toys go on the team's shelf; `CW_ART`, `CW_TOYS`, `pics/claw/`; positions in % of the machine) |
 | `js/games/lava-tower.js` | Lava tower, id `lava` (redone 9 Dec 2026: whole class; a Gemini explorer (`LV_ART` poses help/stand/cheer/worried/jump/hot/toasted/bye) waves for help on a stone block; Right = a block with that picture (he cheers), Wrong = he looks worried; the Gemini lava strip (`lava.webp`, seamless, drifting) rises after every question; tower as high as the cliff (`GROUND`/`CLIFF` match `cliff.webp`) = he leaps onto the cliff and waves; lava first = hot feet, then sooty and smoking, Try again; options Tower to the cliff 5/6/8 blocks, Lava Slow/Normal/Fast, Question) |
 | `js/games/pyramid-climb.js` | Pyramid climb, id `pyramid` (older classes; teams say the answer, bet Maybe +1 / Sure +2 −1 / Totally! +3 −2, then Right/Wrong moves the team's animal (`SL_TOKENS`) up or down an 8-step CSS pyramid on a Gemini desert `PY_ART`; first to the top wins, else the highest; score = steps; options Turns 4/6/8 each, Question; `teamTricks: false`) |
 | `js/games/kingdoms.js` | Kingdoms (teams; a 5×4/6×4/7×5 board of the set's pictures; tap a free square, or another team's square that touches yours, say the word: Right = it's yours; score = your biggest group of joined squares (gold dot); options Board, Turns 5/8/12 each; `teamTricks: false`) |
