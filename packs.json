@@ -69,6 +69,11 @@
    "file": "christmas.json",
    "name": "Christmas",
    "version": "2026-12-04c"
+  },
+  {
+   "file": "eiken-2.json",
+   "name": "Eiken 2",
+   "version": "2026-12-12a"
   }
  ]
 }

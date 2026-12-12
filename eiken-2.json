@@ -1,0 +1,343 @@
+{
+ "app": "word-games",
+ "version": 1,
+ "exported": "2026-12-12T06:30:00.000Z",
+ "sets": [
+  {
+   "id": "eiken2-2026-2-p34",
+   "title": "Eiken 2 · pp.3–4 words",
+   "created": 1765520000000,
+   "updated": 1765520000000,
+   "items": [
+    {
+     "id": "eiken2-2026-2-p34-01",
+     "word": "strictly",
+     "clue": "Phones are strictly banned in the exam room.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-02",
+     "word": "importance",
+     "clue": "Our teacher always talks about the importance of reading every day.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-03",
+     "word": "tend",
+     "clue": "Cats tend to sleep for most of the day.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-04",
+     "word": "postponed",
+     "clue": "The baseball game was postponed until Sunday because of the storm.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-05",
+     "word": "minority",
+     "clue": "Most people in my town drive, but a minority take the train.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-06",
+     "word": "proposal",
+     "clue": "The mayor's proposal to build a new park was accepted.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-07",
+     "word": "predict",
+     "clue": "Weather apps try to predict when it will rain.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-08",
+     "word": "unconcerned",
+     "clue": "Everyone was worried about the storm, but Ken was completely unconcerned.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-09",
+     "word": "murder",
+     "clue": "The famous detective solved the murder in just two days.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-10",
+     "word": "exists",
+     "clue": "Scientists are still asking whether water exists on that planet.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-11",
+     "word": "concealed",
+     "clue": "The thief concealed the jewels inside a cake box.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-12",
+     "word": "rewarded",
+     "clue": "The boy who found the lost dog was rewarded with 10,000 yen.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-13",
+     "word": "emphasized",
+     "clue": "The doctor emphasized that I must drink more water.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-14",
+     "word": "opportunity",
+     "clue": "Studying abroad gives you the opportunity to make friends from other countries.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-15",
+     "word": "profit",
+     "clue": "The shop made a big profit at Christmas.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-16",
+     "word": "experiment",
+     "clue": "In science class, we did an experiment with ice and salt.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-17",
+     "word": "jealous",
+     "clue": "Yui was jealous when her best friend got a new phone. She wanted one too.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-18",
+     "word": "capable",
+     "clue": "She is capable of running 10 kilometres without stopping.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-19",
+     "word": "reject",
+     "clue": "I asked for a day off, but my boss might reject my request.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-20",
+     "word": "pleasure",
+     "clue": "It was a pleasure to meet you.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-21",
+     "word": "struggle",
+     "clue": "Many students struggle with English grammar at first.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-22",
+     "word": "courage",
+     "clue": "It takes courage to sing in front of the whole school.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-23",
+     "word": "invest",
+     "clue": "My uncle wants to invest his money in a new company.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p34-24",
+     "word": "stares",
+     "clue": "My dog stares at me when I'm eating.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    }
+   ]
+  },
+  {
+   "id": "eiken2-2026-2-p56",
+   "title": "Eiken 2 · pp.5–6 phrases",
+   "created": 1765520000000,
+   "updated": 1765520000000,
+   "items": [
+    {
+     "id": "eiken2-2026-2-p56-01",
+     "word": "kill time",
+     "clue": "We had an hour to wait before the film started, so we played cards to kill time.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-02",
+     "word": "watch out for",
+     "clue": "Watch out for ice on the road this morning!",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-03",
+     "word": "on the whole",
+     "clue": "There were a few mistakes, but on the whole her speech was great.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-04",
+     "word": "make his way through",
+     "clue": "The waiter had to make his way through the busy restaurant with the drinks.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-05",
+     "word": "ever since",
+     "clue": "I've wanted a dog ever since I was five.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-06",
+     "word": "make a mess",
+     "clue": "Please don't make a mess in the kitchen. I just cleaned it.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-07",
+     "word": "interferes with",
+     "clue": "Playing games late at night interferes with my sleep.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-08",
+     "word": "break down",
+     "clue": "This old washing machine might break down soon.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-09",
+     "word": "come up with",
+     "clue": "We need to come up with a good name for our team.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-10",
+     "word": "look up to",
+     "clue": "Many young players look up to the team captain.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-11",
+     "word": "go back on",
+     "clue": "You promised! Don't go back on your word.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-12",
+     "word": "in case",
+     "clue": "Take an umbrella in case it rains.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-13",
+     "word": "take a break",
+     "clue": "We've been studying for two hours. Let's take a break.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-14",
+     "word": "make a living",
+     "clue": "It's hard to make a living as an artist.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-15",
+     "word": "in other words",
+     "clue": "He's late every day. In other words, he's not very reliable.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-2026-2-p56-16",
+     "word": "graduates from",
+     "clue": "My sister graduates from university next March.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    }
+   ]
+  }
+ ]
+}
