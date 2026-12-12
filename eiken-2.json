@@ -4,6 +4,150 @@
  "exported": "2026-12-12T06:30:00.000Z",
  "sets": [
   {
+   "id": "eiken2-azuki",
+   "title": "Eiken 2 · Azuki's words",
+   "created": 1765530000000,
+   "updated": 1765530000000,
+   "items": [
+    {
+     "id": "eiken2-azuki-01",
+     "word": "predict",
+     "clue": "Weather apps try to predict when it will rain.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-02",
+     "word": "unconcerned",
+     "clue": "Everyone was worried about the storm, but Ken was completely unconcerned.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-03",
+     "word": "exists",
+     "clue": "Scientists are still asking whether water exists on that planet.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-04",
+     "word": "concealed",
+     "clue": "The thief concealed the jewels inside a cake box.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-05",
+     "word": "rewarded",
+     "clue": "The boy who found the lost dog was rewarded with 10,000 yen.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-06",
+     "word": "opportunity",
+     "clue": "Studying abroad gives you the opportunity to make friends from other countries.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-07",
+     "word": "experiment",
+     "clue": "In science class, we did an experiment with ice and salt.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-08",
+     "word": "capable",
+     "clue": "She is capable of running 10 kilometres without stopping.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-09",
+     "word": "reject",
+     "clue": "I asked for a day off, but my boss might reject my request.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-10",
+     "word": "pleasure",
+     "clue": "It was a pleasure to meet you.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-11",
+     "word": "struggle",
+     "clue": "Many students struggle with English grammar at first.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-12",
+     "word": "tend",
+     "clue": "Cats tend to sleep for most of the day.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-13",
+     "word": "postponed",
+     "clue": "The baseball game was postponed until Sunday because of the storm.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-14",
+     "word": "minority",
+     "clue": "Most people in my town drive, but a minority take the train.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-15",
+     "word": "proposal",
+     "clue": "The mayor's proposal to build a new park was accepted.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-16",
+     "word": "invest",
+     "clue": "My uncle wants to invest his money in a new company.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    },
+    {
+     "id": "eiken2-azuki-17",
+     "word": "emphasized",
+     "clue": "The doctor emphasized that I must drink more water.",
+     "emoji": "",
+     "group": "",
+     "image": ""
+    }
+   ]
+  },
+  {
    "id": "eiken2-2026-2-p34",
    "title": "Eiken 2 · pp.3–4 words",
    "created": 1765520000000,
